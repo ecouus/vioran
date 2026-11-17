@@ -1,0 +1,47 @@
+# Superpowers temporary files
+.superpowers/
+
+# Runtime files
+runtime/
+# Ignore stale pre-SQLite local files so credentials cannot be committed.
+# Current code neither reads nor creates them.
+config.json
+config.json.tmp
+vioran.db
+vioran.db-wal
+vioran.db-shm
+
+# WebUI runtime log
+webui.log
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Environment
+.env
+*.local
+
+# Pytest cache
+.pytest_cache/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Claude Code local settings
+.claude/
+.codex

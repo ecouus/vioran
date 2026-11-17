@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Vioran</title>
+<style>
+:root { color-scheme: light dark; --bg: #f8fafc; --fg: #1e293b; --fg-3: #64748b; --accent: #0071de; }
+@media (prefers-color-scheme: dark) { :root { --bg: #11161e; --fg: #e6edf6; --fg-3: #94a3b8; --accent: #4da3ff; } }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+img { width: 72px; height: 72px; border-radius: 18px; margin-bottom: 8px; }
+h1 { margin: 0; font-size: 18px; font-weight: 600; }
+p { margin: 0; font-size: 14px; color: var(--fg-3); }
+button { margin-top: 14px; min-height: 44px; padding: 0 28px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-size: 15px; cursor: pointer; }
+</style>
+</head>
+<body>
+<img src="/static/icon-192.png" alt="">
+<h1>连不上服务器，请检查网络</h1>
+<p>网络恢复后点下面的按钮重新打开。</p>
+<button type="button" onclick="location.reload()">重新加载</button>
+</body>
+</html>

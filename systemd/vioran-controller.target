@@ -1,0 +1,7 @@
+[Unit]
+Description=vioran controller services
+Wants=vioran-webui.service vioran-monitor.service
+After=vioran-webui.service vioran-monitor.service
+
+[Install]
+WantedBy=default.target

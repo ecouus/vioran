@@ -1,0 +1,7 @@
+[Unit]
+Description=vioran node Agent services
+Wants=vioran-monitor.service vioran-agent-api.service
+After=vioran-monitor.service vioran-agent-api.service
+
+[Install]
+WantedBy=default.target
