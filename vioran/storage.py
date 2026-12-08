@@ -4,7 +4,7 @@ import os
 import tempfile
 import uuid
 
-from database import connect_database, database_path, json_dumps, json_loads, transaction
+from vioran.database import connect_database, database_path, json_dumps, json_loads, transaction
 
 DEFAULT_CONFIG = {
     'node_role': 'controller',

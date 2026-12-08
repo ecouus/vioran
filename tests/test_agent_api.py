@@ -4,9 +4,9 @@ from datetime import datetime
 import pytest
 from werkzeug.security import generate_password_hash
 
-from agent_api import create_agent_app
-from controller import PROTOCOL_VERSION
-from storage import default_config, load_config_file, save_config_file
+from vioran.agent_api import create_agent_app
+from vioran.controller import PROTOCOL_VERSION
+from vioran.storage import default_config, load_config_file, save_config_file
 
 
 AUTH_HEADERS = {'Authorization': 'Bearer agent-test-token'}
@@ -129,7 +129,7 @@ def test_agent_config_never_returns_auth_or_controller_secrets(agent_client, age
 
 def test_agent_pid_write_applies_only_to_its_local_config(
         agent_client, agent_dir, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *_args: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *_args: SIGNAL_SENT)
 
     response = agent_client.post(
         '/agent/api/v1/pids/add',
@@ -145,7 +145,7 @@ def test_agent_pid_write_applies_only_to_its_local_config(
 
 def test_agent_read_only_tool_and_confirmed_action_endpoints(
         agent_client, agent_dir, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *_args: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *_args: SIGNAL_SENT)
     (agent_dir / 'runtime' / 'state.json').write_text(json.dumps({
         'gpus': [{'index': 1}],
         'watch_pids': [],
@@ -173,7 +173,7 @@ def test_agent_read_only_tool_and_confirmed_action_endpoints(
 
 def test_agent_write_tool_stage_validates_on_agent_without_applying(
         agent_client, agent_dir, monkeypatch):
-    monkeypatch.setattr('agent.tools.monitor.psutil.pid_exists', lambda pid: pid == 2468)
+    monkeypatch.setattr('vioran.agent.tools.monitor.psutil.pid_exists', lambda pid: pid == 2468)
 
     response = agent_client.post(
         '/agent/api/v1/tools/add_watch_pid/stage',

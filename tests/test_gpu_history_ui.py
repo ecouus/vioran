@@ -1,7 +1,7 @@
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-HTML = (ROOT_DIR / 'webui.html').read_text(encoding='utf-8')
+HTML = (ROOT_DIR / 'vioran' / 'webui.html').read_text(encoding='utf-8')
 
 
 def test_overview_has_no_sparklines_history_lives_in_gpu_detail():

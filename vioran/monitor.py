@@ -18,11 +18,12 @@ import traceback
 from datetime import datetime
 from urllib.parse import quote
 
-import notifier
-from event_store import record_notification_event
-from metrics_store import MetricsRecorder, read_cpu_ram
-from config_bootstrap import ensure_config
-from gpu_stuck import (
+from vioran import PROJECT_DIR
+from vioran import notifier
+from vioran.event_store import record_notification_event
+from vioran.metrics_store import MetricsRecorder, read_cpu_ram
+from vioran.config_bootstrap import ensure_config
+from vioran.gpu_stuck import (
     STUCK_DEFAULT_MEM_MIB,
     STUCK_DEFAULT_UTIL_MAX,
     gpu_stuck_settings_for_gpu,
@@ -30,7 +31,7 @@ from gpu_stuck import (
     normalize_gpu_stuck_settings,
     stuck_step,
 )
-from release_commands import (
+from vioran.release_commands import (
     normalize_gpu_list,
     normalize_release_command_launcher,
     normalize_release_command_gpu_settings,
@@ -42,8 +43,8 @@ from release_commands import (
     release_command_settings_for_gpu,
     now_text,
 )
-from task_log import clean_log_tail, extract_key_errors, failure_hint
-from storage import (
+from vioran.task_log import clean_log_tail, extract_key_errors, failure_hint
+from vioran.storage import (
     config_path as _config_path,
     ensure_runtime_dir,
     load_config_file,
@@ -52,7 +53,7 @@ from storage import (
     runtime_path,
 )
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+SCRIPT_DIR = PROJECT_DIR
 TITLE_PREFIX = 'GPU监控提醒'
 # A boot reminder is only sent when the monitor starts this soon after boot,
 # so a first install or a manual restart on a long-running machine stays quiet.
@@ -2391,7 +2392,7 @@ def _cmd_add(pid_str: str):
         sys.exit(1)
 
 
-if __name__ == '__main__':
+def main():
     if len(sys.argv) >= 3 and sys.argv[1] == 'add':
         _cmd_add(sys.argv[2])
     else:
@@ -2403,3 +2404,7 @@ if __name__ == '__main__':
         except Exception as exc:
             monitor.mark_abnormal_exit(traceback.format_exc() or repr(exc))
             raise
+
+
+if __name__ == '__main__':
+    main()

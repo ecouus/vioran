@@ -4,9 +4,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 from werkzeug.security import check_password_hash
 
-from config_bootstrap import ensure_config
-from database import SCHEMA_VERSION, connect_database, database_path, ensure_schema
-from storage import DEFAULT_CONFIG, load_config_file, mutate_config_file, save_config_file
+from vioran.config_bootstrap import ensure_config
+from vioran.database import SCHEMA_VERSION, connect_database, database_path, ensure_schema
+from vioran.storage import DEFAULT_CONFIG, load_config_file, mutate_config_file, save_config_file
 
 
 def test_first_load_initializes_defaults_and_ignores_legacy_json(tmp_path):

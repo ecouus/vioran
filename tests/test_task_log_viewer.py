@@ -4,12 +4,12 @@ from pathlib import Path
 import pytest
 from werkzeug.security import generate_password_hash
 
-from release_commands import make_release_command
-from storage import default_config, mutate_config_file, save_config_file
-from webui import _allowed_agent_proxy_path, create_app
+from vioran.release_commands import make_release_command
+from vioran.storage import default_config, mutate_config_file, save_config_file
+from vioran.webui import _allowed_agent_proxy_path, create_app
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-HTML = (ROOT_DIR / 'webui.html').read_text(encoding='utf-8')
+HTML = (ROOT_DIR / 'vioran' / 'webui.html').read_text(encoding='utf-8')
 
 
 @pytest.fixture
@@ -31,7 +31,7 @@ def env(tmp_path):
     save_config_file(str(tmp_path / 'config.json'), cfg)
     logs = tmp_path / 'runtime' / 'command_logs'
     logs.mkdir(parents=True)
-    shutil.copyfile(ROOT_DIR / 'webui.html', tmp_path / 'webui.html')
+    shutil.copyfile(ROOT_DIR / 'vioran' / 'webui.html', tmp_path / 'webui.html')
     app = create_app(script_dir=str(tmp_path), start_background=False)
     app.config.update(TESTING=True)
     client = app.test_client()

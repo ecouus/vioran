@@ -3,10 +3,10 @@ import sys
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-import metrics_store
-import webui
-from database import connect_database
-from metrics_store import MetricsRecorder, prune_metrics, query_history, record_sample
+from vioran import metrics_store
+from vioran import webui
+from vioran.database import connect_database
+from vioran.metrics_store import MetricsRecorder, prune_metrics, query_history, record_sample
 from tests.test_webui import auth_client, app, client, tmp_config  # noqa: F401
 
 NOW = 1_800_000_000
@@ -103,5 +103,6 @@ def test_agent_proxy_allows_metrics_history():
 
 def test_metrics_store_is_shipped_with_updates_and_enrollment_bundle():
     root = os.path.join(os.path.dirname(__file__), '..')
-    assert 'metrics_store.py' in open(os.path.join(root, 'manage.sh')).read()
-    assert 'metrics_store.py' in open(os.path.join(root, 'enrollment.py')).read()
+    # zip updates copy the whole package; the enrollment bundle lists every file
+    assert '    vioran\n' in open(os.path.join(root, 'manage.sh')).read()
+    assert "'vioran/metrics_store.py'" in open(os.path.join(root, 'vioran', 'enrollment.py')).read()

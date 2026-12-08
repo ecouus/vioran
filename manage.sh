@@ -296,7 +296,7 @@ config_value() {
     "${candidate}" -c "
 import sys
 sys.path.insert(0, sys.argv[1])
-from storage import load_config_file
+from vioran.storage import load_config_file
 try:
     value = load_config_file(sys.argv[2]).get(sys.argv[3], sys.argv[4])
 except Exception:
@@ -348,7 +348,7 @@ set_node_role() {
   LAST_GENERATED_AGENT_TOKEN="$("${PYTHON_BIN}" -c "
 import secrets, sys
 sys.path.insert(0, sys.argv[1])
-from storage import load_config_file, save_config_file
+from vioran.storage import load_config_file, save_config_file
 
 path, role = sys.argv[2:]
 cfg = load_config_file(path)
@@ -432,7 +432,7 @@ config_has_notify_channel() {
   "${PYTHON_BIN}" -c "
 import sys
 sys.path.insert(0, sys.argv[1])
-from storage import load_config_file
+from vioran.storage import load_config_file
 try:
     cfg = load_config_file(sys.argv[2])
 except Exception:
@@ -661,7 +661,7 @@ bootstrap_config() {
   LAST_GENERATED_PASSWORD="$("${PYTHON_BIN}" -c "
 import os, sys
 sys.path.insert(0, sys.argv[1])
-from config_bootstrap import ensure_config
+from vioran.config_bootstrap import ensure_config
 _, password = ensure_config(sys.argv[1], initial_password=os.environ.get('VIORAN_PASSWORD') or None)
 print(password or '')
 " "${SCRIPT_DIR}")"
@@ -720,7 +720,7 @@ set_agent_host() {
   "${PYTHON_BIN}" -c "
 import sys
 sys.path.insert(0, sys.argv[1])
-from storage import load_config_file, save_config_file
+from vioran.storage import load_config_file, save_config_file
 
 path, host = sys.argv[2:]
 cfg = load_config_file(path)
@@ -1342,31 +1342,18 @@ update_from_zip() {
   local tmpdir archive extracted_dir item
   local -a update_items=(
     manage.sh
-    agent_api.py
-    controller.py
-    enrollment.py
-    enroll_client.py
     monitor.py
-    notifier.py
     webui.py
-    webui.html
-    config_bootstrap.py
-    database.py
-    event_store.py
-    metrics_store.py
-    release_commands.py
-    gpu_stuck.py
-    task_log.py
-    storage.py
-    agent
+    agent_api.py
+    vioran
     static
     systemd
     vendor
+    docs
     .env.example
     README.md
-    CONFIG.md
-    ARCHITECTURE.md
     LICENSE
+    requirements.txt
     tests
   )
 
@@ -1553,7 +1540,7 @@ change_webui_password() {
   printf '%s' "${new_password}" | "${PYTHON_BIN}" -c "
 import sys
 from werkzeug.security import generate_password_hash
-from storage import load_config_file, save_config_file
+from vioran.storage import load_config_file, save_config_file
 path = sys.argv[1]
 password = sys.stdin.read()
 cfg = load_config_file(path)
@@ -1707,7 +1694,7 @@ restore_join_config() {
   "${PYTHON_BIN}" -c "
 import sys
 sys.path.insert(0, sys.argv[1])
-from storage import load_config_file, save_config_file
+from vioran.storage import load_config_file, save_config_file
 
 path, role, agent_host = sys.argv[2:]
 cfg = load_config_file(path)
@@ -1721,7 +1708,7 @@ get_join_tailscale_ipv4() {
   "${PYTHON_BIN}" -c "
 import sys
 sys.path.insert(0, sys.argv[1])
-from enroll_client import EnrollmentClientError, node_ipv4
+from vioran.enroll_client import EnrollmentClientError, node_ipv4
 
 try:
     print(node_ipv4(sys.argv[2]))
@@ -2033,8 +2020,8 @@ join_flow() {
       return 2
       ;;
   esac
-  if [ ! -f "${SCRIPT_DIR}/enroll_client.py" ]; then
-    echo "错误：未找到 ${SCRIPT_DIR}/enroll_client.py，请先更新到支持一键接入的完整版本。" >&2
+  if [ ! -f "${SCRIPT_DIR}/vioran/enroll_client.py" ]; then
+    echo "错误：未找到 ${SCRIPT_DIR}/vioran/enroll_client.py，请先更新到支持一键接入的完整版本。" >&2
     return 1
   fi
   if [ ! -f "${SCRIPT_DIR}/agent_api.py" ]; then
@@ -2109,7 +2096,7 @@ join_flow() {
   ensure_join_monitor
 
   echo "正在向主控注册节点……"
-  if ! "${PYTHON_BIN}" "${SCRIPT_DIR}/enroll_client.py" \
+  if ! PYTHONPATH="${SCRIPT_DIR}${PYTHONPATH:+:${PYTHONPATH}}" "${PYTHON_BIN}" -m vioran.enroll_client \
     --controller-url "${controller_url}" \
     --token-file "${token_file}"; then
     echo "错误：主控注册失败；现有 monitor.py、tmux 任务和 WebUI 均未停止，正在恢复原角色。" >&2

@@ -10,8 +10,8 @@ import urllib.parse
 import urllib.request
 from datetime import datetime
 
-from event_store import record_notification_event
-from storage import ensure_private_file
+from vioran.event_store import record_notification_event
+from vioran.storage import ensure_private_file
 
 
 CHANNELS = ('serverchan', 'bark', 'webhook')

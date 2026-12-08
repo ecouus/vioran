@@ -17,7 +17,7 @@ import uuid
 from datetime import datetime
 from urllib.parse import urlparse
 
-from database import connect_database, ensure_database, transaction
+from vioran.database import connect_database, ensure_database, transaction
 
 
 # A fresh host may need to install Python packages before it can register.
@@ -32,40 +32,44 @@ MAX_ENROLLMENT_TTL = 3600
 # every extracted file against the manifest before it is installed.
 BOOTSTRAP_BUNDLE_FILES = (
     '.env.example',
-    'agent/__init__.py',
-    'agent/_shell.py',
-    'agent/runner.py',
-    'agent/schema.py',
-    'agent/tools/__init__.py',
-    'agent/tools/monitor.py',
-    'agent/tools/system.py',
     'agent_api.py',
-    'config_bootstrap.py',
-    'controller.py',
-    'database.py',
-    'event_store.py',
-    'metrics_store.py',
-    'enroll_client.py',
-    'enrollment.py',
-    'gpu_stuck.py',
     'manage.sh',
     'monitor.py',
-    'notifier.py',
-    'release_commands.py',
+    'vioran/__init__.py',
+    'vioran/agent/__init__.py',
+    'vioran/agent/_shell.py',
+    'vioran/agent/runner.py',
+    'vioran/agent/schema.py',
+    'vioran/agent/tools/__init__.py',
+    'vioran/agent/tools/monitor.py',
+    'vioran/agent/tools/system.py',
+    'vioran/agent_api.py',
+    'vioran/config_bootstrap.py',
+    'vioran/controller.py',
+    'vioran/database.py',
+    'vioran/enroll_client.py',
+    'vioran/enrollment.py',
+    'vioran/event_store.py',
+    'vioran/gpu_stuck.py',
+    'vioran/metrics_store.py',
+    'vioran/monitor.py',
+    'vioran/notifier.py',
+    'vioran/release_commands.py',
+    'vioran/storage.py',
+    'vioran/task_log.py',
+    'vioran/webui.html',
+    'vioran/webui.py',
     'static/apple-touch-icon.png',
     'static/icon-192.png',
     'static/icon-512.png',
     'static/icon-maskable-512.png',
     'static/offline.html',
     'static/sw.js',
-    'storage.py',
-    'task_log.py',
     'systemd/vioran-agent-api.service.in',
     'systemd/vioran-agent.target',
     'systemd/vioran-controller.target',
     'systemd/vioran-monitor.service.in',
     'systemd/vioran-webui.service.in',
-    'webui.html',
     'webui.py',
 )
 
@@ -73,6 +77,12 @@ BOOTSTRAP_BUNDLE_FILES = (
 # scripts exclusively use the signed/checksummed full bundle endpoints, while
 # old controllers may still serve these three top-level compatibility files.
 BOOTSTRAP_AGENT_FILES = ('manage.sh', 'enroll_client.py', 'monitor.py')
+# Where each of those files lives in the project now.
+BOOTSTRAP_AGENT_FILE_PATHS = {
+    'manage.sh': 'manage.sh',
+    'enroll_client.py': 'vioran/enroll_client.py',
+    'monitor.py': 'vioran/monitor.py',
+}
 BUNDLE_FORMAT_VERSION = 'vioran-bootstrap-v1'
 
 
@@ -464,9 +474,11 @@ fi
 looks_like_project() {
   local dir="$1" required_file
   [ -n "${dir}" ] && [ -d "${dir}" ] || return 1
-  for required_file in config_bootstrap.py storage.py manage.sh monitor.py; do
+  for required_file in manage.sh monitor.py; do
     [ -f "${dir}/${required_file}" ] || return 1
   done
+  # the modules sit in vioran/ (older installs kept them next to manage.sh)
+  [ -f "${dir}/vioran/storage.py" ] || [ -f "${dir}/storage.py" ]
 }
 
 # Re-running the command on a machine that already has vioran must upgrade
@@ -568,7 +580,7 @@ path_is_secure() {
 
 project_has_required_files() {
   local project_dir="$1" required_file
-  for required_file in agent_api.py config_bootstrap.py storage.py manage.sh webui.py; do
+  for required_file in agent_api.py vioran/config_bootstrap.py vioran/storage.py manage.sh webui.py; do
     [ -f "${project_dir}/${required_file}" ] || return 1
   done
 }

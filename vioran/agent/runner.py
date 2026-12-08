@@ -5,9 +5,9 @@ import uuid
 
 import httpx
 
-from agent.schema import TOOL_SCHEMAS, SYSTEM_PROMPT
-from agent.tools import READ_ONLY_TOOLS, WRITE_TOOLS
-from database import connect_database, ensure_database, json_dumps, json_loads, transaction
+from vioran.agent.schema import TOOL_SCHEMAS, SYSTEM_PROMPT
+from vioran.agent.tools import READ_ONLY_TOOLS, WRITE_TOOLS
+from vioran.database import connect_database, ensure_database, json_dumps, json_loads, transaction
 
 _SESSION_TTL = 1800  # 30 minutes
 

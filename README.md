@@ -60,36 +60,38 @@ bash ./manage.sh
 ## 目录结构
 
 ```
-vioran/
-├── manage.sh            # 一键初始化 / 启动 / 停止 / 改密码
-├── monitor.py           # 主监控脚本（Python）
-├── notifier.py          # 推送渠道模块（Server Chan / Bark / Webhook）
-├── agent_api.py         # 节点 Agent API 进程
-├── controller.py        # 主控服务器清单、轮询缓存与 Agent HTTP 客户端
-├── enrollment.py        # 一次性令牌和 bootstrap 脚本生成
-├── enroll_client.py     # 分控端一次性注册客户端
-├── webui.py             # Web 后端（Flask）
-├── webui.html           # 前端页面（单文件）
-├── vendor/              # WebUI 本地前端运行库（不依赖外网 CDN）
-├── config_bootstrap.py  # 首启自动生成配置
-├── storage.py           # 配置读写 / 路径管理
-├── systemd/             # controller / agent 用户级服务单元
-├── agent/
-│   ├── _shell.py        # 安全子进程封装
-│   ├── runner.py        # LLM tool-use 循环 + SessionStore
-│   ├── schema.py        # OpenAI 兼容工具 schema + system prompt
-│   └── tools/           # GPU/进程/服务/端口/磁盘/系统信息工具
-├── tests/
-│   ├── test_webui.py    # WebUI / API 测试
-│   ├── test_vioran.py # 监控脚本测试
-│   ├── test_agent_api.py # 节点 Agent API 测试
-│   ├── test_controller.py # 主控轮询与注册测试
-│   ├── test_multi_server_webui.py # 多服务器路由测试
-│   └── test_agent_tools.py # Agent 工具层测试
-├── .env.example         # 敏感变量示例
-├── ARCHITECTURE.md      # 架构说明
-├── CONFIG.md            # 配置项说明
-└── README.md            # 本文件
+vioran/                    # 项目目录
+├── manage.sh                 # 一键初始化 / 启动 / 停止 / 更新 / 改密码
+├── monitor.py                # 启动入口：监控服务
+├── webui.py                  # 启动入口：Web 控制台
+├── agent_api.py              # 启动入口：节点 Agent API
+├── vioran/                # 程序代码
+│   ├── monitor.py            # 监控主循环、PID 监控、任务队列执行
+│   ├── webui.py              # Web 后端（Flask）
+│   ├── webui.html            # 前端页面（单文件）
+│   ├── agent_api.py          # 节点 Agent API
+│   ├── controller.py         # 主控服务器清单、轮询缓存与 Agent HTTP 客户端
+│   ├── enrollment.py         # 一次性令牌和 bootstrap 脚本生成
+│   ├── enroll_client.py      # 分控端一次性注册客户端
+│   ├── notifier.py           # 推送渠道（Server Chan / Bark / Webhook）
+│   ├── database.py           # SQLite 连接与表结构
+│   ├── storage.py            # 配置读写 / 路径管理
+│   ├── config_bootstrap.py   # 首启自动生成配置
+│   ├── release_commands.py   # 任务队列
+│   ├── event_store.py        # 事件日志
+│   ├── metrics_store.py      # CPU / 内存 / GPU 历史
+│   ├── gpu_stuck.py          # 显卡卡死检测
+│   ├── task_log.py           # 任务日志整理
+│   └── agent/                # LLM Agent：tool-use 循环、工具 schema、系统工具
+├── static/                   # 图标、离线页、Service Worker
+├── vendor/                   # 前端运行库（不依赖外网 CDN）
+├── systemd/                  # controller / agent 用户级服务单元
+├── docs/
+│   ├── ARCHITECTURE.md       # 架构说明
+│   └── CONFIG.md             # 配置项说明
+├── tests/                    # 测试
+├── .env.example              # 敏感变量示例
+└── README.md                 # 本文件
 ```
 
 运行时生成（均在 `.gitignore`，不提交）：
@@ -309,7 +311,7 @@ pytest tests/
 
 ## 配置说明
 
-详见 [CONFIG.md](CONFIG.md)。
+详见 [docs/CONFIG.md](docs/CONFIG.md)。
 
 ## 依赖
 

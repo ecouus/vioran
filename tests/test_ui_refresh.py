@@ -5,10 +5,10 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
-import monitor as monitor_mod
-from monitor import Monitor
+from vioran import monitor as monitor_mod
+from vioran.monitor import Monitor
 
-HTML = (ROOT_DIR / 'webui.html').read_text(encoding='utf-8')
+HTML = (ROOT_DIR / 'vioran' / 'webui.html').read_text(encoding='utf-8')
 
 
 def test_monitor_records_gpu_utilization_and_temperature(tmp_path, monkeypatch):

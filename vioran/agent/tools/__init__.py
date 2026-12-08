@@ -1,4 +1,4 @@
-from agent.tools.monitor import (
+from vioran.agent.tools.monitor import (
     search_processes,
     list_watch_pids,
     gpu_state,
@@ -14,7 +14,7 @@ from agent.tools.monitor import (
     test_notification,
     send_notification_message,
 )
-from agent.tools.system import (
+from vioran.agent.tools.system import (
     service_status,
     service_logs,
     list_services,

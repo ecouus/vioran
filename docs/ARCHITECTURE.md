@@ -4,7 +4,7 @@
 
 ## 快速结论
 
-项目是一个 GPU 服务器监控工具：
+项目是一个 GPU 服务器监控工具。下面的模块都在 `vioran/` 包里，根目录的 `monitor.py`、`webui.py`、`agent_api.py` 只是启动入口：
 
 - `monitor.py`：后台监控进程，轮询 `nvidia-smi`，写运行时状态，触发通知和释放队列。
 - `agent_api.py`：节点 Agent API 进程，只暴露带 Bearer Token 鉴权的版本化内部接口。
@@ -24,38 +24,44 @@
 ## 目录地图
 
 ```text
-vioran/
-├── manage.sh                  # 一键初始化、启停、改密码、更新脚本
-├── monitor.py                 # 监控主循环、PID 监控、释放队列执行、状态写入
-├── agent_api.py               # 节点 Agent API 入口和版本化路径映射
-├── controller.py              # 主控注册表、轮询缓存、Agent HTTP 客户端
-├── enrollment.py              # 一次性接入令牌与 bootstrap 生成
-├── enroll_client.py           # POST /api/enroll/register 的 B 端客户端
-├── webui.py                   # Flask API、认证、配置写入、日志归档、Agent 网关
-├── webui.html                 # Vue 单文件前端，内嵌 CSS + JS
-├── notifier.py                # Server Chan / Bark 多渠道通知
-├── database.py                # SQLite 连接、schema migration、事务
-├── storage.py                 # DEFAULT_CONFIG、SQLite 配置读写、dotenv
-├── release_commands.py        # 释放队列校验、默认值、状态归一化
-├── config_bootstrap.py        # 首启初始化数据库、密码、secret_key
-├── systemd/                   # controller / agent 服务与 target
-├── CONFIG.md                  # 面向用户的配置项说明
-├── README.md                  # 面向用户的安装和使用说明
-├── agent/
-│   ├── _shell.py              # 安全子进程封装，禁 shell=True，输出截断
-│   ├── runner.py              # LLM tool-use 循环、SSE 流式、SessionStore
-│   ├── schema.py              # OpenAI 兼容 tool schema 和 system prompt
-│   └── tools/
-│       ├── __init__.py        # READ_ONLY_TOOLS / WRITE_TOOLS / TOOL_REGISTRY
-│       ├── monitor.py         # GPU、PID、监控设置、释放队列、通知工具
-│       └── system.py          # systemd、端口、磁盘、系统信息、登录记录工具
+vioran/                         # 项目目录（数据库、runtime/ 也在这里）
+├── manage.sh                      # 一键初始化、启停、改密码、更新脚本
+├── monitor.py / webui.py / agent_api.py
+│                                  # 启动入口：systemd 和 manage.sh 按这三个路径启动并识别进程，
+│                                  # 文件里只调用 vioran/ 中同名模块的 main()
+├── vioran/                     # 程序代码（Python 包；PROJECT_DIR 指向上一层的项目目录）
+│   ├── monitor.py                 # 监控主循环、PID 监控、释放队列执行、状态写入
+│   ├── agent_api.py               # 节点 Agent API 和版本化路径映射
+│   ├── controller.py              # 主控注册表、轮询缓存、Agent HTTP 客户端
+│   ├── enrollment.py              # 一次性接入令牌与 bootstrap 生成
+│   ├── enroll_client.py           # POST /api/enroll/register 的 B 端客户端（python -m vioran.enroll_client）
+│   ├── webui.py                   # Flask API、认证、配置写入、日志归档、Agent 网关
+│   ├── webui.html                 # Vue 单文件前端，内嵌 CSS + JS
+│   ├── notifier.py                # Server Chan / Bark 多渠道通知
+│   ├── database.py                # SQLite 连接、schema migration、事务
+│   ├── storage.py                 # DEFAULT_CONFIG、SQLite 配置读写、dotenv
+│   ├── release_commands.py        # 释放队列校验、默认值、状态归一化
+│   ├── config_bootstrap.py        # 首启初始化数据库、密码、secret_key
+│   ├── event_store.py / metrics_store.py / gpu_stuck.py / task_log.py
+│   └── agent/
+│       ├── _shell.py              # 安全子进程封装，禁 shell=True，输出截断
+│       ├── runner.py              # LLM tool-use 循环、SSE 流式、SessionStore
+│       ├── schema.py              # OpenAI 兼容 tool schema 和 system prompt
+│       └── tools/
+│           ├── __init__.py        # READ_ONLY_TOOLS / WRITE_TOOLS / TOOL_REGISTRY
+│           ├── monitor.py         # GPU、PID、监控设置、释放队列、通知工具
+│           └── system.py          # systemd、端口、磁盘、系统信息、登录记录工具
+├── static/ / vendor/              # 图标与 Service Worker / 前端运行库
+├── systemd/                       # controller / agent 服务与 target
+├── docs/                          # 本文件和 CONFIG.md
+├── README.md                      # 面向用户的安装和使用说明
 └── tests/
-    ├── test_vioran.py      # monitor.py 集成行为
-    ├── test_webui.py          # Flask API、认证、配置、日志压缩
-    ├── test_agent_api.py      # 节点 Agent API 鉴权和能力白名单
-    ├── test_controller.py     # 主控注册、轮询、超时和状态缓存
+    ├── test_vioran.py          # monitor 集成行为
+    ├── test_webui.py              # Flask API、认证、配置、日志压缩
+    ├── test_agent_api.py          # 节点 Agent API 鉴权和能力白名单
+    ├── test_controller.py         # 主控注册、轮询、超时和状态缓存
     ├── test_multi_server_webui.py # 服务器管理和节点作用域转发
-    └── test_agent_tools.py    # LLM Agent 工具层
+    └── test_agent_tools.py        # LLM Agent 工具层
 ```
 
 ## 运行时文件

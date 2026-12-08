@@ -5,9 +5,9 @@ import pytest
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
-import notifier  # noqa: E402
-from storage import load_config_file, save_config_file  # noqa: E402
-from webui import create_app  # noqa: E402
+from vioran import notifier  # noqa: E402
+from vioran.storage import load_config_file, save_config_file  # noqa: E402
+from vioran.webui import create_app  # noqa: E402
 
 
 def test_old_and_new_entry_formats_both_read():

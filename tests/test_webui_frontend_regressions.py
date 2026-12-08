@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-WEBUI = Path(__file__).resolve().parents[1] / "webui.html"
+WEBUI = Path(__file__).resolve().parents[1] / "vioran" / "webui.html"
 
 
 def _html():

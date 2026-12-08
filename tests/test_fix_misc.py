@@ -7,17 +7,17 @@ from urllib.error import HTTPError
 
 import httpx
 
-import controller
-import notifier
-from agent.runner import AgentRunner
-from controller import AgentClient, ControllerRegistry
-from database import connect_database
-from event_store import (
+from vioran import controller
+from vioran import notifier
+from vioran.agent.runner import AgentRunner
+from vioran.controller import AgentClient, ControllerRegistry
+from vioran.database import connect_database
+from vioran.event_store import (
     clear_events, list_notification_entries, prune_events,
     record_notification_event,
 )
 
-HTML = (Path(__file__).resolve().parents[1] / 'webui.html').read_text(encoding='utf-8')
+HTML = (Path(__file__).resolve().parents[1] / 'vioran' / 'webui.html').read_text(encoding='utf-8')
 
 
 # 1. Server Chan via urllib
@@ -138,7 +138,7 @@ def test_shared_client_disables_env_and_redirects(monkeypatch):
 
 
 def test_poll_once_loads_config_at_most_twice(tmp_path):
-    from storage import default_config, save_config_file
+    from vioran.storage import default_config, save_config_file
     cfg = default_config()
     cfg['node_role'] = 'controller'
     cfg['controller_servers'] = [
@@ -174,7 +174,7 @@ def test_chat_malformed_llm_response_returns_error(monkeypatch):
         get=lambda sid: SimpleNamespace(messages=[], pending_actions=[]),
         touch=lambda s: None)
     resp = SimpleNamespace(raise_for_status=lambda: None, json=lambda: {'choices': []})
-    monkeypatch.setattr('agent.runner.httpx.post', lambda *a, **k: resp)
+    monkeypatch.setattr('vioran.agent.runner.httpx.post', lambda *a, **k: resp)
     assert _runner(store).chat('s', 'hi')['ok'] is False
 
 

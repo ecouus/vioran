@@ -17,21 +17,23 @@ from datetime import datetime, timedelta
 from functools import wraps
 from urllib.parse import urlsplit
 
-import notifier
-from database import connect_database
-from event_store import clear_events, list_notification_entries, record_notification_event
-from metrics_store import HISTORY_RANGES, query_history, read_cpu_ram
-from agent.runner import AgentRunner, SessionStore
-from agent.tools import READ_ONLY_TOOLS, WRITE_TOOLS
-from config_bootstrap import ensure_config
-from controller import (
+from vioran import PROJECT_DIR
+from vioran import notifier
+from vioran.database import connect_database
+from vioran.event_store import clear_events, list_notification_entries, record_notification_event
+from vioran.metrics_store import HISTORY_RANGES, query_history, read_cpu_ram
+from vioran.agent.runner import AgentRunner, SessionStore
+from vioran.agent.tools import READ_ONLY_TOOLS, WRITE_TOOLS
+from vioran.config_bootstrap import ensure_config
+from vioran.controller import (
     PROTOCOL_VERSION,
     AgentRequestError,
     ControllerRegistry,
     ServerNotFound,
 )
-from enrollment import (
+from vioran.enrollment import (
     BOOTSTRAP_AGENT_FILES,
+    BOOTSTRAP_AGENT_FILE_PATHS,
     DEFAULT_ENROLLMENT_TTL,
     EnrollmentStore,
     EnrollmentTokenBusy,
@@ -41,8 +43,8 @@ from enrollment import (
     build_bootstrap_script,
     build_enrollment_command,
 )
-from gpu_stuck import normalize_gpu_stuck_settings, validate_gpu_stuck_settings
-from release_commands import (
+from vioran.gpu_stuck import normalize_gpu_stuck_settings, validate_gpu_stuck_settings
+from vioran.release_commands import (
     COMMAND_MAX_CHARS,
     TERMINAL_STATUSES,
     NOTE_MAX_CHARS,
@@ -57,7 +59,7 @@ from release_commands import (
     release_command_settings_for_gpu,
     validate_release_command_gpu_settings,
 )
-from storage import (
+from vioran.storage import (
     DEFAULT_CONFIG,
     config_path as _config_path,
     ensure_runtime_dir as _ensure_runtime_dir,
@@ -868,7 +870,7 @@ def create_app(
     agent_api_only: bool = False,
 ):
     if script_dir is None:
-        script_dir = os.path.dirname(os.path.abspath(__file__))
+        script_dir = PROJECT_DIR
 
     _load_dotenv(script_dir)
     app = Flask(__name__, static_folder=None)
@@ -961,7 +963,7 @@ def create_app(
 
     @app.route('/')
     def index():
-        html = os.path.join(script_dir, 'webui.html')
+        html = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'webui.html')
         return send_file(html) if os.path.exists(html) else ('<h1>webui.html not found</h1>', 404)
 
     @app.route('/vendor/<filename>')
@@ -1382,7 +1384,7 @@ def create_app(
             enrollment_store.validate(token)
         except (InvalidEnrollmentToken, ExpiredEnrollmentToken, EnrollmentTokenBusy) as exc:
             return _enrollment_token_error(exc)
-        path = os.path.join(script_dir, filename)
+        path = os.path.join(script_dir, BOOTSTRAP_AGENT_FILE_PATHS[filename])
         if not os.path.isfile(path):
             return jsonify({'error': '主控端缺少接入组件'}), 500
         response = send_file(path, mimetype='text/plain', conditional=False, max_age=0)
@@ -3659,7 +3661,7 @@ def _cleanup_webui_pid(pid_path: str):
 
 def _prune_events_once(script_dir: str):
     try:
-        from event_store import prune_events
+        from vioran.event_store import prune_events
     except ImportError:
         return
     cfg = load_config_file(_config_path(script_dir))
@@ -3684,13 +3686,17 @@ def _start_event_retention(script_dir: str, interval: float = 600):
     return thread
 
 
-if __name__ == '__main__':
+def main():
     app = create_app()
-    cfg = load_config_file(_config_path(os.path.dirname(os.path.abspath(__file__))))
+    cfg = load_config_file(_config_path(PROJECT_DIR))
     host = cfg.get('webui_host', '0.0.0.0')
     port = int(cfg.get('webui_port', 6777))
-    pid_path = _write_webui_pid(os.path.dirname(os.path.abspath(__file__)))
+    pid_path = _write_webui_pid(PROJECT_DIR)
     try:
         app.run(host=host, port=port, debug=False, load_dotenv=False)
     finally:
         _cleanup_webui_pid(pid_path)
+
+
+if __name__ == '__main__':
+    main()

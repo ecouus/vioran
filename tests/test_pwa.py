@@ -7,17 +7,17 @@ import pytest
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
-from enrollment import BOOTSTRAP_BUNDLE_FILES
-from webui import create_app
+from vioran.enrollment import BOOTSTRAP_BUNDLE_FILES
+from vioran.webui import create_app
 
-HTML = (ROOT_DIR / 'webui.html').read_text(encoding='utf-8')
+HTML = (ROOT_DIR / 'vioran' / 'webui.html').read_text(encoding='utf-8')
 ICON_FILES = ('icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png')
 
 
 @pytest.fixture
 def client(tmp_path):
     (tmp_path / 'runtime').mkdir()
-    shutil.copyfile(ROOT_DIR / 'webui.html', tmp_path / 'webui.html')
+    shutil.copyfile(ROOT_DIR / 'vioran' / 'webui.html', tmp_path / 'webui.html')
     shutil.copytree(ROOT_DIR / 'vendor', tmp_path / 'vendor')
     shutil.copytree(ROOT_DIR / 'static', tmp_path / 'static')
     app = create_app(script_dir=str(tmp_path), start_background=False)

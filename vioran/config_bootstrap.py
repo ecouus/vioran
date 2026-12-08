@@ -5,8 +5,8 @@ import string
 from typing import Optional, Tuple
 
 from werkzeug.security import generate_password_hash
-from storage import DEFAULT_CONFIG, config_path, default_config, mutate_config_file, runtime_dir, save_config_file
-from database import database_path
+from vioran.storage import DEFAULT_CONFIG, config_path, default_config, mutate_config_file, runtime_dir, save_config_file
+from vioran.database import database_path
 
 
 def _generate_password(length: int = 12) -> str:

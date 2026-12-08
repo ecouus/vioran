@@ -4,15 +4,15 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
-import monitor as monitor_mod
-from monitor import Monitor
-from release_commands import (
+from vioran import monitor as monitor_mod
+from vioran.monitor import Monitor
+from vioran.release_commands import (
     make_release_command,
     normalize_release_command,
     release_command_launch_gpus,
     release_command_occupies_gpu,
 )
-from storage import load_config_file, save_config_file
+from vioran.storage import load_config_file, save_config_file
 
 
 def _monitor(tmp_path, commands):

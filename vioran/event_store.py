@@ -3,7 +3,7 @@
 import os
 from datetime import datetime, timedelta
 
-from database import connect_database, json_dumps, json_loads, transaction
+from vioran.database import connect_database, json_dumps, json_loads, transaction
 
 
 _DELIVERY_KEYS = frozenset({

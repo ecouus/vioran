@@ -12,9 +12,9 @@ import pytest
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
-import notifier  # noqa: E402
-from storage import load_config_file, save_config_file  # noqa: E402
-from webui import _redact_notification_secrets, create_app  # noqa: E402
+from vioran import notifier  # noqa: E402
+from vioran.storage import load_config_file, save_config_file  # noqa: E402
+from vioran.webui import _redact_notification_secrets, create_app  # noqa: E402
 
 
 @pytest.fixture
@@ -146,7 +146,7 @@ def test_settings_api_validates_and_saves_webhooks(auth_client):
 
 
 def test_settings_page_has_unified_channel_editor():
-    html = (ROOT_DIR / 'webui.html').read_text(encoding='utf-8')
+    html = (ROOT_DIR / 'vioran' / 'webui.html').read_text(encoding='utf-8')
     assert 'v-for="ch in notifyChannelDefs"' in html
     for channel in ("id: 'serverchan'", "id: 'bark'", "id: 'webhook'"):
         assert channel in html

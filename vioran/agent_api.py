@@ -3,8 +3,9 @@
 
 import os
 
-from storage import config_path, ensure_runtime_dir, load_config_file, runtime_path
-from webui import create_app
+from vioran import PROJECT_DIR
+from vioran.storage import config_path, ensure_runtime_dir, load_config_file, runtime_path
+from vioran.webui import create_app
 
 
 class AgentPrefixMiddleware:
@@ -26,7 +27,7 @@ class AgentPrefixMiddleware:
 
 def create_agent_app(script_dir: str = None):
     if script_dir is None:
-        script_dir = os.path.dirname(os.path.abspath(__file__))
+        script_dir = PROJECT_DIR
     app = create_app(
         script_dir=script_dir,
         start_background=False,
@@ -56,8 +57,8 @@ def _cleanup_pid(path: str):
         pass
 
 
-if __name__ == '__main__':
-    script_dir = os.path.dirname(os.path.abspath(__file__))
+def main():
+    script_dir = PROJECT_DIR
     app = create_agent_app(script_dir)
     cfg = load_config_file(config_path(script_dir))
     host = str(cfg.get('agent_host', '0.0.0.0'))
@@ -71,3 +72,7 @@ if __name__ == '__main__':
         app.run(host=host, port=port, debug=False, load_dotenv=False)
     finally:
         _cleanup_pid(pid_path)
+
+
+if __name__ == '__main__':
+    main()

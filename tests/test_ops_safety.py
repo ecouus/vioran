@@ -10,10 +10,10 @@ import pytest
 sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from test_webui import tmp_config, app, client, auth_client, _load_config, _save_config, SIGNAL_SENT  # noqa: F401,E402
-import webui  # noqa: E402
-from event_store import list_notification_entries, record_notification_event  # noqa: E402
+from vioran import webui  # noqa: E402
+from vioran.event_store import list_notification_entries, record_notification_event  # noqa: E402
 
-HTML = (Path(__file__).resolve().parent.parent / 'webui.html').read_text(encoding='utf-8')
+HTML = (Path(__file__).resolve().parent.parent / 'vioran' / 'webui.html').read_text(encoding='utf-8')
 
 
 # ── login protection ──
@@ -163,7 +163,7 @@ def test_export_includes_channels_and_excludes_runtime(auth_client, tmp_config):
 
 
 def test_import_round_trip(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     _seed(tmp_config)
     exported = auth_client.get('/api/settings/export').data
     _save_config(tmp_config, {**_load_config(tmp_config), 'check_interval': 10, 'bark_configs': [],
@@ -238,7 +238,7 @@ def test_import_rejects_garbage_and_oversize(auth_client):
 
 
 def test_import_masked_api_key_is_ignored(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     _seed(tmp_config)
     body = _export_with(auth_client, lambda d: d['agent'].update(llm_api_key='sk-s****cret', llm_model='m2'))
     assert auth_client.post('/api/settings/import', data=body, content_type='application/json').status_code == 200
@@ -359,7 +359,7 @@ def test_health_banner_ui_strings():
 
 
 def test_backup_carries_gpu_stuck_settings(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     _seed(tmp_config)
     _save_config(tmp_config, {**_load_config(tmp_config),
                               'gpu_stuck_settings': {'1': {'enabled': True, 'minutes': 45}}})

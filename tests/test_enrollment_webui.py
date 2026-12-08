@@ -3,10 +3,10 @@ import json
 import pytest
 from werkzeug.security import generate_password_hash
 
-from controller import AgentRequestError
-from enrollment import DEFAULT_ENROLLMENT_TTL
-from storage import default_config, load_config_file, save_config_file
-from webui import create_app
+from vioran.controller import AgentRequestError
+from vioran.enrollment import DEFAULT_ENROLLMENT_TTL
+from vioran.storage import default_config, load_config_file, save_config_file
+from vioran.webui import create_app
 
 
 @pytest.fixture
@@ -110,7 +110,8 @@ def test_bootstrap_component_download_is_bearer_protected_and_whitelisted(
     created = _create_enrollment(enrollment_client)
     anonymous = enrollment_app.test_client()
     headers = {'Authorization': f"Bearer {created['token']}"}
-    (enrollment_dir / 'enroll_client.py').write_text('def register_with_controller(): pass\n')
+    (enrollment_dir / 'vioran').mkdir(exist_ok=True)
+    (enrollment_dir / 'vioran' / 'enroll_client.py').write_text('def register_with_controller(): pass\n')
 
     assert anonymous.get('/api/enroll/bootstrap-file/manage.sh').status_code == 401
     denied = anonymous.get('/api/enroll/bootstrap-file/config.json', headers=headers)

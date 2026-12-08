@@ -2,7 +2,7 @@ import sqlite3
 import threading
 import time
 
-from agent.runner import SessionStore
+from vioran.agent.runner import SessionStore
 
 
 def test_session_store_ignores_obsolete_json(tmp_path):

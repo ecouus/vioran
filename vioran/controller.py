@@ -16,7 +16,7 @@ from urllib.parse import unquote, urlparse
 
 import httpx
 
-from storage import config_path, load_config_file, mutate_config_file
+from vioran.storage import config_path, load_config_file, mutate_config_file
 
 
 PROTOCOL_VERSION = 1

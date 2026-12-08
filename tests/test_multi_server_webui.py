@@ -6,9 +6,9 @@ import httpx
 import pytest
 from werkzeug.security import generate_password_hash
 
-from controller import AgentRequestError
-from storage import default_config, load_config_file, save_config_file
-from webui import create_app
+from vioran.controller import AgentRequestError
+from vioran.storage import default_config, load_config_file, save_config_file
+from vioran.webui import create_app
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -26,7 +26,7 @@ def controller_dir(tmp_path):
     })
     save_config_file(str(tmp_path / 'config.json'), cfg)
     (tmp_path / 'runtime').mkdir()
-    shutil.copyfile(ROOT_DIR / 'webui.html', tmp_path / 'webui.html')
+    shutil.copyfile(ROOT_DIR / 'vioran' / 'webui.html', tmp_path / 'webui.html')
     return tmp_path
 
 
@@ -99,7 +99,7 @@ def test_controller_local_agent_chat_and_confirmation_execute_locally(
         def confirm(self, _session_id, _approved, _rejected, execute):
             return execute({'server_id': 'local', 'action': 'local-test-action'})
 
-    monkeypatch.setattr('webui.AgentRunner', FakeRunner)
+    monkeypatch.setattr('vioran.webui.AgentRunner', FakeRunner)
     registry = controller_app.extensions['controller_registry']
     registry.request = lambda *_args, **_kwargs: pytest.fail('local Agent must not use HTTP')
 
@@ -355,7 +355,7 @@ def test_agent_node_rejects_controller_routes(tmp_path):
     })
     save_config_file(str(tmp_path / 'config.json'), cfg)
     (tmp_path / 'runtime').mkdir()
-    shutil.copyfile(ROOT_DIR / 'webui.html', tmp_path / 'webui.html')
+    shutil.copyfile(ROOT_DIR / 'vioran' / 'webui.html', tmp_path / 'webui.html')
     app = create_app(script_dir=str(tmp_path), start_background=False)
     app.config.update(TESTING=True, SECRET_KEY='test-secret')
     client = app.test_client()

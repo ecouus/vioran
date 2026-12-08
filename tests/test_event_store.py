@@ -1,8 +1,8 @@
 import sqlite3
 
-import notifier
-from database import connect_database, database_path
-from event_store import (
+from vioran import notifier
+from vioran.database import connect_database, database_path
+from vioran.event_store import (
     clear_events,
     list_notification_entries,
 )

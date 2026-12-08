@@ -9,10 +9,10 @@ import httpx
 import pytest
 from werkzeug.security import generate_password_hash
 
-from agent_api import create_agent_app
-from enrollment import BOOTSTRAP_BUNDLE_FILES, EnrollmentTokenBusy
-from storage import default_config, save_config_file
-from webui import create_app
+from vioran.agent_api import create_agent_app
+from vioran.enrollment import BOOTSTRAP_BUNDLE_FILES, EnrollmentTokenBusy
+from vioran.storage import default_config, save_config_file
+from vioran.webui import create_app
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -32,7 +32,7 @@ def _write_config_dir(tmp_path, *, role='controller'):
     })
     save_config_file(str(tmp_path / 'config.json'), cfg)
     (tmp_path / 'runtime').mkdir()
-    shutil.copyfile(ROOT_DIR / 'webui.html', tmp_path / 'webui.html')
+    shutil.copyfile(ROOT_DIR / 'vioran' / 'webui.html', tmp_path / 'webui.html')
     return tmp_path
 
 
@@ -126,7 +126,7 @@ def test_bootstrap_manifest_and_bundle_share_one_enrollment_snapshot(
             },
         )
 
-    monkeypatch.setattr('webui.build_bootstrap_bundle', changing_bundle)
+    monkeypatch.setattr('vioran.webui.build_bootstrap_bundle', changing_bundle)
     manifest = client.get('/api/enroll/bootstrap-manifest', headers=headers).get_json()
     bundle = client.get('/api/enroll/bootstrap-bundle', headers=headers)
 

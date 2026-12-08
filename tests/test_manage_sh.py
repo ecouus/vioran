@@ -16,7 +16,9 @@ def test_zip_update_includes_event_store_runtime_dependency():
     update_block = source.split('update_from_zip() {', 1)[1].split(
         'need_cmd unzip', 1
     )[0]
-    assert 'event_store.py' in update_block
+    # the whole package (event_store.py included) is copied as one folder
+    assert '    vioran\n' in update_block
+    assert (ROOT / 'vioran' / 'event_store.py').exists()
 
 
 def _run_shell(body: str) -> subprocess.CompletedProcess[str]:

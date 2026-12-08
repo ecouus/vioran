@@ -16,8 +16,9 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse
 
-from config_bootstrap import ensure_config
-from storage import config_path, load_config_file
+from vioran import PROJECT_DIR
+from vioran.config_bootstrap import ensure_config
+from vioran.storage import config_path, load_config_file
 
 
 _TAILSCALE_V4 = ipaddress.ip_network('100.64.0.0/10')
@@ -267,7 +268,7 @@ def main(argv=None) -> int:
     token_source.add_argument('--token')
     token_source.add_argument('--token-file')
     args = parser.parse_args(argv)
-    script_dir = os.path.dirname(os.path.abspath(__file__))
+    script_dir = PROJECT_DIR
     try:
         enrollment_token = (
             args.token if args.token is not None

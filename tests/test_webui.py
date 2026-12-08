@@ -9,9 +9,9 @@ from datetime import datetime, timedelta
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from webui import create_app
-from event_store import record_notification_event
-from storage import load_config_file, save_config_file
+from vioran.webui import create_app
+from vioran.event_store import record_notification_event
+from vioran.storage import load_config_file, save_config_file
 
 
 SIGNAL_SENT = {'sent': True, 'method': 'test', 'pids': [123]}
@@ -46,7 +46,7 @@ def tmp_config(tmp_path):
     _save_config(tmp_path, cfg)
     (tmp_path / 'runtime').mkdir()
     shutil.copyfile(
-        os.path.join(os.path.dirname(__file__), '..', 'webui.html'),
+        os.path.join(os.path.dirname(__file__), '..', 'vioran', 'webui.html'),
         tmp_path / 'webui.html',
     )
     shutil.copytree(
@@ -336,13 +336,13 @@ def test_state_uses_config_release_status_instead_of_stale_runtime_snapshot(auth
 
 
 def test_state_reports_tmux_status(auth_client, monkeypatch):
-    monkeypatch.setattr('webui._terminal_status_cache', {})
+    monkeypatch.setattr('vioran.webui._terminal_status_cache', {})
     monkeypatch.setattr(
-        'webui.shutil.which',
+        'vioran.webui.shutil.which',
         lambda cmd: {'tmux': '/usr/bin/tmux', 'zellij': '/usr/bin/zellij'}.get(cmd),
     )
     monkeypatch.setattr(
-        'webui.subprocess.run',
+        'vioran.webui.subprocess.run',
         lambda *args, **kwargs: subprocess.CompletedProcess(
             args[0], 0, stdout='tmux 3.4\n' if args[0][0].endswith('tmux') else 'zellij 0.44.1\n', stderr=''
         ),
@@ -485,13 +485,13 @@ def test_config_reports_env_channel_summary(auth_client, monkeypatch):
 
 
 def test_config_reports_tmux_status(auth_client, monkeypatch):
-    monkeypatch.setattr('webui._terminal_status_cache', {})
+    monkeypatch.setattr('vioran.webui._terminal_status_cache', {})
     monkeypatch.setattr(
-        'webui.shutil.which',
+        'vioran.webui.shutil.which',
         lambda cmd: {'tmux': '/usr/bin/tmux', 'zellij': '/usr/bin/zellij'}.get(cmd),
     )
     monkeypatch.setattr(
-        'webui.subprocess.run',
+        'vioran.webui.subprocess.run',
         lambda *args, **kwargs: subprocess.CompletedProcess(
             args[0], 0, stdout='tmux 3.4\n' if args[0][0].endswith('tmux') else 'zellij 0.44.1\n', stderr=''
         ),
@@ -548,7 +548,7 @@ def test_sysinfo_memory_reports_detail_only(auth_client):
 
 
 def test_config_source_ignores_stale_env_channels(monkeypatch):
-    import notifier
+    from vioran import notifier
 
     monkeypatch.setenv('SERVERCHAN_KEYS', 'SCTold')
     monkeypatch.setenv('BARK_CONFIGS', 'https://api.day.app|old-key')
@@ -643,14 +643,14 @@ def test_archive_delete_rejects_invalid_filename(auth_client):
 # ── PID add/remove ──────────────────────────────────────
 
 def test_add_pid_writes_queue_file(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     auth_client.post('/api/pids/add', json={'pid': 12345},
                      content_type='application/json')
     assert '12345' in (tmp_config / 'runtime' / 'watch_pids.queue').read_text()
 
 
 def test_add_pid_persists_to_config(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     auth_client.post('/api/pids/add', json={'pid': 12345, 'note': 'train job'},
                      content_type='application/json')
     cfg = _load_config(tmp_config)
@@ -659,14 +659,14 @@ def test_add_pid_persists_to_config(auth_client, tmp_config, monkeypatch):
 
 
 def test_add_pid_rejects_invalid(auth_client, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     r = auth_client.post('/api/pids/add', json={'pid': -1},
                          content_type='application/json')
     assert r.status_code == 400
 
 
 def test_add_pid_reports_pending_when_monitor_not_running(auth_client, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: {'sent': False, 'reason': 'not_running'})
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: {'sent': False, 'reason': 'not_running'})
     r = auth_client.post('/api/pids/add', json={'pid': 12345},
                          content_type='application/json')
     data = r.get_json()
@@ -676,14 +676,14 @@ def test_add_pid_reports_pending_when_monitor_not_running(auth_client, monkeypat
 
 
 def test_remove_pid_writes_queue_file(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     auth_client.post('/api/pids/remove', json={'pid': 99999},
                      content_type='application/json')
     assert '99999' in (tmp_config / 'runtime' / 'remove_pids.queue').read_text()
 
 
 def test_remove_pid_persists_to_config(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     cfg = _load_config(tmp_config)
     cfg['watch_pids'] = [{'pid': 99999, 'note': ''}]
     _save_config(tmp_config, cfg)
@@ -694,7 +694,7 @@ def test_remove_pid_persists_to_config(auth_client, tmp_config, monkeypatch):
 
 
 def test_clear_dead_pids_removes_only_dead_entries(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     cfg = _load_config(tmp_config)
     cfg['watch_pids'] = [{'pid': 111, 'note': 'alive'}, {'pid': 222, 'note': 'dead'}]
     _save_config(tmp_config, cfg)
@@ -726,7 +726,7 @@ def test_clear_dead_pids_noop_when_no_dead_entries(auth_client, tmp_config, monk
         signal_called['value'] = True
         return SIGNAL_SENT
 
-    monkeypatch.setattr('webui._signal_vioran', fake_signal)
+    monkeypatch.setattr('vioran.webui._signal_vioran', fake_signal)
     cfg = _load_config(tmp_config)
     cfg['watch_pids'] = [{'pid': 111, 'note': 'alive'}]
     _save_config(tmp_config, cfg)
@@ -749,7 +749,7 @@ def test_clear_dead_pids_noop_when_no_dead_entries(auth_client, tmp_config, monk
 # ── Release command queue ───────────────────────────────
 
 def test_release_command_add_persists_to_config(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     r = auth_client.post('/api/release-commands/add', json={
         'command': 'PYTORCH_ALLOC_CONF=expandable_segments:True python train.py',
         'note': 'train job',
@@ -763,7 +763,7 @@ def test_release_command_add_persists_to_config(auth_client, tmp_config, monkeyp
 
 
 def test_release_command_add_persists_target_gpus(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     r = auth_client.post('/api/release-commands/add', json={
         'command': 'python train_gpu1.py',
         'note': 'gpu 1 train job',
@@ -776,14 +776,14 @@ def test_release_command_add_persists_target_gpus(auth_client, tmp_config, monke
 
 
 def test_release_command_add_rejects_empty_command(auth_client, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     r = auth_client.post('/api/release-commands/add', json={'command': '   '},
                          content_type='application/json')
     assert r.status_code == 400
 
 
 def test_release_command_remove_rejects_running(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     cfg = _load_config(tmp_config)
     cfg['release_commands'] = [{
         'id': 'cmd_running',
@@ -800,7 +800,7 @@ def test_release_command_remove_rejects_running(auth_client, tmp_config, monkeyp
 
 
 def test_release_command_requeue_resets_status(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     cfg = _load_config(tmp_config)
     cfg['release_commands'] = [{
         'id': 'cmd_failed',
@@ -830,7 +830,7 @@ def test_release_command_requeue_resets_status(auth_client, tmp_config, monkeypa
 
 
 def test_release_command_pause_and_resume(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     cfg = _load_config(tmp_config)
     cfg['release_commands'] = [
         {'id': 'cmd_first', 'command': 'python first.py', 'status': 'pending'},
@@ -851,7 +851,7 @@ def test_release_command_pause_and_resume(auth_client, tmp_config, monkeypatch):
 
 
 def test_release_command_edit_requires_paused_pending_task(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     cfg = _load_config(tmp_config)
     cfg['release_commands'] = [
         {'id': 'cmd_first', 'command': 'python first.py', 'note': 'old', 'status': 'pending', 'paused': False},
@@ -879,7 +879,7 @@ def test_release_command_edit_requires_paused_pending_task(auth_client, tmp_conf
 
 
 def test_release_command_edit_rejects_malformed_input(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     cfg = _load_config(tmp_config)
     cfg['release_commands'] = [
         {'id': 'cmd_first', 'command': 'python first.py', 'status': 'pending', 'paused': True},
@@ -897,7 +897,7 @@ def test_release_command_edit_rejects_malformed_input(auth_client, tmp_config, m
 
 
 def test_release_command_reorder_persists_queue_order(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     cfg = _load_config(tmp_config)
     cfg['release_commands'] = [
         {'id': 'cmd_first', 'command': 'python first.py', 'status': 'pending'},
@@ -916,7 +916,7 @@ def test_release_command_reorder_persists_queue_order(auth_client, tmp_config, m
 
 
 def test_release_command_clear_finished(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     cfg = _load_config(tmp_config)
     cfg['release_commands'] = [
         {'id': 'cmd_pending', 'command': 'python pending.py', 'status': 'pending'},
@@ -937,7 +937,7 @@ def test_release_command_clear_finished(auth_client, tmp_config, monkeypatch):
 # ── Settings ────────────────────────────────────────────
 
 def test_save_settings_updates_config(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     auth_client.post('/api/settings', json={
         'mem_threshold_mib': 8192, 'check_interval': 10,
         'confirm_times': 3, 'log_max_size_mb': 5, 'log_archive_keep': 2,
@@ -972,7 +972,7 @@ def test_save_settings_updates_config(auth_client, tmp_config, monkeypatch):
 
 
 def test_save_settings_updates_release_command_launcher_zellij(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     r = auth_client.post('/api/settings', json={
         'release_command_launcher': 'zellij',
         'release_command_tmux_enabled': False,
@@ -984,7 +984,7 @@ def test_save_settings_updates_release_command_launcher_zellij(auth_client, tmp_
 
 
 def test_save_settings_updates_gpus(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     auth_client.post('/api/settings', json={'gpus': [0, 1]},
                      content_type='application/json')
     cfg = _load_config(tmp_config)
@@ -998,7 +998,7 @@ def test_save_settings_log_only_does_not_signal_monitor(auth_client, tmp_config,
         signal_called['value'] = True
         return SIGNAL_SENT
 
-    monkeypatch.setattr('webui._signal_vioran', fake_signal)
+    monkeypatch.setattr('vioran.webui._signal_vioran', fake_signal)
     r = auth_client.post('/api/settings', json={'log_max_size_mb': 5, 'log_archive_keep': 2},
                          content_type='application/json')
     cfg = _load_config(tmp_config)
@@ -1010,7 +1010,7 @@ def test_save_settings_log_only_does_not_signal_monitor(auth_client, tmp_config,
 
 
 def test_save_settings_serverchan_keys_clear_legacy_sendkey(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     r = auth_client.post('/api/settings', json={'serverchan_keys': ['SCTnew']},
                          content_type='application/json')
     cfg = _load_config(tmp_config)
@@ -1023,10 +1023,10 @@ def test_save_settings_serverchan_keys_clear_legacy_sendkey(auth_client, tmp_con
 
 def test_save_settings_marks_config_source_so_runtime_env_no_longer_overrides(
         auth_client, tmp_config, monkeypatch):
-    import notifier
+    from vioran import notifier
 
     monkeypatch.setenv('SERVERCHAN_KEYS', 'SCTold')
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
 
     r = auth_client.post('/api/settings', json={'serverchan_keys': ['SCTnew']},
                          content_type='application/json')
@@ -1038,29 +1038,29 @@ def test_save_settings_marks_config_source_so_runtime_env_no_longer_overrides(
 
 
 def test_save_settings_rejects_invalid_gpus(auth_client, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     r = auth_client.post('/api/settings', json={'gpus': [-1]},
                          content_type='application/json')
     assert r.status_code == 400
 
 
 def test_save_settings_rejects_bool_numeric_values(auth_client, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     r = auth_client.post('/api/settings', json={'check_interval': True},
                          content_type='application/json')
     assert r.status_code == 400
 
 
 def test_save_settings_rejects_invalid_main_pid_monitor_toggle(auth_client, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     r = auth_client.post('/api/settings', json={'main_pid_monitor_enabled': 'no'},
                          content_type='application/json')
     assert r.status_code == 400
 
 
 def test_settings_does_not_overwrite_concurrent_task_status(auth_client, tmp_config, monkeypatch):
-    import storage
-    import webui
+    from vioran import storage
+    from vioran import webui
 
     cfg = _load_config(tmp_config)
     cfg['release_commands'] = [{
@@ -1120,7 +1120,7 @@ def test_agent_config_accepts_zero_temperature_and_strict_booleans(auth_client, 
 
 
 def test_change_password_requires_current(auth_client, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     r = auth_client.post('/api/settings',
                          json={'new_password': 'hunter2'},
                          content_type='application/json')
@@ -1128,7 +1128,7 @@ def test_change_password_requires_current(auth_client, monkeypatch):
 
 
 def test_change_password_wrong_current(auth_client, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     r = auth_client.post('/api/settings',
                          json={'current_password': 'WRONG', 'new_password': 'hunter2'},
                          content_type='application/json')
@@ -1143,7 +1143,7 @@ def test_change_password_success(auth_client, tmp_config, monkeypatch):
         signal_called['value'] = True
         return SIGNAL_SENT
 
-    monkeypatch.setattr('webui._signal_vioran', fake_signal)
+    monkeypatch.setattr('vioran.webui._signal_vioran', fake_signal)
     r = auth_client.post('/api/settings',
                          json={'current_password': 'pass', 'new_password': 'hunter2'},
                          content_type='application/json')
@@ -1157,7 +1157,7 @@ def test_change_password_success(auth_client, tmp_config, monkeypatch):
 
 
 def test_signal_vioran_uses_pid_file_only_for_current_project_monitor(tmp_config, monkeypatch):
-    from webui import _signal_vioran
+    from vioran.webui import _signal_vioran
 
     pid_file = tmp_config / 'runtime' / 'vioran.pid'
     pid_file.write_text('4321\n')
@@ -1167,8 +1167,8 @@ def test_signal_vioran_uses_pid_file_only_for_current_project_monitor(tmp_config
     def fake_kill(pid, sig):
         killed.append((pid, sig))
 
-    monkeypatch.setattr('webui.os.kill', fake_kill)
-    monkeypatch.setattr('webui._process_cmdline',
+    monkeypatch.setattr('vioran.webui.os.kill', fake_kill)
+    monkeypatch.setattr('vioran.webui._process_cmdline',
                         lambda pid: f'python {tmp_config / "monitor.py"}')
 
     result = _signal_vioran(str(tmp_config), signal.SIGUSR2)
@@ -1178,7 +1178,7 @@ def test_signal_vioran_uses_pid_file_only_for_current_project_monitor(tmp_config
 
 
 def test_signal_vioran_does_not_signal_other_project_monitors(tmp_config, monkeypatch):
-    from webui import _signal_vioran
+    from vioran.webui import _signal_vioran
 
     pid_file = tmp_config / 'runtime' / 'vioran.pid'
     pid_file.write_text('4321\n')
@@ -1196,10 +1196,10 @@ def test_signal_vioran_does_not_signal_other_project_monitors(tmp_config, monkey
         assert cmd == ['pgrep', '-f', str(tmp_config / 'monitor.py')]
         return DummyCompletedProcess('5678\n')
 
-    monkeypatch.setattr('webui.os.kill', fake_kill)
-    monkeypatch.setattr('webui._process_cmdline',
+    monkeypatch.setattr('vioran.webui.os.kill', fake_kill)
+    monkeypatch.setattr('vioran.webui._process_cmdline',
                         lambda pid: 'python /tmp/other-project/monitor.py')
-    monkeypatch.setattr('webui.subprocess.run', fake_run)
+    monkeypatch.setattr('vioran.webui.subprocess.run', fake_run)
 
     result = _signal_vioran(str(tmp_config), signal.SIGUSR2)
 
@@ -1210,9 +1210,9 @@ def test_signal_vioran_does_not_signal_other_project_monitors(tmp_config, monkey
 # ── Log compression ─────────────────────────────────────
 
 def test_webui_pid_file_write_and_cleanup(tmp_config, monkeypatch):
-    from webui import _cleanup_webui_pid, _write_webui_pid
+    from vioran.webui import _cleanup_webui_pid, _write_webui_pid
 
-    monkeypatch.setattr('webui.os.getpid', lambda: 4321)
+    monkeypatch.setattr('vioran.webui.os.getpid', lambda: 4321)
     pid_path = _write_webui_pid(str(tmp_config))
     assert (tmp_config / 'runtime' / 'webui.pid').read_text() == '4321\n'
 
@@ -1250,7 +1250,7 @@ def test_notify_test_sends_request(auth_client, monkeypatch):
         ]
 
     monkeypatch.setattr(
-        'notifier.send_all',
+        'vioran.notifier.send_all',
         fake_send_all,
     )
     r = auth_client.post('/api/notify/test')
@@ -1286,7 +1286,7 @@ def test_notify_test_uses_env_channels_without_persisting(auth_client, tmp_confi
             'http_status': 200,
         }]
 
-    monkeypatch.setattr('notifier.send_all', fake_send_all)
+    monkeypatch.setattr('vioran.notifier.send_all', fake_send_all)
     r = auth_client.post('/api/notify/test')
 
     assert r.status_code == 200
@@ -1299,7 +1299,7 @@ def test_notify_test_uses_env_channels_without_persisting(auth_client, tmp_confi
 
 def test_gpu_processes_invalid_gpu_returns_404(auth_client, monkeypatch):
     monkeypatch.setattr(
-        'webui.subprocess.run',
+        'vioran.webui.subprocess.run',
         lambda *args, **kwargs: subprocess.CompletedProcess(
             args[0], returncode=1, stdout='', stderr='Invalid GPU 9 specified',
         ),
@@ -1311,7 +1311,7 @@ def test_gpu_processes_invalid_gpu_returns_404(auth_client, monkeypatch):
 
 def test_gpu_processes_command_failure_returns_503(auth_client, monkeypatch):
     monkeypatch.setattr(
-        'webui.subprocess.run',
+        'vioran.webui.subprocess.run',
         lambda *args, **kwargs: subprocess.CompletedProcess(
             args[0], returncode=1, stdout='', stderr='driver communication failed',
         ),
@@ -1351,7 +1351,7 @@ def test_gpu_processes_fetches_all_process_metadata_with_one_ps_call(
             stderr='',
         )
 
-    monkeypatch.setattr('webui.subprocess.run', fake_run)
+    monkeypatch.setattr('vioran.webui.subprocess.run', fake_run)
     response = auth_client.get('/api/gpu/0/processes')
 
     assert response.status_code == 200
@@ -1383,7 +1383,7 @@ def test_create_app_bootstraps_config_from_dotenv(tmp_path, capsys):
 
 
 def test_release_command_start_now_validates_memory_running_and_monitor(auth_client, tmp_config, monkeypatch):
-    from storage import config_path, load_config_file, mutate_config_file
+    from vioran.storage import config_path, load_config_file, mutate_config_file
     tmp_dir = str(tmp_config)
 
     r_add = auth_client.post('/api/release-commands/add', json={
@@ -1395,15 +1395,15 @@ def test_release_command_start_now_validates_memory_running_and_monitor(auth_cli
     assert auth_client.post('/api/release-commands/pause', json={'id': cmd_id, 'paused': True}).status_code in (200, 202)
 
     # 1) Memory above threshold on one of the target GPUs -> 409
-    monkeypatch.setattr('webui._query_gpu_memory_used', lambda: {0: 400, 1: 8000})
-    monkeypatch.setattr('webui._signal_vioran', lambda *_a, **_k: {'sent': True})
+    monkeypatch.setattr('vioran.webui._query_gpu_memory_used', lambda: {0: 400, 1: 8000})
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *_a, **_k: {'sent': True})
     r = auth_client.post('/api/release-commands/start-now', json={'id': cmd_id, 'gpu': 0})
     assert r.status_code == 409
     assert '未低于阈值' in r.get_json()['error']
 
     # 2) Monitor not running -> 409 and start_now reverted
-    monkeypatch.setattr('webui._query_gpu_memory_used', lambda: {0: 400, 1: 300})
-    monkeypatch.setattr('webui._signal_vioran', lambda *_a, **_k: {'sent': False})
+    monkeypatch.setattr('vioran.webui._query_gpu_memory_used', lambda: {0: 400, 1: 300})
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *_a, **_k: {'sent': False})
     r = auth_client.post('/api/release-commands/start-now', json={'id': cmd_id, 'gpu': 0})
     assert r.status_code == 409
     assert '监控服务未运行' in r.get_json()['error']
@@ -1418,7 +1418,7 @@ def test_release_command_start_now_validates_memory_running_and_monitor(auth_cli
             'assigned_gpus': [1], 'status': 'running', 'trigger_gpu': 1,
         })
     mutate_config_file(config_path(tmp_dir), add_running)
-    monkeypatch.setattr('webui._signal_vioran', lambda *_a, **_k: {'sent': True})
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *_a, **_k: {'sent': True})
     r = auth_client.post('/api/release-commands/start-now', json={'id': cmd_id, 'gpu': 0})
     assert r.status_code == 409
     assert '已有任务正在运行' in r.get_json()['error']
@@ -1438,10 +1438,10 @@ def test_release_command_start_now_validates_memory_running_and_monitor(auth_cli
 
 
 def test_monitor_start_now_launches_without_waiting_and_rechecks_threshold(tmp_path, monkeypatch):
-    import monitor as monitor_mod
-    from monitor import Monitor
-    from release_commands import make_release_command
-    from storage import config_path, load_config_file, mutate_config_file
+    from vioran import monitor as monitor_mod
+    from vioran.monitor import Monitor
+    from vioran.release_commands import make_release_command
+    from vioran.storage import config_path, load_config_file, mutate_config_file
 
     (tmp_path / 'runtime').mkdir()
     m = Monitor(str(tmp_path))
@@ -1487,9 +1487,9 @@ def test_monitor_start_now_launches_without_waiting_and_rechecks_threshold(tmp_p
 
 
 def test_monitor_start_now_records_reason_when_gpu_taken_meanwhile(tmp_path, monkeypatch):
-    from monitor import Monitor
-    from release_commands import make_release_command
-    from storage import config_path, load_config_file, mutate_config_file
+    from vioran.monitor import Monitor
+    from vioran.release_commands import make_release_command
+    from vioran.storage import config_path, load_config_file, mutate_config_file
 
     (tmp_path / 'runtime').mkdir()
     m = Monitor(str(tmp_path))

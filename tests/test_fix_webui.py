@@ -8,8 +8,8 @@ import pytest
 sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from test_webui import tmp_config, app, client, auth_client, _load_config, _save_config, SIGNAL_SENT  # noqa: F401,E402
-import webui  # noqa: E402
-from config_bootstrap import ensure_config  # noqa: E402
+from vioran import webui  # noqa: E402
+from vioran.config_bootstrap import ensure_config  # noqa: E402
 
 
 # ── task 1: settings type validation ──
@@ -31,7 +31,7 @@ def test_settings_reject_bad_types(auth_client, tmp_config, payload):
 
 
 def test_settings_integral_float_becomes_int(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     r = auth_client.post('/api/settings', json={'check_interval': 30.0, 'sendkey': '  abc '})
     assert r.status_code == 200
     cfg = _load_config(tmp_config)
@@ -53,7 +53,7 @@ def test_retention_settings_range(auth_client, payload):
 
 
 def test_retention_settings_saved(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     r = auth_client.post('/api/settings', json={
         'event_retention_days': 7, 'event_retention_max_entries': 200})
     assert r.status_code == 200
@@ -63,7 +63,7 @@ def test_retention_settings_saved(auth_client, tmp_config, monkeypatch):
 
 
 def test_retention_thread_calls_prune(tmp_config, monkeypatch):
-    import event_store
+    from vioran import event_store
     calls = []
     done = threading.Event()
 
@@ -88,7 +88,7 @@ def test_notify_test_records_event(auth_client, monkeypatch):
         seen.update(log_file=log_file, event_type=event_type, content=content)
         return [{'send_success': True, 'channel_hint': 'x'}]
 
-    monkeypatch.setattr('webui.notifier.send_all', fake_send_all)
+    monkeypatch.setattr('vioran.webui.notifier.send_all', fake_send_all)
     assert auth_client.post('/api/notify/test').status_code == 200
     assert seen['log_file'].endswith('log.json') and seen['event_type'] == 'info'
     assert '事件保留天数' in seen['content']
@@ -114,10 +114,10 @@ def _patch_proc(monkeypatch, alive, start='111'):
             return
         kills.append((pid, sig))
 
-    monkeypatch.setattr('webui.os.kill', fake_kill)
-    monkeypatch.setattr('webui.os.killpg', lambda pg, sig: killpgs.append((pg, sig)))
-    monkeypatch.setattr('webui._proc_start_time', lambda pid: start)
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui.os.kill', fake_kill)
+    monkeypatch.setattr('vioran.webui.os.killpg', lambda pg, sig: killpgs.append((pg, sig)))
+    monkeypatch.setattr('vioran.webui._proc_start_time', lambda pid: start)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     return kills, killpgs
 
 
@@ -150,7 +150,7 @@ def test_cancel_dead_pid_marks_only(auth_client, tmp_config, monkeypatch):
 def test_cancel_never_signals_own_group(auth_client, tmp_config, monkeypatch):
     _running_cfg(tmp_config)
     kills, killpgs = _patch_proc(monkeypatch, True)
-    monkeypatch.setattr('webui.os.getpgrp', lambda: 4242)
+    monkeypatch.setattr('vioran.webui.os.getpgrp', lambda: 4242)
     auth_client.post('/api/release-commands/cancel', json={'id': 't1'})
     assert killpgs == [] and kills == [(4242, signal.SIGTERM)]
 
@@ -170,7 +170,7 @@ def test_proxy_allows_cancel():
 
 def test_requeue_resets_cancel_fields(auth_client, tmp_config, monkeypatch):
     _running_cfg(tmp_config, status='failed', pid_start_time='5', cancelled=True)
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     assert auth_client.post('/api/release-commands/requeue', json={'id': 't1'}).status_code == 200
     task = _load_config(tmp_config)['release_commands'][0]
     assert task['status'] == 'pending'
@@ -221,7 +221,7 @@ def test_login_limiter_locks_for_fifteen_minutes():
 def test_terminal_status_cached(monkeypatch):
     webui._terminal_status_cache.clear()
     calls = []
-    monkeypatch.setattr('webui._terminal_status', lambda c, a: calls.append(c) or {'installed': False})
+    monkeypatch.setattr('vioran.webui._terminal_status', lambda c, a: calls.append(c) or {'installed': False})
     webui._tmux_status()
     webui._tmux_status()
     assert calls == ['tmux']
@@ -233,7 +233,7 @@ def test_ensure_config_fills_missing_keys_in_one_transaction(tmp_path):
     cfg, pw = ensure_config(str(tmp_path), initial_password='pw123456')
     assert pw == 'pw123456'
     path = str(tmp_path / 'config.json')
-    from storage import mutate_config_file, load_config_file
+    from vioran.storage import mutate_config_file, load_config_file
 
     def strip(c):
         c.pop('secret_key', None)

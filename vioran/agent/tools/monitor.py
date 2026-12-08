@@ -4,9 +4,9 @@ import re
 
 import psutil
 
-import notifier
-from storage import config_path, load_config_file
-from release_commands import (
+from vioran import notifier
+from vioran.storage import config_path, load_config_file
+from vioran.release_commands import (
     make_release_command,
     normalize_release_command_launcher,
     normalize_release_command_gpu_settings,

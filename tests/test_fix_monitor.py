@@ -6,10 +6,10 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
-import monitor as monitor_mod
-from monitor import Monitor
-from release_commands import make_release_command, normalize_release_command
-from storage import load_config_file, save_config_file
+from vioran import monitor as monitor_mod
+from vioran.monitor import Monitor
+from vioran.release_commands import make_release_command, normalize_release_command
+from vioran.storage import load_config_file, save_config_file
 
 
 def _running_cfg(tmp_path, **extra):
@@ -38,24 +38,24 @@ def test_release_command_new_fields_defaults_and_normalization():
 def test_reused_pid_with_exit_file_is_finished(tmp_path, monkeypatch):
     _running_cfg(tmp_path)
     (tmp_path / 'runtime' / 'job.exit').write_text('0\n')
-    monkeypatch.setattr('monitor._pid_alive', lambda _pid: True)
-    monkeypatch.setattr('monitor._pid_start_time', lambda _pid: '1')
+    monkeypatch.setattr('vioran.monitor._pid_alive', lambda _pid: True)
+    monkeypatch.setattr('vioran.monitor._pid_start_time', lambda _pid: '1')
     Monitor(script_dir=str(tmp_path))._reconcile_release_commands_locked()
     assert _saved(tmp_path)['status'] == 'success'
 
 
 def test_reused_pid_with_different_start_time_is_dead(tmp_path, monkeypatch):
     _running_cfg(tmp_path, pid_start_time='100', exit_code_file='')
-    monkeypatch.setattr('monitor._pid_alive', lambda _pid: True)
-    monkeypatch.setattr('monitor._pid_start_time', lambda _pid: '999')
+    monkeypatch.setattr('vioran.monitor._pid_alive', lambda _pid: True)
+    monkeypatch.setattr('vioran.monitor._pid_start_time', lambda _pid: '999')
     Monitor(script_dir=str(tmp_path))._reconcile_release_commands_locked()
     assert _saved(tmp_path)['status'] == 'failed'
 
 
 def test_same_start_time_stays_running(tmp_path, monkeypatch):
     _running_cfg(tmp_path, pid_start_time='100')
-    monkeypatch.setattr('monitor._pid_alive', lambda _pid: True)
-    monkeypatch.setattr('monitor._pid_start_time', lambda _pid: '100')
+    monkeypatch.setattr('vioran.monitor._pid_alive', lambda _pid: True)
+    monkeypatch.setattr('vioran.monitor._pid_start_time', lambda _pid: '100')
     Monitor(script_dir=str(tmp_path))._reconcile_release_commands_locked()
     assert _saved(tmp_path)['status'] == 'running'
 
@@ -80,8 +80,8 @@ def test_started_task_records_pid_start_time(tmp_path, monkeypatch):
 
     monkeypatch.setattr(mon, '_start_detached_release_command',
                         lambda *a, **k: {'wait_proc': FakeProc(), 'pid': 777, 'pgid': 777})
-    monkeypatch.setattr('monitor._pid_start_time', lambda pid: f'st{pid}')
-    monkeypatch.setattr('monitor.threading.Thread', FakeThread)
+    monkeypatch.setattr('vioran.monitor._pid_start_time', lambda pid: f'st{pid}')
+    monkeypatch.setattr('vioran.monitor.threading.Thread', FakeThread)
     assert mon._start_next_release_command(0, 1, 'x') == 'started'
     assert _saved(tmp_path)['pid_start_time'] == 'st777'
 
@@ -106,9 +106,9 @@ def test_main_loop_survives_exceptions(tmp_path, monkeypatch, capsys):
     mon._pending_reload_pids = True
     monkeypatch.setattr(mon, '_do_reload_pids', lambda: (_ for _ in ()).throw(KeyError('z')))
     now = [0.0]
-    monkeypatch.setattr('monitor.time.monotonic', lambda: now.__setitem__(0, now[0] + 1.5) or now[0])
-    monkeypatch.setattr('monitor.signal.signal', lambda *a: None)
-    monkeypatch.setattr('monitor.atexit.register', lambda *a: None)
+    monkeypatch.setattr('vioran.monitor.time.monotonic', lambda: now.__setitem__(0, now[0] + 1.5) or now[0])
+    monkeypatch.setattr('vioran.monitor.signal.signal', lambda *a: None)
+    monkeypatch.setattr('vioran.monitor.atexit.register', lambda *a: None)
     monkeypatch.setattr(mon, '_detect_all_gpus', lambda: [])
     mon.run()
     err = capsys.readouterr().err
@@ -140,7 +140,7 @@ def test_on_exit_sends_stop_notification_and_flushes(tmp_path, monkeypatch):
     (tmp_path / 'runtime').mkdir()
     mon = Monitor(script_dir=str(tmp_path))
     sent = []
-    monkeypatch.setattr('monitor.notifier.send_all',
+    monkeypatch.setattr('vioran.monitor.notifier.send_all',
                         lambda cfg, title, content, **kw: sent.append((title, kw['event_type'])))
     mon._handle_term(signal.SIGTERM, None)
     mon.send_notification('earlier', 'c')
@@ -210,7 +210,7 @@ def test_release_target_gpus_are_cached(tmp_path, monkeypatch):
     mon.release_command_gpus = []
     calls = []
     now = [100.0]
-    monkeypatch.setattr('monitor.time.monotonic', lambda: now[0])
+    monkeypatch.setattr('vioran.monitor.time.monotonic', lambda: now[0])
     monkeypatch.setattr(mon, '_detect_all_gpus', lambda: calls.append(1) or [0, 1])
     for _ in range(10):
         assert mon._release_target_gpus() == [0, 1]
@@ -226,9 +226,9 @@ def test_idle_reconcile_does_not_reread_config_every_tick(tmp_path, monkeypatch)
     mon = Monitor(script_dir=str(tmp_path))
     reads = []
     real = monitor_mod.load_config_file
-    monkeypatch.setattr('monitor.load_config_file', lambda p: reads.append(1) or real(p))
+    monkeypatch.setattr('vioran.monitor.load_config_file', lambda p: reads.append(1) or real(p))
     now = [10.0]
-    monkeypatch.setattr('monitor.time.monotonic', lambda: now[0])
+    monkeypatch.setattr('vioran.monitor.time.monotonic', lambda: now[0])
     for _ in range(4):
         mon._reconcile_release_commands_locked()
         now[0] += 1
@@ -244,7 +244,7 @@ def test_pid_alive_uses_kill_without_spawning_ps(monkeypatch):
     def no_ps(*a, **k):
         raise AssertionError('ps spawned')
 
-    monkeypatch.setattr('monitor._run', no_ps)
+    monkeypatch.setattr('vioran.monitor._run', no_ps)
     monkeypatch.delenv('VIORAN_PID_BACKEND', raising=False)
     assert monitor_mod._pid_alive(os.getpid()) is True
     assert monitor_mod._pid_alive(0) is False
@@ -259,7 +259,7 @@ def test_notifications_are_async_and_drainable(tmp_path, monkeypatch):
         time.sleep(0.3)
         sent.append(title)
 
-    monkeypatch.setattr('monitor.notifier.send_all', slow)
+    monkeypatch.setattr('vioran.monitor.notifier.send_all', slow)
     start = time.monotonic()
     mon.send_notification('t1', 'c')
     mon.send_notification('t2', 'c')

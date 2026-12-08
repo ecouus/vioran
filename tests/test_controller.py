@@ -5,14 +5,14 @@ import httpx
 from types import SimpleNamespace
 import pytest
 
-from controller import (
+from vioran.controller import (
     PROTOCOL_VERSION,
     AgentClient,
     AgentRequestError,
     ControllerRegistry,
     ServerNotFound,
 )
-from storage import default_config, load_config_file, save_config_file
+from vioran.storage import default_config, load_config_file, save_config_file
 
 
 def _write_config(tmp_path, **updates):
@@ -29,7 +29,7 @@ def test_agent_client_adds_bearer_auth_and_versioned_prefix(monkeypatch):
         captured.update(method=method, url=url, **kwargs)
         return httpx.Response(200, json={'ok': True})
 
-    monkeypatch.setattr('controller._shared_http_client', lambda: SimpleNamespace(request=fake_request))
+    monkeypatch.setattr('vioran.controller._shared_http_client', lambda: SimpleNamespace(request=fake_request))
     client = AgentClient({
         'url': 'http://100.64.0.2:6780/',
         'token': 'secret-token',
@@ -50,7 +50,7 @@ def test_agent_client_maps_timeout_to_gateway_timeout(monkeypatch):
     def timeout(*_args, **_kwargs):
         raise httpx.ReadTimeout('slow Agent')
 
-    monkeypatch.setattr('controller._shared_http_client', lambda: SimpleNamespace(request=timeout))
+    monkeypatch.setattr('vioran.controller._shared_http_client', lambda: SimpleNamespace(request=timeout))
     client = AgentClient({'url': 'http://agent:6780', 'token': 'token'})
 
     with pytest.raises(AgentRequestError) as exc_info:
@@ -73,7 +73,7 @@ def test_agent_client_rejects_paths_that_can_escape_agent_prefix(monkeypatch, pa
         called = True
         return httpx.Response(200, json={'ok': True})
 
-    monkeypatch.setattr('controller._shared_http_client', lambda: SimpleNamespace(request=fake_request))
+    monkeypatch.setattr('vioran.controller._shared_http_client', lambda: SimpleNamespace(request=fake_request))
     client = AgentClient({'url': 'http://100.64.0.2:6780', 'token': 'token'})
 
     with pytest.raises(AgentRequestError, match='路径无效'):

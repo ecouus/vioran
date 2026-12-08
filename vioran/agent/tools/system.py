@@ -2,7 +2,7 @@ import re
 
 import psutil
 
-from agent._shell import run_safe
+from vioran.agent._shell import run_safe
 
 # Only allow safe service/unit name characters
 _SERVICE_RE = re.compile(r'^[a-zA-Z0-9@_.\-:]{1,64}$')

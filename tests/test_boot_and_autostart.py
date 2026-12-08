@@ -7,11 +7,11 @@ import pytest
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
-import monitor as monitor_mod  # noqa: E402
-import notifier  # noqa: E402
-import webui  # noqa: E402
-from monitor import Monitor  # noqa: E402
-from storage import load_config_file, save_config_file  # noqa: E402
+from vioran import monitor as monitor_mod  # noqa: E402
+from vioran import notifier  # noqa: E402
+from vioran import webui  # noqa: E402
+from vioran.monitor import Monitor  # noqa: E402
+from vioran.storage import load_config_file, save_config_file  # noqa: E402
 
 
 # ── Webhook format detection ─────────────────────────────────────────────
@@ -152,15 +152,15 @@ def test_autostart_unsupported_without_units(auth_client, monkeypatch):
 
 
 def test_boot_reminder_has_no_setting():
-    html = (ROOT_DIR / 'webui.html').read_text(encoding='utf-8')
+    html = (ROOT_DIR / 'vioran' / 'webui.html').read_text(encoding='utf-8')
     assert 'boot_notify_enabled' not in html and '开机提醒</div>' not in html
-    assert 'boot_notify_enabled' not in (ROOT_DIR / 'webui.py').read_text(encoding='utf-8')
+    assert 'boot_notify_enabled' not in (ROOT_DIR / 'vioran' / 'webui.py').read_text(encoding='utf-8')
 
 
 def test_autostart_is_reachable_through_the_controller_proxy():
     assert 'autostart' in webui._AGENT_PROXY_STATIC_PATHS['GET']
     assert 'autostart' in webui._AGENT_PROXY_STATIC_PATHS['POST']
-    html = (ROOT_DIR / 'webui.html').read_text(encoding='utf-8')
+    html = (ROOT_DIR / 'vioran' / 'webui.html').read_text(encoding='utf-8')
     assert "'/api/notify/test', '/api/autostart'" in html
 
 

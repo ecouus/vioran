@@ -6,7 +6,7 @@ import urllib.error
 
 import pytest
 
-from enroll_client import (
+from vioran.enroll_client import (
     EnrollmentClientError,
     collect_registration_payload,
     consume_enrollment_token_file,
@@ -14,7 +14,7 @@ from enroll_client import (
     node_ipv4,
     tailscale_ipv4,
 )
-from storage import default_config, save_config_file
+from vioran.storage import default_config, save_config_file
 
 
 class FakeResponse:
@@ -98,20 +98,20 @@ def test_node_ipv4_rejects_bad_explicit_address(value):
 
 
 def test_node_ipv4_uses_tailscale_when_available(monkeypatch):
-    monkeypatch.setattr('enroll_client.route_source_ipv4', lambda url: pytest.fail('should not route'))
+    monkeypatch.setattr('vioran.enroll_client.route_source_ipv4', lambda url: pytest.fail('should not route'))
     ok = subprocess.CompletedProcess(['tailscale'], 0, stdout='100.100.20.30\n', stderr='')
     assert node_ipv4('http://10.0.0.1:6777', run=lambda *a, **k: ok, env={}) == '100.100.20.30'
 
 
 def test_node_ipv4_falls_back_to_route_to_controller_for_easytier(monkeypatch):
     seen = []
-    monkeypatch.setattr('enroll_client.route_source_ipv4', lambda url: seen.append(url) or '10.0.0.9')
+    monkeypatch.setattr('vioran.enroll_client.route_source_ipv4', lambda url: seen.append(url) or '10.0.0.9')
     assert node_ipv4('http://10.0.0.1:6777', run=lambda *a, **k: _NO_TAILSCALE, env={}) == '10.0.0.9'
     assert seen == ['http://10.0.0.1:6777']
 
 
 def test_node_ipv4_rejects_public_route_source(monkeypatch):
-    monkeypatch.setattr('enroll_client.route_source_ipv4', lambda url: '203.0.113.7')
+    monkeypatch.setattr('vioran.enroll_client.route_source_ipv4', lambda url: '203.0.113.7')
     with pytest.raises(EnrollmentClientError, match='VIORAN_AGENT_ADDRESS'):
         node_ipv4('http://203.0.113.1:6777', run=lambda *a, **k: _NO_TAILSCALE, env={})
 
@@ -129,9 +129,9 @@ def test_collect_registration_payload_uses_local_identity_and_agent_health(
         'secret_key': 'existing-secret',
     })
     save_config_file(str(tmp_path / 'config.json'), cfg)
-    monkeypatch.setattr('enroll_client.tailscale_ipv4', lambda run: '100.100.20.30')
-    monkeypatch.setattr('enroll_client.socket.gethostname', lambda: 'gpu-b-host')
-    monkeypatch.setattr('enroll_client.wait_for_agent_health', lambda actual_cfg: {
+    monkeypatch.setattr('vioran.enroll_client.tailscale_ipv4', lambda run: '100.100.20.30')
+    monkeypatch.setattr('vioran.enroll_client.socket.gethostname', lambda: 'gpu-b-host')
+    monkeypatch.setattr('vioran.enroll_client.wait_for_agent_health', lambda actual_cfg: {
         'ok': True,
         'server_id': 'node_gpu_b',
         'agent_version': '1.0',
@@ -161,8 +161,8 @@ def test_collect_registration_payload_rejects_local_health_identity_mismatch(
         'secret_key': 'existing-secret',
     })
     save_config_file(str(tmp_path / 'config.json'), cfg)
-    monkeypatch.setattr('enroll_client.tailscale_ipv4', lambda run: '100.100.20.30')
-    monkeypatch.setattr('enroll_client.wait_for_agent_health', lambda actual_cfg: {
+    monkeypatch.setattr('vioran.enroll_client.tailscale_ipv4', lambda run: '100.100.20.30')
+    monkeypatch.setattr('vioran.enroll_client.wait_for_agent_health', lambda actual_cfg: {
         'ok': True, 'server_id': 'node_someone_else',
     })
 

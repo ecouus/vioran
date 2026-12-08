@@ -6,18 +6,18 @@ import pytest
 sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from test_webui import tmp_config, app, client, auth_client, _load_config, SIGNAL_SENT  # noqa: F401,E402
-from gpu_stuck import (  # noqa: E402
+from vioran.gpu_stuck import (  # noqa: E402
     gpu_stuck_settings_for_gpu,
     is_gpu_idle_occupied,
     stuck_step,
     validate_gpu_stuck_settings,
 )
-from monitor import Monitor  # noqa: E402
-from storage import load_config_file, save_config_file  # noqa: E402
-from task_log import clean_log_tail, extract_key_errors, failure_hint  # noqa: E402
+from vioran.monitor import Monitor  # noqa: E402
+from vioran.storage import load_config_file, save_config_file  # noqa: E402
+from vioran.task_log import clean_log_tail, extract_key_errors, failure_hint  # noqa: E402
 
 ROOT_DIR = os.path.join(os.path.dirname(__file__), '..')
-HTML = open(os.path.join(ROOT_DIR, 'webui.html'), encoding='utf-8').read()
+HTML = open(os.path.join(ROOT_DIR, 'vioran', 'webui.html'), encoding='utf-8').read()
 
 
 # ── task log cleaning ──
@@ -136,7 +136,7 @@ def _stuck_monitor(tmp_path, monkeypatch, enabled=True):
     sent = []
     monkeypatch.setattr(m, 'send_notification', lambda *a: sent.append(a))
     clock = [1000.0]
-    monkeypatch.setattr('monitor.time.monotonic', lambda: clock[0])
+    monkeypatch.setattr('vioran.monitor.time.monotonic', lambda: clock[0])
     monkeypatch.setattr(m, 'fill_pid_cache_if_alive', lambda *a, **k: None)
     m.pid_last_cmd[99] = 'python train.py'
     return m, sent, clock
@@ -184,7 +184,7 @@ def test_monitor_applies_stuck_settings_from_config(tmp_path):
 
 
 def test_settings_api_saves_and_validates_stuck_settings(auth_client, tmp_config, monkeypatch):
-    monkeypatch.setattr('webui._signal_vioran', lambda *a: SIGNAL_SENT)
+    monkeypatch.setattr('vioran.webui._signal_vioran', lambda *a: SIGNAL_SENT)
     assert auth_client.post('/api/settings', json={'gpu_stuck_settings': {'0': {'minutes': 0}}}).status_code == 400
     r = auth_client.post('/api/settings', json={'gpu_stuck_settings': {'0': {'enabled': True, 'minutes': 20}}})
     assert r.status_code == 200

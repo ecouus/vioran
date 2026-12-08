@@ -3,7 +3,7 @@
 import sys
 import time
 
-from database import connect_database, transaction
+from vioran.database import connect_database, transaction
 
 
 # range name -> (window seconds, bucket seconds); every range yields <= 360 points.

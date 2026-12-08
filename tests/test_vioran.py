@@ -10,10 +10,10 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
-from monitor import Monitor, tmux_release_session_name
-from event_store import list_notification_entries
-from release_commands import release_command_settings_for_gpu
-from storage import load_config_file, save_config_file
+from vioran.monitor import Monitor, tmux_release_session_name
+from vioran.event_store import list_notification_entries
+from vioran.release_commands import release_command_settings_for_gpu
+from vioran.storage import load_config_file, save_config_file
 
 
 def _write_exec(path: Path, content: str):
@@ -51,7 +51,7 @@ def test_tmux_release_session_name_matches_task_id_prefix():
 
 
 def test_default_monitor_and_release_thresholds(tmp_path):
-    from storage import default_config
+    from vioran.storage import default_config
 
     cfg = default_config()
     assert cfg['node_role'] == 'controller'
@@ -80,7 +80,7 @@ def test_default_monitor_and_release_thresholds(tmp_path):
 
 
 def test_existing_database_is_completed_with_stable_agent_identity(tmp_path):
-    from config_bootstrap import ensure_config
+    from vioran.config_bootstrap import ensure_config
 
     save_config_file(str(tmp_path / 'config.json'), {
         'password_hash': 'existing-password-hash',
@@ -167,7 +167,7 @@ def test_release_queue_confirm_times_are_rechecks_after_first_detection(tmp_path
     now = [0.0]
     starts = []
 
-    monkeypatch.setattr('monitor.time.monotonic', lambda: now[0])
+    monkeypatch.setattr('vioran.monitor.time.monotonic', lambda: now[0])
     monkeypatch.setattr(monitor, 'query_gpu_info', lambda _gpus: ({}, {0: 100}))
     monkeypatch.setattr(
         monitor,
@@ -218,7 +218,7 @@ def test_release_queue_skips_paused_pending_task(tmp_path, monkeypatch):
         return {'wait_proc': FakeProc(), 'pid': 12345, 'pgid': 12345, 'launcher': 'detached'}
 
     monkeypatch.setattr(monitor, '_start_detached_release_command', fake_start)
-    monkeypatch.setattr('monitor.threading.Thread', FakeThread)
+    monkeypatch.setattr('vioran.monitor.threading.Thread', FakeThread)
 
     assert monitor._start_next_release_command(0, 100, '2026-07-11 00:00:00') == 'started'
     assert started == ['python next.py']
@@ -253,7 +253,7 @@ def test_release_queue_periodically_reconciles_finished_task_without_gpu(tmp_pat
     monitor = Monitor(script_dir=str(tmp_path))
     monitor.release_command_gpus = []
     monkeypatch.setattr(monitor, '_detect_all_gpus', lambda: [])
-    monkeypatch.setattr('monitor._pid_alive', lambda _pid: False)
+    monkeypatch.setattr('vioran.monitor._pid_alive', lambda _pid: False)
 
     monitor.check_release_commands_once()
 
@@ -274,8 +274,8 @@ def test_release_reconcile_waits_for_terminal_wrapper_exit_file(tmp_path, monkey
     })
     monitor = Monitor(script_dir=str(tmp_path))
     now = [10.0]
-    monkeypatch.setattr('monitor._pid_alive', lambda _pid: False)
-    monkeypatch.setattr('monitor.time.monotonic', lambda: now[0])
+    monkeypatch.setattr('vioran.monitor._pid_alive', lambda _pid: False)
+    monkeypatch.setattr('vioran.monitor.time.monotonic', lambda: now[0])
 
     monitor._reconcile_release_commands_locked()
     assert load_config_file(str(tmp_path / 'config.json'))['release_commands'][0]['status'] == 'running'
@@ -294,7 +294,7 @@ def test_release_queue_continues_during_same_low_memory_period(tmp_path, monkeyp
     monitor.release_command_confirm_times = 1
     now = [0.0]
     starts = []
-    monkeypatch.setattr('monitor.time.monotonic', lambda: now[0])
+    monkeypatch.setattr('vioran.monitor.time.monotonic', lambda: now[0])
     monkeypatch.setattr(monitor, '_reconcile_release_commands_locked', lambda: None)
     monkeypatch.setattr(monitor, 'query_gpu_info', lambda _gpus: ({}, {0: 100}))
     monkeypatch.setattr(
@@ -312,7 +312,7 @@ def test_release_queue_continues_during_same_low_memory_period(tmp_path, monkeyp
 
 
 def test_release_start_transaction_preserves_concurrent_config_edit(tmp_path, monkeypatch):
-    from storage import mutate_config_file
+    from vioran.storage import mutate_config_file
 
     (tmp_path / 'runtime').mkdir()
     save_config_file(str(tmp_path / 'config.json'), {
@@ -340,7 +340,7 @@ def test_release_start_transaction_preserves_concurrent_config_edit(tmp_path, mo
                 'launcher': 'detached', 'exit_code_file': ''}
 
     monkeypatch.setattr(monitor, '_start_detached_release_command', fake_start)
-    monkeypatch.setattr('monitor.threading.Thread', FakeThread)
+    monkeypatch.setattr('vioran.monitor.threading.Thread', FakeThread)
     assert monitor._start_next_release_command(0, 100, 'ignored') == 'started'
     saved = load_config_file(str(tmp_path / 'config.json'))
     assert saved['display_hostname'] == 'concurrent'
@@ -375,8 +375,8 @@ def test_stale_finish_callback_does_not_overwrite_requeued_task(tmp_path):
 def test_watch_pid_identity_detects_pid_reuse(tmp_path, monkeypatch):
     monitor = Monitor(script_dir=str(tmp_path))
     monitor.watch_pid_start_time[4321] = '100'
-    monkeypatch.setattr('monitor._pid_alive', lambda pid: True)
-    monkeypatch.setattr('monitor._pid_start_time', lambda pid: '101')
+    monkeypatch.setattr('vioran.monitor._pid_alive', lambda pid: True)
+    monkeypatch.setattr('vioran.monitor._pid_start_time', lambda pid: '101')
 
     assert monitor._watch_pid_alive(4321) is False
 
@@ -403,8 +403,8 @@ def test_zellij_release_command_uses_named_session_layout(tmp_path, monkeypatch)
         Path(monitor._release_command_aux_path('vioran_test', '.pgid')).write_text('12345')
         return FakeProc()
 
-    monkeypatch.setattr('monitor.shutil.which', lambda cmd: '/usr/bin/zellij' if cmd == 'zellij' else None)
-    monkeypatch.setattr('monitor.subprocess.Popen', fake_popen)
+    monkeypatch.setattr('vioran.monitor.shutil.which', lambda cmd: '/usr/bin/zellij' if cmd == 'zellij' else None)
+    monkeypatch.setattr('vioran.monitor.subprocess.Popen', fake_popen)
 
     info = monitor._start_zellij_release_command('vioran_test', 'echo ok', log_path, '2026-06-11 16:00:00', 0, 0)
 
@@ -451,16 +451,10 @@ def _write_mock_state(path: Path, *, gpu_indices, gpus, apps, alive_pids):
 def _prepare_project(tmp_path: Path):
     project_dir = tmp_path / 'project'
     project_dir.mkdir()
+    # the entry script plus the package, laid out like an install
     shutil.copy2(ROOT_DIR / 'monitor.py', project_dir / 'monitor.py')
-    shutil.copy2(ROOT_DIR / 'notifier.py', project_dir / 'notifier.py')
-    shutil.copy2(ROOT_DIR / 'event_store.py', project_dir / 'event_store.py')
-    shutil.copy2(ROOT_DIR / 'metrics_store.py', project_dir / 'metrics_store.py')
-    shutil.copy2(ROOT_DIR / 'config_bootstrap.py', project_dir / 'config_bootstrap.py')
-    shutil.copy2(ROOT_DIR / 'storage.py', project_dir / 'storage.py')
-    shutil.copy2(ROOT_DIR / 'database.py', project_dir / 'database.py')
-    shutil.copy2(ROOT_DIR / 'release_commands.py', project_dir / 'release_commands.py')
-    shutil.copy2(ROOT_DIR / 'gpu_stuck.py', project_dir / 'gpu_stuck.py')
-    shutil.copy2(ROOT_DIR / 'task_log.py', project_dir / 'task_log.py')
+    shutil.copytree(ROOT_DIR / 'vioran', project_dir / 'vioran',
+                    ignore=shutil.ignore_patterns('__pycache__'))
     (project_dir / 'runtime').mkdir()
     fakebin = project_dir / 'bin'
     fakebin.mkdir()
@@ -789,7 +783,7 @@ def test_vioran_recovery_alert_omits_main_pid_when_disabled(tmp_path, monkeypatc
 
     monkeypatch.setattr(monitor, 'query_gpu_info', lambda: ({'GPU-0': 0}, {0: 4000}))
     monkeypatch.setattr(monitor, 'query_compute_apps', lambda _uuid_to_gpu: ({0: 111}, {0: 3500}))
-    monkeypatch.setattr('monitor._nvidia_smi_full', lambda: 'mock nvidia-smi')
+    monkeypatch.setattr('vioran.monitor._nvidia_smi_full', lambda: 'mock nvidia-smi')
     monkeypatch.setattr(
         monitor,
         'send_notification',

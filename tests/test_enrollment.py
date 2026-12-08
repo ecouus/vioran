@@ -8,7 +8,7 @@ import threading
 
 import pytest
 
-from enrollment import (
+from vioran.enrollment import (
     BOOTSTRAP_BUNDLE_FILES,
     DEFAULT_ENROLLMENT_TTL,
     EnrollmentStore,
@@ -23,7 +23,7 @@ from enrollment import (
 
 def test_enrollment_store_persists_only_token_hash_with_private_permissions(
         tmp_path, monkeypatch):
-    monkeypatch.setattr('enrollment.secrets.token_urlsafe', lambda _length: 'raw-enroll-token')
+    monkeypatch.setattr('vioran.enrollment.secrets.token_urlsafe', lambda _length: 'raw-enroll-token')
     store = EnrollmentStore(str(tmp_path), now_fn=lambda: 1_000.0)
 
     created = store.create('http://100.64.0.1:6777/', ttl=300)
@@ -42,7 +42,7 @@ def test_enrollment_store_persists_only_token_hash_with_private_permissions(
 
 
 def test_default_enrollment_ttl_allows_first_host_setup(tmp_path, monkeypatch):
-    monkeypatch.setattr('enrollment.secrets.token_urlsafe', lambda _length: 'default-ttl-token')
+    monkeypatch.setattr('vioran.enrollment.secrets.token_urlsafe', lambda _length: 'default-ttl-token')
     store = EnrollmentStore(str(tmp_path), now_fn=lambda: 10_000.0)
 
     created = store.create('http://100.64.0.1:6777')
@@ -56,7 +56,7 @@ def test_default_enrollment_ttl_allows_first_host_setup(tmp_path, monkeypatch):
 def test_pruning_never_discards_still_valid_enrollment_tokens(tmp_path, monkeypatch):
     counter = iter(range(101))
     monkeypatch.setattr(
-        'enrollment.secrets.token_urlsafe', lambda _length: f'valid-token-{next(counter)}'
+        'vioran.enrollment.secrets.token_urlsafe', lambda _length: f'valid-token-{next(counter)}'
     )
     store = EnrollmentStore(str(tmp_path), now_fn=lambda: 10_000.0)
     first = store.create('http://100.64.0.1:6777', ttl=600)
@@ -69,7 +69,7 @@ def test_pruning_never_discards_still_valid_enrollment_tokens(tmp_path, monkeypa
 
 
 def test_claim_release_and_consume_enforce_single_use(tmp_path, monkeypatch):
-    monkeypatch.setattr('enrollment.secrets.token_urlsafe', lambda _length: 'single-use-token')
+    monkeypatch.setattr('vioran.enrollment.secrets.token_urlsafe', lambda _length: 'single-use-token')
     store = EnrollmentStore(str(tmp_path), now_fn=lambda: 2_000.0)
     created = store.create('http://controller:6777', ttl=600)
 
@@ -96,7 +96,7 @@ def test_claim_release_and_consume_enforce_single_use(tmp_path, monkeypatch):
 def test_expired_and_revoked_tokens_cannot_be_claimed(tmp_path, monkeypatch):
     clock = [10_000.0]
     tokens = iter(['expiring-token', 'revoked-token'])
-    monkeypatch.setattr('enrollment.secrets.token_urlsafe', lambda _length: next(tokens))
+    monkeypatch.setattr('vioran.enrollment.secrets.token_urlsafe', lambda _length: next(tokens))
     store = EnrollmentStore(str(tmp_path), now_fn=lambda: clock[0])
     expired = store.create('http://controller:6777', ttl=60)
     revoked = store.create('http://controller:6777', ttl=600)
@@ -118,7 +118,7 @@ def test_expired_and_revoked_tokens_cannot_be_claimed(tmp_path, monkeypatch):
 
 def test_release_after_expiry_does_not_reactivate_claim(tmp_path, monkeypatch):
     clock = [20_000.0]
-    monkeypatch.setattr('enrollment.secrets.token_urlsafe', lambda _length: 'claimed-token')
+    monkeypatch.setattr('vioran.enrollment.secrets.token_urlsafe', lambda _length: 'claimed-token')
     store = EnrollmentStore(str(tmp_path), now_fn=lambda: clock[0])
     created = store.create('http://controller:6777', ttl=60)
     store.claim('claimed-token')
@@ -133,7 +133,7 @@ def test_release_after_expiry_does_not_reactivate_claim(tmp_path, monkeypatch):
 
 def test_claimed_token_cannot_be_revoked_until_registration_finishes(tmp_path, monkeypatch):
     clock = [20_000.0]
-    monkeypatch.setattr('enrollment.secrets.token_urlsafe', lambda _length: 'claimed-token')
+    monkeypatch.setattr('vioran.enrollment.secrets.token_urlsafe', lambda _length: 'claimed-token')
     store = EnrollmentStore(str(tmp_path), now_fn=lambda: clock[0])
     created = store.create('http://controller:6777', ttl=600)
     store.claim(created['token'])
@@ -149,7 +149,7 @@ def test_claimed_token_cannot_be_revoked_until_registration_finishes(tmp_path, m
 
 
 def test_invalid_token_does_not_change_existing_record(tmp_path, monkeypatch):
-    monkeypatch.setattr('enrollment.secrets.token_urlsafe', lambda _length: 'valid-token')
+    monkeypatch.setattr('vioran.enrollment.secrets.token_urlsafe', lambda _length: 'valid-token')
     store = EnrollmentStore(str(tmp_path), now_fn=lambda: 20_000.0)
     store.create('http://controller:6777', ttl=600)
     before = store.list_records()
@@ -173,7 +173,7 @@ def test_enrollment_store_ignores_obsolete_json(tmp_path):
 
 
 def test_separate_store_instances_serialize_competing_claims(tmp_path, monkeypatch):
-    monkeypatch.setattr('enrollment.secrets.token_urlsafe', lambda _length: 'shared-token')
+    monkeypatch.setattr('vioran.enrollment.secrets.token_urlsafe', lambda _length: 'shared-token')
     first = EnrollmentStore(str(tmp_path), now_fn=lambda: 20_000.0)
     created = first.create('http://controller:6777', ttl=600)
     second = EnrollmentStore(str(tmp_path), now_fn=lambda: 20_000.0)
@@ -362,7 +362,7 @@ def test_bootstrap_bundle_refuses_controller_source_symlinks(tmp_path, monkeypat
     target = tmp_path / 'outside.py'
     target.write_text('print("outside")\n')
     (tmp_path / 'managed.py').symlink_to(target)
-    monkeypatch.setattr('enrollment.BOOTSTRAP_BUNDLE_FILES', ('managed.py',))
+    monkeypatch.setattr('vioran.enrollment.BOOTSTRAP_BUNDLE_FILES', ('managed.py',))
 
     with pytest.raises(ValueError, match='不是普通文件'):
         build_bootstrap_bundle(str(tmp_path))

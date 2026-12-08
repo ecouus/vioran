@@ -6,12 +6,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 import psutil
 
-from agent.runner import AgentRunner
-from storage import save_config_file
+from vioran.agent.runner import AgentRunner
+from vioran.storage import save_config_file
 
 # ── _shell.py ─────────────────────────────────────────────────────────────────
 
-from agent._shell import run_safe
+from vioran.agent._shell import run_safe
 
 
 class TestRunSafe:
@@ -51,7 +51,7 @@ class TestRunSafe:
 
 # ── monitor tools ─────────────────────────────────────────────────────────────
 
-from agent.tools.monitor import (
+from vioran.agent.tools.monitor import (
     search_processes,
     list_watch_pids,
     gpu_state,
@@ -330,7 +330,7 @@ class TestWriteTools:
 
 # ── system tools ──────────────────────────────────────────────────────────────
 
-from agent.tools.system import (
+from vioran.agent.tools.system import (
     service_status,
     service_logs,
     list_services,
@@ -355,14 +355,14 @@ class TestServiceValidation:
 
 class TestServiceStatus:
     def test_returns_service_field(self):
-        with patch('agent.tools.system.run_safe') as mock:
+        with patch('vioran.agent.tools.system.run_safe') as mock:
             mock.return_value = {'ok': True, 'exit_code': 0, 'stdout': 'active (running)', 'stderr': ''}
             r = service_status('frpc')
             assert r['service'] == 'frpc'
             mock.assert_called_once_with(['systemctl', 'status', '--no-pager', '-n', '0', 'frpc'])
 
     def test_command_failure_propagated(self):
-        with patch('agent.tools.system.run_safe') as mock:
+        with patch('vioran.agent.tools.system.run_safe') as mock:
             mock.return_value = {'ok': False, 'exit_code': 4, 'stdout': '', 'stderr': 'not found'}
             r = service_status('nonexistent')
             assert r['ok'] is False
@@ -370,7 +370,7 @@ class TestServiceStatus:
 
 class TestServiceLogs:
     def test_lines_clamped(self):
-        with patch('agent.tools.system.run_safe') as mock:
+        with patch('vioran.agent.tools.system.run_safe') as mock:
             mock.return_value = {'ok': True, 'exit_code': 0, 'stdout': 'log line', 'stderr': ''}
             r = service_logs('sshd', lines=9999)
             assert r['lines'] == 500
@@ -378,7 +378,7 @@ class TestServiceLogs:
             assert '500' in call_args
 
     def test_default_lines(self):
-        with patch('agent.tools.system.run_safe') as mock:
+        with patch('vioran.agent.tools.system.run_safe') as mock:
             mock.return_value = {'ok': True, 'exit_code': 0, 'stdout': '', 'stderr': ''}
             r = service_logs('sshd')
             assert r['lines'] == 50
@@ -391,7 +391,7 @@ class TestListServices:
             'frpc.service    loaded active running  frp client\n'
             'sshd.service    loaded active running  OpenSSH\n'
         )
-        with patch('agent.tools.system.run_safe') as mock:
+        with patch('vioran.agent.tools.system.run_safe') as mock:
             mock.return_value = {'ok': True, 'exit_code': 0, 'stdout': mock_output, 'stderr': ''}
             r = list_services(pattern='frp')
             assert r['ok'] is True
@@ -403,7 +403,7 @@ class TestListServices:
             'nginx.service   loaded active running  nginx\n'
             'sshd.service    loaded active running  sshd\n'
         )
-        with patch('agent.tools.system.run_safe') as mock:
+        with patch('vioran.agent.tools.system.run_safe') as mock:
             mock.return_value = {'ok': True, 'exit_code': 0, 'stdout': mock_output, 'stderr': ''}
             r = list_services()
             assert r['count'] == 2
@@ -417,14 +417,14 @@ class TestPortListen:
 
     def test_port_filter(self):
         mock_output = 'LISTEN  0  128  0.0.0.0:22  0.0.0.0:*\nLISTEN  0  128  0.0.0.0:80  0.0.0.0:*\n'
-        with patch('agent.tools.system.run_safe') as mock:
+        with patch('vioran.agent.tools.system.run_safe') as mock:
             mock.return_value = {'ok': True, 'exit_code': 0, 'stdout': mock_output, 'stderr': ''}
             r = port_listen(22)
             assert ':22' in r['output']
             assert ':80' not in r['output']
 
     def test_no_filter(self):
-        with patch('agent.tools.system.run_safe') as mock:
+        with patch('vioran.agent.tools.system.run_safe') as mock:
             mock.return_value = {'ok': True, 'exit_code': 0, 'stdout': 'some output', 'stderr': ''}
             r = port_listen()
             assert r['ok'] is True
@@ -432,7 +432,7 @@ class TestPortListen:
 
 class TestDiskUsage:
     def test_calls_df(self):
-        with patch('agent.tools.system.run_safe') as mock:
+        with patch('vioran.agent.tools.system.run_safe') as mock:
             mock.return_value = {'ok': True, 'exit_code': 0, 'stdout': 'Filesystem ...', 'stderr': ''}
             r = disk_usage()
             mock.assert_called_once_with(['df', '-h', '-x', 'tmpfs', '-x', 'devtmpfs'])
