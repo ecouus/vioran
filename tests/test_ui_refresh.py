@@ -123,7 +123,9 @@ def test_only_the_add_button_opens_the_install_dialog():
 
 
 def test_dashboard_rack_faceplate():
-    assert 'class="rack-unit"' in HTML and 'rackActivitySpeed(server)' in HTML
+    assert 'class="card server-overview-card bp-wrap"' in HTML and 'v-notch' in HTML
+    assert 'class="bp-bridge"' in HTML and 'serverHasActiveWork(server)' in HTML
+    assert 'class="vendor-badge"' in HTML and 'serverGpuVendor(server)' in HTML
     assert 'seedMockHistory' not in HTML
 
 
@@ -180,14 +182,15 @@ def test_server_card_opens_as_a_frame_without_stretching_content():
 
 
 def test_server_card_board_uses_split_flap_values():
-    card = HTML[HTML.index('class="card server-overview-card"'):]
+    card = HTML[HTML.index('class="card server-overview-card bp-wrap"'):]
     card = card[:card.index('</article>')]
-    assert card.index('class="server-card-name"') < card.index('class="rack-unit"')
-    board = card[card.index('class="rack-plate rack-display"'):card.index('class="server-metrics"')]
+    assert card.index('class="server-card-name bp-code"') < card.index('class="bp-bridge"')
+    board = card[card.index('class="bp-hero"'):card.index('class="server-metrics"')]
     assert "'DISABLED' : 'OFFLINE'" in board
     assert 'rack-bays' not in card and 'rack-vent' not in card
-    for field in ('.free', '.running', '.pending'):
-        assert f'<flap-text class="server-board-value" :value="serverBoard(server){field}"></flap-text>' in board
+    assert '<flap-text class="server-board-value" :value="serverBoard(server).free"></flap-text>' in board
+    for field in ('.running', '.pending'):
+        assert f'<flap-text class="server-board-value bp-inline-flap" :value="serverBoard(server){field}"></flap-text>' in board
     assert ".component('flap-text', FlapText)" in HTML
     flap = HTML[HTML.index('const FlapText = {'):HTML.index('// v-hold=')]
     assert 'FLAP_HOLD_MS' in flap and 'this.was = prev' in flap
@@ -224,7 +227,7 @@ def test_phone_cards_keep_one_line_labels():
 
 
 def test_phone_shows_status_and_leaves_the_rest_for_when_it_matters():
-    card = HTML[HTML.index('class="card server-overview-card"'):]
+    card = HTML[HTML.index('class="card server-overview-card bp-wrap"'):]
     card = card[:card.index('</article>')]
     # no version line on the card (the management page has it); time only when stale/offline
     assert 'Agent {{' not in card and '协议 {{' not in card

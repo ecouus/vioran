@@ -1244,8 +1244,11 @@ html.app-unlock body::after { content: ""; position: fixed; inset: 0; z-index: 9
    sits on a pale copy; the wave stands at the value's level (--liq, 0..1) */
 @property --liq { syntax: '<number>'; inherits: true; initial-value: 0; }
 .liquid { position: relative; display: block; width: max-content; transition: --liq 1.1s cubic-bezier(.34, 1.3, .64, 1); }
-.liquid .liq-base { display: block; color: color-mix(in oklab, var(--fg-3) 62%, transparent); }
+.liquid .liq-base { display: block; color: var(--fg-1); }
+.liquid.is-warm .liq-base { color: var(--meter-warn); }
+.liquid.is-hot .liq-base { color: var(--meter-bad); }
 .liquid .liq-fill {
+  display: none;
   position: absolute; inset: 0; color: var(--fg-1); pointer-events: none;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' preserveAspectRatio='none'%3E%3Cpath d='M0 20 Q25 8 50 20 T100 20 V200 H0Z'/%3E%3C/svg%3E") repeat-x;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' preserveAspectRatio='none'%3E%3Cpath d='M0 20 Q25 8 50 20 T100 20 V200 H0Z'/%3E%3C/svg%3E") repeat-x;
@@ -1255,6 +1258,8 @@ html.app-unlock body::after { content: ""; position: fixed; inset: 0; z-index: 9
   -webkit-mask-position: 0 var(--level); mask-position: 0 var(--level);
   animation: liq-wave 2.6s linear infinite;
 }
+[data-theme="dark"] .liquid .liq-base { color: color-mix(in oklab, var(--fg-3) 62%, transparent); }
+[data-theme="dark"] .liquid .liq-fill { display: block; color: var(--fg-1); }
 .liquid .liq-fill small { color: inherit; }
 .liquid .liq-base small { color: inherit; }
 @keyframes liq-wave { to { -webkit-mask-position: .9em var(--level); mask-position: .9em var(--level); } }
@@ -1974,6 +1979,279 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
   .boot-skel-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .boot-skel::after { animation: none; display: none; } }
+
+/* ── Boarding Pass server overview cards & unified GPU vendor badges ── */
+.vendor-badge {
+  width: 24px; height: 24px; border-radius: 999px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--fg-1); color: var(--bg-1);
+}
+.vendor-badge.is-nvidia { background: #76b900; color: #ffffff; }
+.vendor-badge.is-amd { background: #ed1c24; color: #ffffff; }
+.vendor-badge.is-intel { background: #0071c5; color: #ffffff; }
+.vendor-badge svg { width: 14px; height: 14px; display: block; }
+.vendor-badge.is-sm { width: 22px; height: 22px; }
+.vendor-badge.is-sm svg { width: 13px; height: 13px; }
+.vendor-badge.is-md { width: 26px; height: 26px; }
+.vendor-badge.is-md svg { width: 15px; height: 15px; }
+
+html[data-theme] .server-overview-grid {
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px; align-items: start;
+}
+html[data-theme] .server-overview-card.bp-wrap {
+  position: relative; background: transparent !important; border: 0 !important;
+  box-shadow: none !important; padding: 0 !important; border-radius: 24px !important;
+  cursor: pointer; transition: transform .22s cubic-bezier(.23, 1, .32, 1);
+}
+html[data-theme] .server-overview-card.bp-wrap::before,
+html[data-theme] .server-overview-card.bp-wrap::after { display: none !important; }
+html[data-theme] .server-overview-card.bp-wrap:hover { transform: translateY(-2px); }
+html[data-theme] .server-overview-card.bp-wrap:active { transform: translateY(0); }
+html[data-theme] .server-overview-card.bp-wrap.is-offline,
+html[data-theme] .server-overview-card.bp-wrap.is-disabled { opacity: .82; }
+
+.bp-card {
+  border-radius: 24px; border: 1px solid var(--border-default);
+  background: var(--bg-1); transition: border-color .2s ease, background .2s ease;
+  overflow: hidden;
+}
+.server-overview-card.bp-wrap:hover .bp-card { border-color: var(--border-strong); }
+.bp-notch-svg { position: absolute; pointer-events: none; color: var(--border-default); transition: color .2s ease; }
+.server-overview-card.bp-wrap:hover .bp-notch-svg { color: var(--border-strong); }
+.bp-top { padding: 18px 20px 16px; }
+.bp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bp-airline { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 500; color: var(--fg-1); min-width: 0; }
+.bp-airline .server-card-url {
+  font-weight: 400; color: var(--fg-4); font-size: 12.5px; margin: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bp-chips { display: flex; align-items: center; gap: 6px; flex: none; }
+.bp-status {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 10px;
+  border-radius: 999px; font-size: 11px; font-weight: 500; flex: none;
+}
+.bp-status.online { background: var(--ok-bg); color: var(--ok-fg); }
+.bp-status.busy { background: var(--warn-bg); color: var(--warn-fg); }
+.bp-status.offline { background: var(--danger-bg); color: var(--danger-fg); }
+.bp-status.disabled { background: var(--bg-2); color: var(--fg-3); }
+
+.bp-hero { margin-top: 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.bp-endpoint { min-width: 0; }
+.bp-endpoint.right { text-align: right; flex: none; }
+.bp-code {
+  font-size: 30px; font-weight: 600; letter-spacing: -.03em; line-height: 1.05; color: var(--fg-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bp-code.is-off { font-size: 20px; letter-spacing: .04em; color: var(--fg-3); }
+.bp-sub { margin-top: 4px; font-size: 12px; color: var(--fg-3); white-space: nowrap; }
+.bp-sub strong { font-weight: 500; color: var(--fg-2); }
+.bp-inline-flap { display: inline-flex; font-weight: 500; color: var(--fg-2); }
+.bp-code .flap, .bp-inline-flap.flap { gap: 0; font-family: var(--font-sans) !important; font-size: inherit !important; font-weight: inherit !important; }
+.bp-code .server-board-value { font-family: var(--font-sans) !important; font-size: 30px !important; font-weight: 600 !important; letter-spacing: -.03em !important; line-height: 1.05 !important; }
+.bp-inline-flap.server-board-value { font-family: var(--font-sans) !important; font-size: 12px !important; font-weight: 500 !important; }
+.bp-code .flap-ch, .bp-inline-flap .flap-ch {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  min-width: auto !important; padding: 0 !important; height: auto !important; line-height: inherit !important;
+  font-family: inherit !important; font-size: inherit !important; font-weight: inherit !important; color: inherit !important;
+}
+.bp-code .flap-ch::after, .bp-inline-flap .flap-ch::after { display: none !important; }
+
+.bp-bridge {
+  margin-bottom: 20px; flex: 1; display: flex; align-items: center;
+  color: var(--border-strong); min-width: 24px;
+}
+.bp-bridge-track { flex: 1; height: 2px; overflow: hidden; }
+.bp-bridge-track svg { display: block; width: 100%; height: 2px; }
+.bp-bridge-track line { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 3 4; }
+.bp-bridge.is-flowing .bp-bridge-track line { stroke: var(--fg-3); animation: bp-bridge-flow .9s linear infinite; }
+@keyframes bp-bridge-flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -14; } }
+
+html[data-theme] .bp-top .server-metrics {
+  margin: 18px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px; padding: 0; background: transparent; border: 0; box-shadow: none;
+}
+html[data-theme] .bp-top .server-metric {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  padding: 0 !important; border-radius: 0 !important; text-align: left;
+}
+html[data-theme] .bp-top .server-metric-label { font-size: 11px; color: var(--fg-3); font-weight: 400; margin: 0; }
+html[data-theme] .bp-top .server-metric-value {
+  margin-top: 2px; font-size: 17px; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; color: var(--fg-1);
+}
+html[data-theme] .bp-top .server-metric-value.is-warm { color: var(--warn-fg); }
+html[data-theme] .bp-top .server-metric-value.is-hot { color: var(--danger-fg); }
+
+.bp-tear { position: relative; margin: 0 16px; }
+.bp-tear-line { border-top: 2px dashed var(--border-default); }
+
+.bp-stub { padding: 14px 20px 18px; }
+html[data-theme] .bp-stub .server-gpu-list { margin: 0; gap: 10px; border: 0; padding: 0; }
+html[data-theme] .bp-stub .server-gpu-row { grid-template-columns: 42px minmax(0, 1fr) auto auto; gap: 10px; font-size: 12px; }
+html[data-theme] .bp-stub .server-gpu-idx { font-weight: 500; color: var(--fg-2); font-size: 12px; }
+html[data-theme] .bp-stub .server-gpu-bar { height: 6px; border-radius: 999px; background: var(--bg-3); overflow: hidden; }
+html[data-theme] .bp-stub .server-gpu-fill {
+  position: relative; overflow: hidden; display: block; height: 100%; border-radius: inherit;
+  background: var(--fg-1); transition: width .42s cubic-bezier(.23, 1, .32, 1);
+}
+html[data-theme] .bp-stub .server-gpu-fill.is-active::after,
+.dash-bar-fill.is-active::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 60%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, .85) 50%, transparent 100%);
+  transform: translateX(-140%); animation: bp-bar-sheen 3.2s cubic-bezier(.35, 0, .25, 1) infinite;
+}
+[data-theme="dark"] .bp-stub .server-gpu-fill.is-active::after,
+[data-theme="dark"] .dash-bar-fill.is-active::after {
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, .92) 50%, transparent 100%);
+}
+.dash-bar-fill { position: relative; overflow: hidden; }
+@keyframes bp-bar-sheen { 0% { transform: translateX(-140%); } 82%, 100% { transform: translateX(220%); } }
+html[data-theme] .bp-stub .server-gpu-mem { font-size: 12px; color: var(--fg-3); }
+html[data-theme] .bp-stub .server-gpu-temp {
+  background: transparent !important; border: 0 !important; padding: 0 !important;
+  font-size: 12px; font-weight: 500; color: var(--fg-2); min-width: 32px; text-align: right;
+}
+html[data-theme] .bp-stub .server-gpu-temp.is-warm { color: var(--warn-fg); }
+html[data-theme] .bp-stub .server-gpu-temp.is-hot { color: var(--danger-fg); }
+html[data-theme] .bp-stub .server-gpu-empty { margin: 0; padding: 2px 0; font-size: 12px; color: var(--fg-3); text-align: left; }
+html[data-theme] .bp-stub .server-card-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
+
+.gpu-title { display: flex; align-items: center; gap: 8px; }
+.detail-title-text { display: inline-flex; align-items: center; gap: 8px; }
+
+@media (max-width: 640px) {
+  html[data-theme] .server-overview-grid { grid-template-columns: 1fr; gap: 16px; }
+  .bp-top { padding: 16px 16px 14px; }
+  .bp-stub { padding: 12px 16px 16px; }
+  .bp-code, .bp-code .server-board-value { font-size: 26px !important; }
+  html[data-theme] .bp-top .server-metrics { gap: 8px; }
+  html[data-theme] .bp-top .server-metric-value { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bp-bridge.is-flowing .bp-bridge-track line,
+  .bp-stub .server-gpu-fill.is-active::after,
+  .dash-bar-fill.is-active::after,
+  .pb-status.is-think .pb-mark,
+  .pb-status.is-think .pb-label { animation: none !important; }
+  .bp-stub .server-gpu-fill.is-active::after,
+  .dash-bar-fill.is-active::after { display: none; }
+}
+
+/* ── AI launcher pill (Option 1: monochrome sparkle pill) & Prompt Box input ── */
+html[data-theme] .agent-launcher {
+  width: auto !important; height: 42px !important; padding: 0 15px 0 12px !important;
+  border-radius: 999px !important; border: 1px solid transparent !important;
+  background: var(--fg-1) !important; color: var(--bg-1) !important;
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--font-sans) !important; font-size: 13px !important; font-weight: 600 !important;
+  letter-spacing: -.01em;
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, .28) !important;
+  transition: transform .18s cubic-bezier(.23, 1, .32, 1), box-shadow .18s ease, background .2s ease !important;
+}
+html[data-theme] .agent-launcher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -6px rgba(0, 0, 0, .34) !important;
+}
+html[data-theme] .agent-launcher:active { transform: translateY(0) scale(.98); }
+.agent-launcher-glyph { width: 15px; height: 15px; flex: none; transition: transform .25s cubic-bezier(.23, 1, .32, 1); }
+.agent-launcher.open .agent-launcher-glyph { transform: rotate(90deg); }
+html[data-theme] .agent-launcher .agent-launcher-activity {
+  position: static; width: 7px; height: 7px; border: 0; margin-left: 1px;
+  background: var(--lamp); box-shadow: 0 0 8px var(--lamp);
+}
+html[data-theme] .agent-launcher .agent-launcher-unread {
+  right: -2px; top: -2px; width: 10px; height: 10px; border: 2px solid var(--bg-0);
+}
+
+html[data-theme] .agent-window {
+  border-radius: 20px !important;
+  box-shadow: 0 18px 42px -12px rgba(0, 0, 0, .22), 0 0 0 1px var(--border-default) !important;
+  overflow: hidden;
+}
+html[data-theme="dark"] .agent-window {
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, .65), 0 0 0 1px var(--border-default) !important;
+}
+html[data-theme] .agent-window-mark {
+  width: 28px !important; height: 28px !important; border-radius: 999px !important;
+  background: var(--fg-1) !important; color: var(--bg-1) !important;
+  box-shadow: none !important; border: 0 !important;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+html[data-theme] .agent-window-mark svg { width: 14px; height: 14px; }
+.agent-header-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+html[data-theme] .agent-head-btn {
+  width: 30px; height: 30px; padding: 0; border-radius: 9px;
+  border: 1px solid transparent; background: transparent; color: var(--fg-3);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+html[data-theme] .agent-head-btn:hover { background: var(--bg-2); color: var(--fg-1); border-color: var(--border-subtle); }
+html[data-theme] .agent-head-btn svg { width: 15px; height: 15px; }
+html[data-theme] .agent-window-close {
+  width: 30px !important; height: 30px !important; border-radius: 9px !important;
+  border-color: transparent !important; background: transparent !important; box-shadow: none !important;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+html[data-theme] .agent-window-close:hover { background: var(--bg-2) !important; border-color: var(--border-subtle) !important; color: var(--fg-1) !important; }
+html[data-theme] .agent-bottom {
+  border-top: 0 !important; background: var(--bg-1) !important;
+  padding: 6px 12px 12px !important;
+}
+.pb-box {
+  width: 100%; padding: 8px 8px 8px 14px;
+  background: var(--bg-2); border: 1px solid var(--border-default); border-radius: 22px;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.pb-box:focus-within {
+  border-color: var(--border-strong); background: var(--bg-1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg-1) 8%, transparent);
+}
+.pb-status {
+  display: flex; align-items: center; gap: 7px; height: 0; opacity: 0; overflow: hidden;
+  font-size: 12px; font-weight: 500; color: var(--fg-3);
+  transition: height .28s cubic-bezier(.23, 1, .32, 1), opacity .22s ease, margin .28s ease;
+}
+.pb-status.is-think { height: 22px; opacity: 1; margin-bottom: 4px; }
+.pb-mark {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--fg-1); flex: none;
+}
+.pb-status.is-think .pb-mark { animation: pb-pulse 1s ease-in-out infinite; }
+.pb-status.is-think .pb-label {
+  background: linear-gradient(90deg, var(--fg-3) 20%, var(--fg-1) 50%, var(--fg-3) 80%) 0 0 / 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: pb-shine 1.4s linear infinite;
+}
+@keyframes pb-pulse { 50% { transform: scale(.55); opacity: .45; } }
+@keyframes pb-shine { to { background-position: -200% 0; } }
+
+.pb-row { display: flex; align-items: flex-end; gap: 8px; }
+.pb-box .agent-input {
+  flex: 1; min-width: 0; min-height: 24px !important; max-height: 120px;
+  height: 24px; margin: 4px 0; padding: 0 !important;
+  border: 0 !important; outline: none !important; box-shadow: none !important;
+  background: transparent !important; resize: none; overflow-y: auto;
+  color: var(--fg-1); font: 400 14px/22px var(--font-sans);
+  caret-color: var(--fg-1);
+}
+.pb-box .agent-input::placeholder { color: var(--fg-4); }
+.pb-send {
+  appearance: none; border: 0; padding: 0; margin: 0; cursor: pointer; outline: none; flex: none;
+  position: relative; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg-3); color: var(--fg-3);
+  transition: background .2s ease, color .2s ease, transform .14s ease;
+}
+.pb-send.is-ready { background: var(--fg-1); color: var(--bg-1); }
+.pb-send:active { transform: scale(.93); }
+.pb-send:focus-visible { box-shadow: 0 0 0 2px var(--accent-ring); }
+.pb-send .pb-arrow, .pb-send .pb-stop {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  transition: transform .26s cubic-bezier(.23, 1, .32, 1), opacity .2s ease;
+}
+.pb-send .pb-arrow svg { width: 16px; height: 16px; }
+.pb-send .pb-stop { transform: scale(0); opacity: 0; }
+.pb-send .pb-stop::after { content: ""; width: 10px; height: 10px; border-radius: 2.5px; background: currentColor; }
+.pb-send.is-busy .pb-arrow { transform: scale(0) rotate(90deg); opacity: 0; }
+.pb-send.is-busy .pb-stop { transform: scale(1); opacity: 1; }
 </style>
 </head>
 <body>
@@ -2262,82 +2540,97 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
     </div>
     <div v-else class="server-overview-grid">
       <article v-for="server in servers" :key="server.server_id"
-               class="card server-overview-card" :data-server-id="server.server_id"
+               v-notch
+               class="card server-overview-card bp-wrap" :data-server-id="server.server_id"
                :class="{'is-offline': server.enabled && !server.online, 'is-disabled': !server.enabled}"
                @click="server.enabled ? selectServerAndOpen(server.server_id, $event.currentTarget) : editServer(server)">
-        <div class="server-card-head">
-          <div style="min-width:0">
-            <div class="server-card-name">{{ server.name }}</div>
-            <div class="server-card-url">{{ server.url || (server.local ? '主控本机' : '—') }}</div>
-          </div>
-          <div class="server-card-badges">
-            <span v-if="server.local" class="server-chip local">本机</span>
-            <span v-if="!server.enabled" class="server-chip disabled">已禁用</span>
-            <span v-else class="server-chip" :class="server.online ? 'online' : 'offline'">{{ server.online ? '在线' : '离线' }}</span>
-            <span v-if="server.compatible === false" class="server-chip disabled" style="color:var(--warn-fg);background:var(--warn-bg)">协议不兼容</span>
-            <span v-if="server.stale && server.state" class="server-chip disabled">数据陈旧</span>
-          </div>
-        </div>
-        <div class="rack-unit" :class="{'is-off': server.enabled && !server.online, 'is-disabled': !server.enabled}">
-          <span class="rack-ear" aria-hidden="true"><i></i><i></i></span>
-          <div class="rack-face">
-            <div class="rack-leds" aria-hidden="true">
-              <span class="rack-led pwr"></span>
-              <span class="rack-led act" :style="{animationDuration: rackActivitySpeed(server)}"></span>
+        <div class="bp-card" data-bp-card>
+          <div class="bp-top">
+            <div class="bp-head">
+              <div class="bp-airline">
+                <span class="vendor-badge" :class="'is-' + serverGpuVendor(server)" aria-hidden="true">
+                  <svg v-if="serverGpuVendor(server) === 'nvidia'" viewBox="0 0 24 24" fill="currentColor"><path d="M9.6 8.35V6.78c.15-.01.3-.02.46-.02 4.24-.13 7.02 3.64 7.02 3.64s-3 4.17-6.22 4.17c-.45 0-.87-.07-1.26-.2v-4.78c1.66.2 2 .93 3 2.59l2.22-1.87s-1.62-2.13-4.36-2.13c-.3 0-.59.06-.86.17zm0-4.96v2.35l.46-.03c5.88-.2 9.71 4.82 9.71 4.82s-4.4 5.36-8.98 5.36c-.42 0-.81-.04-1.19-.11v1.45c.33.04.67.07 1.02.07 4.26 0 7.34-2.18 10.33-4.75.5.4 2.53 1.37 2.95 1.79-2.85 2.38-9.49 4.3-13.26 4.3-.36 0-.71-.02-1.04-.06v2.04h14.4V3.39H9.6zm0 11.4v1.45c-3.95-.71-5.04-4.82-5.04-4.82s1.89-2.1 5.04-2.44v1.58h-.01c-1.65-.2-2.94 1.34-2.94 1.34s.72 2.59 2.95 2.89zM3.15 10.97s2.34-3.45 7.03-3.81V5.91C4.98 6.33.4 10.74.4 10.74s2.57 7.43 9.78 8.11v-1.34c-5.29-.67-7.03-6.54-7.03-6.54z"/></svg>
+                  <svg v-else-if="serverGpuVendor(server) === 'amd'" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.7H7.9l2.7 2.7h5v5l2.7 2.7V5.7zM5.7 13.4v4.9h4.9l2.7-2.7H8.4v-4.9l-2.7 2.7z"/></svg>
+                  <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg>
+                </span>
+                <span>{{ server.local ? '本机' : '节点' }}</span>
+                <span class="server-card-url">{{ serverShortAddr(server) }}</span>
+              </div>
+              <div class="bp-chips">
+                <span v-if="!server.enabled" class="bp-status disabled">已禁用</span>
+                <span v-else-if="!server.online" class="bp-status offline">离线</span>
+                <span v-else-if="server.compatible === false" class="bp-status busy">协议不兼容</span>
+                <span v-else-if="server.stale && server.state" class="bp-status disabled">数据陈旧</span>
+                <span v-else class="bp-status" :class="serverAllBusy(server) ? 'busy' : 'online'">{{ serverAllBusy(server) ? '满载' : '在线' }}</span>
+              </div>
             </div>
-            <div class="rack-plate rack-display">
-              <template v-if="server.enabled && server.online">
-                <div class="server-board-cell">
-                  <span class="server-board-label">空闲 GPU</span>
-                  <flap-text class="server-board-value" :value="serverBoard(server).free"></flap-text>
-                </div>
-                <div class="server-board-cell">
-                  <span class="server-board-label">运行</span>
-                  <flap-text class="server-board-value" :value="serverBoard(server).running"></flap-text>
-                </div>
-                <div class="server-board-cell">
-                  <span class="server-board-label">排队</span>
-                  <flap-text class="server-board-value" :value="serverBoard(server).pending"></flap-text>
-                </div>
-              </template>
-              <span v-else class="rack-display-off">{{ !server.enabled ? 'DISABLED' : 'OFFLINE' }}</span>
+
+            <div class="bp-hero">
+              <div class="bp-endpoint">
+                <div class="server-card-name bp-code" :title="server.name">{{ server.name }}</div>
+                <div class="bp-sub">{{ server.enabled && server.online ? serverVramSummary(server) : (!server.enabled ? '已停用监控' : '连接中断') }}</div>
+              </div>
+              <div class="bp-bridge" :class="{'is-flowing': server.enabled && server.online && serverHasActiveWork(server)}" aria-hidden="true">
+                <span class="bp-bridge-track"><svg preserveAspectRatio="none"><line x1="0" y1="1" x2="100%" y2="1"/></svg></span>
+              </div>
+              <div class="bp-endpoint right">
+                <template v-if="server.enabled && server.online">
+                  <div class="bp-code"><flap-text class="server-board-value" :value="serverBoard(server).free"></flap-text></div>
+                  <div class="bp-sub">空闲 GPU · 运行 <flap-text class="server-board-value bp-inline-flap" :value="serverBoard(server).running"></flap-text> · 排队 <flap-text class="server-board-value bp-inline-flap" :value="serverBoard(server).pending"></flap-text></div>
+                </template>
+                <template v-else>
+                  <div class="bp-code is-off">{{ !server.enabled ? 'DISABLED' : 'OFFLINE' }}</div>
+                  <div class="bp-sub">{{ !server.enabled ? '已禁用' : '当前离线' }}</div>
+                </template>
+              </div>
+            </div>
+
+            <div v-if="server.enabled && !server.online" class="dash-offline-line">暂时连不上，数据会在恢复后自动出现</div>
+            <div v-else class="server-metrics">
+              <div class="server-metric">
+                <div class="server-metric-label">CPU</div>
+                <div class="server-metric-value"><roll-num :value="serverMetricText(server, 'cpu')"></roll-num></div>
+              </div>
+              <div class="server-metric">
+                <div class="server-metric-label">内存</div>
+                <div class="server-metric-value"><roll-num :value="serverMetricText(server, 'mem')"></roll-num></div>
+              </div>
+              <div class="server-metric">
+                <div class="server-metric-label">磁盘</div>
+                <div class="server-metric-value"><roll-num :value="serverMetricText(server, 'disk')"></roll-num></div>
+              </div>
+              <div class="server-metric">
+                <div class="server-metric-label">峰值</div>
+                <div class="server-metric-value" :class="gpuTempClass(serverPeakTemp(server))">{{ serverPeakTemp(server) != null ? serverPeakTemp(server) + '°C' : '—' }}</div>
+              </div>
             </div>
           </div>
-          <span class="rack-ear" aria-hidden="true"><i></i><i></i></span>
-        </div>
-        <div v-if="server.enabled && !server.online" class="dash-offline-line">暂时连不上，数据会在恢复后自动出现</div>
-        <div v-else class="server-metrics">
-          <div class="server-metric">
-            <div class="server-metric-label">CPU</div>
-            <div class="server-metric-value"><roll-num :value="serverMetricText(server, 'cpu')"></roll-num></div>
+
+          <div class="bp-tear" data-bp-tear><div class="bp-tear-line"></div></div>
+
+          <div class="bp-stub">
+            <div v-if="server.online && serverGpus(server).length" class="server-gpu-list">
+              <div v-for="gpu in serverGpus(server).slice(0, 8)" :key="gpu.index" class="server-gpu-row">
+                <span class="server-gpu-idx">GPU {{ gpu.index }}</span>
+                <span class="server-gpu-bar" :title="`显存 ${gpuMemPct(gpu)}%`"><span class="server-gpu-fill" :class="{'is-active': serverGpuHasTask(server, gpu.index)}" :style="{width: gpuMemPct(gpu) + '%'}"></span></span>
+                <span class="server-gpu-mem"><span class="mem-long">{{ formatGpuMem(gpu) }}</span><span class="mem-short">{{ formatGpuMemShort(gpu) }}</span></span>
+                <span class="server-gpu-tags">
+                  <span v-if="gpu.temp_c != null" class="server-gpu-temp" :class="gpuTempClass(gpu.temp_c) || 'is-normal'">{{ gpu.temp_c }}°C</span>
+                </span>
+              </div>
+              <div v-if="serverGpus(server).length > 8" class="server-gpu-more">还有 {{ serverGpus(server).length - 8 }} 张 GPU</div>
+            </div>
+            <div v-else-if="server.online" class="server-gpu-empty">无 GPU 数据</div>
+            <div v-else class="server-gpu-empty">{{ !server.enabled ? '点击编辑服务器配置' : '等待节点重新上线…' }}</div>
+            <div v-if="server.connection_error || server.partial_error || serverFootTime(server)" class="server-card-foot">
+              <span v-if="server.connection_error || server.partial_error" class="server-card-error" :title="server.connection_error || server.partial_error">{{ server.connection_error || server.partial_error }}</span>
+              <span v-else></span>
+              <span v-if="serverFootTime(server)">{{ serverFootTime(server) }}</span>
+            </div>
           </div>
-          <div class="server-metric">
-            <div class="server-metric-label">内存</div>
-            <div class="server-metric-value"><roll-num :value="serverMetricText(server, 'mem')"></roll-num></div>
-          </div>
-          <div class="server-metric">
-            <div class="server-metric-label">磁盘</div>
-            <div class="server-metric-value"><roll-num :value="serverMetricText(server, 'disk')"></roll-num></div>
-          </div>
         </div>
-        <div v-if="server.online && serverGpus(server).length" class="server-gpu-list">
-          <div v-for="gpu in serverGpus(server).slice(0, 8)" :key="gpu.index" class="server-gpu-row">
-            <span class="server-gpu-idx">GPU {{ gpu.index }}</span>
-            <span class="server-gpu-bar" :title="`显存 ${gpuMemPct(gpu)}%`"><span class="server-gpu-fill" :style="{width: gpuMemPct(gpu) + '%'}"></span></span>
-            <span class="server-gpu-mem"><span class="mem-long">{{ formatGpuMem(gpu) }}</span><span class="mem-short">{{ formatGpuMemShort(gpu) }}</span></span>
-            <span class="server-gpu-tags">
-              <span v-if="gpu.temp_c != null" class="server-gpu-temp" :class="gpuTempClass(gpu.temp_c) || 'is-normal'">{{ gpu.temp_c }}°C</span>
-              <span v-if="serverGpuHasTask(server, gpu.index)" class="server-gpu-task">任务</span>
-            </span>
-          </div>
-          <div v-if="serverGpus(server).length > 8" class="server-gpu-more">还有 {{ serverGpus(server).length - 8 }} 张 GPU</div>
-        </div>
-        <div v-else-if="server.online" class="server-gpu-empty">无 GPU 数据</div>
-        <div v-if="server.connection_error || server.partial_error || serverFootTime(server)" class="server-card-foot">
-          <span v-if="server.connection_error || server.partial_error" class="server-card-error" :title="server.connection_error || server.partial_error">{{ server.connection_error || server.partial_error }}</span>
-          <span v-else></span>
-          <span v-if="serverFootTime(server)">{{ serverFootTime(server) }}</span>
-        </div>
+        <svg class="bp-notch-svg" data-bp-notch="left" width="11" height="22" viewBox="0 0 11 22" aria-hidden="true"><path d="M 0 1 A 10 10 0 0 1 0 21" fill="none" stroke="currentColor"/></svg>
+        <svg class="bp-notch-svg" data-bp-notch="right" width="11" height="22" viewBox="0 0 11 22" aria-hidden="true"><path d="M 11 1 A 10 10 0 0 0 11 21" fill="none" stroke="currentColor"/></svg>
       </article>
     </div>
   </div>
@@ -2373,6 +2666,11 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
              :class="{'is-busy': gpuRunningTaskCount(gpu.index)}" @click="openFromCard($event.currentTarget, () => showGpuDetail(gpu.index))">
           <div class="gpu-top">
             <div class="gpu-title">
+              <span class="vendor-badge is-md" :class="'is-' + gpuVendor(gpu.name)" aria-hidden="true">
+                <svg v-if="gpuVendor(gpu.name) === 'nvidia'" viewBox="0 0 24 24" fill="currentColor"><path d="M9.6 8.35V6.78c.15-.01.3-.02.46-.02 4.24-.13 7.02 3.64 7.02 3.64s-3 4.17-6.22 4.17c-.45 0-.87-.07-1.26-.2v-4.78c1.66.2 2 .93 3 2.59l2.22-1.87s-1.62-2.13-4.36-2.13c-.3 0-.59.06-.86.17zm0-4.96v2.35l.46-.03c5.88-.2 9.71 4.82 9.71 4.82s-4.4 5.36-8.98 5.36c-.42 0-.81-.04-1.19-.11v1.45c.33.04.67.07 1.02.07 4.26 0 7.34-2.18 10.33-4.75.5.4 2.53 1.37 2.95 1.79-2.85 2.38-9.49 4.3-13.26 4.3-.36 0-.71-.02-1.04-.06v2.04h14.4V3.39H9.6zm0 11.4v1.45c-3.95-.71-5.04-4.82-5.04-4.82s1.89-2.1 5.04-2.44v1.58h-.01c-1.65-.2-2.94 1.34-2.94 1.34s.72 2.59 2.95 2.89zM3.15 10.97s2.34-3.45 7.03-3.81V5.91C4.98 6.33.4 10.74.4 10.74s2.57 7.43 9.78 8.11v-1.34c-5.29-.67-7.03-6.54-7.03-6.54z"/></svg>
+                <svg v-else-if="gpuVendor(gpu.name) === 'amd'" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.7H7.9l2.7 2.7h5v5l2.7 2.7V5.7zM5.7 13.4v4.9h4.9l2.7-2.7H8.4v-4.9l-2.7 2.7z"/></svg>
+                <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg>
+              </span>
               <span class="gpu-name">GPU {{ gpu.index }}</span>
               <span class="gpu-model" :title="gpu.name">{{ gpuShortName(gpu.name) }}</span>
             </div>
@@ -2397,7 +2695,7 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
               </div>
             </div>
           </div>
-          <div class="dash-bar"><div class="dash-bar-fill" :style="{width: gpuMemPct(gpu) + '%'}"></div></div>
+          <div class="dash-bar"><div class="dash-bar-fill" :class="{'is-active': gpuRunningTaskCount(gpu.index)}" :style="{width: gpuMemPct(gpu) + '%'}"></div></div>
           <div v-if="taskSummaryForGpu(gpu.index) || gpu.top_pid" class="dash-foot">
             <span>{{ taskSummaryForGpu(gpu.index) ? '任务 ' + taskSummaryForGpu(gpu.index) : '' }}</span>
             <span v-if="gpu.top_pid">PID <b>{{ gpu.top_pid }}</b></span>
@@ -2414,6 +2712,11 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
         <div class="detail-header">
           <button class="back-btn" @click="backToList()">返回</button>
           <span class="detail-title-text" id="gpuDetailTitle">
+            <span v-if="gpuDetail && gpuDetail.gpu_name" class="vendor-badge is-sm" :class="'is-' + gpuVendor(gpuDetail.gpu_name)" aria-hidden="true">
+              <svg v-if="gpuVendor(gpuDetail.gpu_name) === 'nvidia'" viewBox="0 0 24 24" fill="currentColor"><path d="M9.6 8.35V6.78c.15-.01.3-.02.46-.02 4.24-.13 7.02 3.64 7.02 3.64s-3 4.17-6.22 4.17c-.45 0-.87-.07-1.26-.2v-4.78c1.66.2 2 .93 3 2.59l2.22-1.87s-1.62-2.13-4.36-2.13c-.3 0-.59.06-.86.17zm0-4.96v2.35l.46-.03c5.88-.2 9.71 4.82 9.71 4.82s-4.4 5.36-8.98 5.36c-.42 0-.81-.04-1.19-.11v1.45c.33.04.67.07 1.02.07 4.26 0 7.34-2.18 10.33-4.75.5.4 2.53 1.37 2.95 1.79-2.85 2.38-9.49 4.3-13.26 4.3-.36 0-.71-.02-1.04-.06v2.04h14.4V3.39H9.6zm0 11.4v1.45c-3.95-.71-5.04-4.82-5.04-4.82s1.89-2.1 5.04-2.44v1.58h-.01c-1.65-.2-2.94 1.34-2.94 1.34s.72 2.59 2.95 2.89zM3.15 10.97s2.34-3.45 7.03-3.81V5.91C4.98 6.33.4 10.74.4 10.74s2.57 7.43 9.78 8.11v-1.34c-5.29-.67-7.03-6.54-7.03-6.54z"/></svg>
+              <svg v-else-if="gpuVendor(gpuDetail.gpu_name) === 'amd'" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.7H7.9l2.7 2.7h5v5l2.7 2.7V5.7zM5.7 13.4v4.9h4.9l2.7-2.7H8.4v-4.9l-2.7 2.7z"/></svg>
+              <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg>
+            </span>
             GPU {{ currentGpuIndex }}{{ gpuDetail && gpuDetail.gpu_name ? ' — ' + gpuDetail.gpu_name : '' }}
           </span>
           <button class="back-btn" @click="refreshGpuDetailView()" style="margin-left:auto">刷新</button>
@@ -3523,17 +3826,24 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
              :style="isMobileAgent && currentTab === 'agent' ? {height: agentPaneHeight + 'px'} : {}">
       <div class="agent-window-header">
         <div class="agent-window-heading">
-          <span class="agent-window-mark" aria-hidden="true">AI</span>
           <div>
-            <div class="agent-window-title" id="agentChatTitle">AI 助手<span v-if="controllerMode"> · {{ selectedServerName }}</span></div>
+            <div class="agent-window-title" id="agentChatTitle">AI<span v-if="controllerMode"> · {{ selectedServerName }}</span></div>
             <div class="agent-window-status" :class="{busy: agentBusy}">
               <span class="agent-status-dot" aria-hidden="true"></span>
               {{ agentBusy ? '响应中' : '已就绪' }}
             </div>
           </div>
         </div>
-        <button class="agent-window-close" type="button" @click="closeAgentChat()"
-                title="收起 AI 助手" aria-label="收起 AI 助手">×</button>
+        <div class="agent-header-actions">
+          <button class="agent-head-btn" type="button" @click="agentExport()" title="导出 Markdown" aria-label="导出 Markdown">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          </button>
+          <button class="agent-head-btn" type="button" @click="agentClear()" title="清空对话" aria-label="清空对话">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          </button>
+          <button class="agent-window-close" type="button" @click="closeAgentChat()"
+                  title="收起 AI" aria-label="收起 AI">×</button>
+        </div>
       </div>
 
       <div class="agent-layout">
@@ -3545,10 +3855,7 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
           <template v-for="(msg, i) in agentMessages" :key="i">
             <div v-if="msg.role === 'user'" class="msg-user">{{ msg.content }}</div>
             <div v-else-if="msg.role === 'error'" class="msg-error">⚠ {{ msg.content }}</div>
-            <div v-else class="msg-assistant">
-              <div v-if="msg.streaming && !msg.content && !msg.toolTrace.length" class="msg-thinking">
-                <span class="thinking-label">思考中</span> <div class="thinking-dots"><span></span><span></span><span></span></div>
-              </div>
+            <div v-else-if="msg.content || (msg.toolTrace && msg.toolTrace.length) || msg.confirmResult || (!msg.streaming && msg.pendingActions && msg.pendingActions.length)" class="msg-assistant">
               <div v-if="msg.toolTrace && msg.toolTrace.length" class="tool-trace">
                 <div class="tool-trace-toggle" @click="msg.traceOpen = !msg.traceOpen">
                   {{ msg.traceOpen ? '▾' : '▸' }} 调用了 {{ msg.toolTrace.length }} 个工具
@@ -3582,20 +3889,25 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
           </template>
         </div>
         <div class="agent-bottom">
-          <div class="agent-toolbar">
-            <button class="agent-tool-btn" @click="agentExport()" title="导出为 Markdown 文件">导出 MD</button>
-            <button class="agent-tool-btn" @click="agentClear()">清空对话</button>
-          </div>
-          <div class="agent-input-row">
-            <div class="agent-input-wrap">
+          <div class="pb-box">
+            <div class="pb-status" :class="{'is-think': agentBusy}" aria-live="polite">
+              <span class="pb-mark" aria-hidden="true"></span>
+              <span class="pb-label">思考中…</span>
+            </div>
+            <div class="pb-row">
               <textarea class="agent-input" ref="agentInput" v-model="agentInput"
                         placeholder="欢迎顶刊一作来找我提问呀~" rows="1"
+                        @input="autoResizeAgentInput"
                         @keydown="agentInputKeydown"></textarea>
-              <button class="agent-input-resize" type="button" ref="agentResizeHandle"
-                      title="向上拖动调整输入框高度" aria-label="向上拖动调整输入框高度"></button>
+              <button class="pb-send" type="button"
+                      :class="{'is-ready': agentBusy || !!agentInput.trim(), 'is-busy': agentBusy}"
+                      :aria-label="agentBusy ? '停止生成' : '发送'"
+                      :title="agentBusy ? '停止生成' : '发送'"
+                      @click="agentBusy ? agentInterrupt() : agentSend()">
+                <i class="pb-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></i>
+                <i class="pb-stop" aria-hidden="true"></i>
+              </button>
             </div>
-            <button v-if="!agentBusy" class="agent-send-btn" @click="agentSend()">发送</button>
-            <button v-else class="agent-interrupt-btn" @click="agentInterrupt()">停止</button>
           </div>
         </div>
       </div>
@@ -3604,9 +3916,10 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
     <button v-show="!isMobileAgent" ref="agentLauncher" class="agent-launcher" :class="{open: agentChatOpen}"
             type="button" @click="toggleAgentChat()" aria-controls="agentChatPanel"
             :aria-expanded="agentChatOpen ? 'true' : 'false'"
-            :aria-label="agentChatOpen ? '收起 AI 助手' : '打开 AI 助手'"
-            :title="agentChatOpen ? '收起 AI 助手' : '打开 AI 助手'">
-      AI
+            :aria-label="agentChatOpen ? '收起 AI' : '打开 AI'"
+            :title="agentChatOpen ? '收起 AI' : '打开 AI'">
+      <svg class="agent-launcher-glyph" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.7L21 11l-6.9 2.3L12 20l-2.1-6.7L3 11l6.9-2.3L12 2z"/></svg>
+      <span>{{ agentChatOpen ? '收起' : 'AI' }}</span>
       <span v-if="agentBusy" class="agent-launcher-activity" aria-hidden="true"></span>
       <span v-if="agentUnread && !agentChatOpen" class="agent-launcher-unread" aria-hidden="true"></span>
     </button>
@@ -3927,6 +4240,34 @@ const pillDirective = {
   },
   updated(el) { requestAnimationFrame(() => placePill(el, true)); },
   unmounted(el) { el._pillRO?.disconnect(); },
+};
+
+function placeNotch(el) {
+  const card = el.querySelector('[data-bp-card]');
+  const tear = el.querySelector('[data-bp-tear]');
+  if (!card || !tear) return;
+  const y = tear.offsetTop;
+  if (!y) return;
+  const r = 10;
+  const mask = `radial-gradient(circle ${r}px at 0 ${y}px, #0000 97%, #000 100%), radial-gradient(circle ${r}px at 100% ${y}px, #0000 97%, #000 100%)`;
+  card.style.maskImage = mask;
+  card.style.webkitMaskImage = mask;
+  card.style.maskComposite = 'intersect';
+  card.style.webkitMaskComposite = 'source-in';
+  const left = el.querySelector('[data-bp-notch="left"]');
+  const right = el.querySelector('[data-bp-notch="right"]');
+  if (left) { left.style.top = (y - r - 1) + 'px'; left.style.left = '0px'; }
+  if (right) { right.style.top = (y - r - 1) + 'px'; right.style.right = '0px'; }
+}
+
+const notchDirective = {
+  mounted(el) {
+    el._notchRO = new ResizeObserver(() => placeNotch(el));
+    el._notchRO.observe(el);
+    placeNotch(el);
+  },
+  updated(el) { requestAnimationFrame(() => placeNotch(el)); },
+  unmounted(el) { el._notchRO?.disconnect(); },
 };
 
 const vioranVm = createApp({
@@ -4640,6 +4981,9 @@ const vioranVm = createApp({
       if (!this._appStarted || !this._routeRestored || this._syncingHistory || !hash || location.hash === hash) return;
       history.pushState(null, '', location.pathname + location.search + hash);
     },
+    agentInput() {
+      this.$nextTick(() => this.autoResizeAgentInput());
+    },
   },
 
   methods: {
@@ -5289,6 +5633,49 @@ const vioranVm = createApp({
         running: String(cmds.filter(cmd => cmd.status === 'running').length),
         pending: String(cmds.filter(cmd => cmd.status === 'pending').length),
       };
+    },
+
+    gpuVendor(name) {
+      const text = String(name || '');
+      if (/nvidia|geforce|rtx|gtx|tesla|quadro|a100|h100|l40/i.test(text)) return 'nvidia';
+      if (/amd|radeon|instinct|\bmi\d{2,3}\b/i.test(text)) return 'amd';
+      if (/intel|\barc\s/i.test(text)) return 'intel';
+      return 'generic';
+    },
+
+    serverGpuVendor(server) {
+      const gpus = this.serverGpus(server);
+      return gpus.length ? this.gpuVendor(gpus[0].name) : 'generic';
+    },
+
+    serverShortAddr(server) {
+      const raw = String(server?.url || '').trim();
+      if (!raw) return server?.local ? '127.0.0.1' : '—';
+      return raw.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    },
+
+    serverVramSummary(server) {
+      const gpus = this.serverGpus(server);
+      if (!gpus.length) return '无 GPU';
+      const totalGb = Math.round(gpus.reduce((sum, g) => sum + (Number(g.mem_total) || 0), 0) / 1024);
+      return totalGb > 0 ? `${totalGb} GB 显存` : `${gpus.length} 张 GPU`;
+    },
+
+    serverPeakTemp(server) {
+      if (!server?.enabled || !server?.online) return null;
+      const temps = this.serverGpus(server).map(g => g.temp_c).filter(t => t !== null && t !== undefined);
+      return temps.length ? Math.max(...temps) : null;
+    },
+
+    serverHasActiveWork(server) {
+      return this.serverReleaseCommands(server).some(c => c.status === 'running')
+        || this.serverGpus(server).some(g => !!g.top_cmd);
+    },
+
+    serverAllBusy(server) {
+      const gpus = this.serverGpus(server);
+      if (!gpus.length) return false;
+      return gpus.every(g => !!g.top_cmd || this.serverGpuHasTask(server, g.index));
     },
 
     serverMetricText(server, kind) {
@@ -8141,6 +8528,13 @@ const vioranVm = createApp({
       URL.revokeObjectURL(url);
     },
 
+    autoResizeAgentInput() {
+      const el = this.$refs.agentInput;
+      if (!el) return;
+      el.style.height = '24px';
+      el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+    },
+
     agentInputKeydown(e) {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
@@ -8287,7 +8681,7 @@ const vioranVm = createApp({
     window.removeEventListener('beforeunload', this.handleSettingsBeforeUnload);
     window.removeEventListener('popstate', this.handlePopState);
   },
-}).component('roll-num', RollNum).component('flap-text', FlapText).component('decode-text', DecodeText).component('type-line', TypeLine).directive('hold', holdDirective).directive('pill', pillDirective).mount('#app');
+}).component('roll-num', RollNum).component('flap-text', FlapText).component('decode-text', DecodeText).component('type-line', TypeLine).directive('hold', holdDirective).directive('pill', pillDirective).directive('notch', notchDirective).mount('#app');
 
 // ── pull to refresh: in the installed phone app, pull the page down from the top ──
 (() => {
