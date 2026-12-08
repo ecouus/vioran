@@ -226,3 +226,18 @@ def test_task_deep_link_without_gpu_uses_task_target_instead_of_gpu_zero():
     assert "const gpuParam = params.get('gpu');" in text
     assert "gpuParam !== null && /^\\d+$/.test(gpuParam)" in text
     assert "Number(params.get('gpu'))" not in text
+
+
+def test_boot_skeleton_hides_uninitialized_offline_flash():
+    text = _html()
+    assert 'class="boot-skeleton" v-if="!authChecked || (isLoggedIn && !appReady)"' in text
+    assert 'v-else-if="monitorRunning === false && !healthShowsMonitorProblem"' in text
+    assert 'monitorRunning: null,' in text
+    assert 'authChecked: false,' in text
+    assert 'appReady: false,' in text
+    assert '@media (prefers-reduced-motion: reduce) { .boot-skel::after { animation: none; display: none; } }' in text
+    check_auth = _method_source(text, "checkAuth", "startApp")
+    assert "fetch('/api/config')" in check_auth
+    assert "this.authChecked = true;" in check_auth
+    start_app = _method_source(text, "startApp", "restoreRouteFromHash")
+    assert "finally {" in start_app and "this.appReady = true;" in start_app
