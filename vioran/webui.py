@@ -3118,11 +3118,11 @@ def create_app(
             return {'ok': True, 'message': f'通知已发送（共 {len(results)} 个渠道）'}
         if atype == 'tmux_run_command':
             cfg = load_config_file(_config_path(script_dir))
-            if not cfg.get('agent_tmux_enabled', True):
+            if not cfg.get('agent_tmux_enabled', False):
                 return {'ok': False, 'message': '未开启 AI tmux 终端权限'}
             cmd = str(action.get('command') or '').strip()
             info = classify_tmux_command(cmd)
-            if info['needs_sudo'] and not cfg.get('agent_tmux_allow_sudo', True):
+            if info['needs_sudo'] and not cfg.get('agent_tmux_allow_sudo', False):
                 return {'ok': False, 'message': '当前配置禁止 AI 执行 sudo 命令'}
             return execute_tmux_command(
                 cmd,
@@ -3131,7 +3131,7 @@ def create_app(
             )
         if atype == 'tmux_send_keys':
             cfg = load_config_file(_config_path(script_dir))
-            if not cfg.get('agent_tmux_enabled', True):
+            if not cfg.get('agent_tmux_enabled', False):
                 return {'ok': False, 'message': '未开启 AI tmux 终端权限'}
             return execute_tmux_send_keys(
                 target=str(action.get('target') or ''),
@@ -3237,8 +3237,8 @@ def create_app(
             'llm_request_timeout': cfg.get('llm_request_timeout', 30),
             'llm_temperature': cfg.get('llm_temperature', 0.2),
             'agent_stream_enabled': cfg.get('agent_stream_enabled', True),
-            'agent_tmux_enabled': cfg.get('agent_tmux_enabled', True),
-            'agent_tmux_allow_sudo': cfg.get('agent_tmux_allow_sudo', True),
+            'agent_tmux_enabled': cfg.get('agent_tmux_enabled', False),
+            'agent_tmux_allow_sudo': cfg.get('agent_tmux_allow_sudo', False),
         })
 
     @app.route('/api/agent/config', methods=['POST'])

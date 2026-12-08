@@ -303,7 +303,7 @@ class AgentRunner:
             )
 
     def _call_tool_unchecked(self, name: str, args: dict, pending: list, counter: list) -> str:
-        if name in TMUX_TOOLS and not self._cfg.get('agent_tmux_enabled', True):
+        if name in TMUX_TOOLS and not self._cfg.get('agent_tmux_enabled', False):
             return json.dumps(
                 {'ok': False, 'error': '未开启 AI tmux 终端权限，请在「设置 → Agent」中启用'},
                 ensure_ascii=False,
@@ -323,7 +323,7 @@ class AgentRunner:
             else:
                 fn = WRITE_TOOLS[name]
                 result = fn(**args)
-            if result.get('needs_sudo') and not self._cfg.get('agent_tmux_allow_sudo', True):
+            if result.get('needs_sudo') and not self._cfg.get('agent_tmux_allow_sudo', False):
                 return json.dumps(
                     {'ok': False, 'error': '当前配置禁止 AI 执行 sudo 命令，请在「设置 → Agent」中开启允许 sudo'},
                     ensure_ascii=False,

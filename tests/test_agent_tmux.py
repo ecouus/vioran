@@ -108,6 +108,19 @@ def test_runner_enforces_tmux_and_sudo_toggles(tmp_path):
     store = SessionStore(str(tmp_path))
     pending, counter = [], [0]
 
+    runner_default = AgentRunner({}, str(tmp_path), store)
+    res_default = json.loads(runner_default._call_tool('tmux_list_panes', {}, pending, counter))
+    assert res_default['ok'] is False
+    assert '未开启' in res_default['error']
+
+    runner_default_sudo = AgentRunner({'agent_tmux_enabled': True}, str(tmp_path), store)
+    res_default_sudo = json.loads(
+        runner_default_sudo._call_tool('tmux_run_command', {'command': 'sudo ls'}, pending, counter)
+    )
+    assert res_default_sudo['ok'] is False
+    assert '禁止 AI 执行 sudo' in res_default_sudo['error']
+    assert pending == []
+
     runner_disabled = AgentRunner({'agent_tmux_enabled': False}, str(tmp_path), store)
     res = json.loads(runner_disabled._call_tool('tmux_list_panes', {}, pending, counter))
     assert res['ok'] is False

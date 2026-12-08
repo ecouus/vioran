@@ -4530,8 +4530,8 @@ const vioranVm = createApp({
       cfgLlmTimeout: 30,
       cfgLlmTemp: 0.2,
       cfgAgentStream: true,
-      cfgAgentTmuxEnabled: true,
-      cfgAgentTmuxAllowSudo: true,
+      cfgAgentTmuxEnabled: false,
+      cfgAgentTmuxAllowSudo: false,
       agentSaveMsg: {text:'', kind:''},
       // Log
       logEntries: [],
@@ -8049,8 +8049,8 @@ const vioranVm = createApp({
         this.cfgLlmTimeout = cfg.llm_request_timeout ?? 30;
         this.cfgLlmTemp = cfg.llm_temperature ?? 0.2;
         this.cfgAgentStream = cfg.agent_stream_enabled !== false;
-        this.cfgAgentTmuxEnabled = cfg.agent_tmux_enabled !== false;
-        this.cfgAgentTmuxAllowSudo = cfg.agent_tmux_allow_sudo !== false;
+        this.cfgAgentTmuxEnabled = cfg.agent_tmux_enabled === true;
+        this.cfgAgentTmuxAllowSudo = cfg.agent_tmux_allow_sudo === true;
         this.markSettingsClean('agent');
         this.agentEnabled = !!cfg.agent_enabled;
         if (!this.agentEnabled) {
