@@ -207,3 +207,15 @@ def test_about_page_is_a_project_profile_card():
     assert "if (!this.aboutShown) return {servers: 0, gpus: 0, done: 0};" in HTML
     assert "'serverSettings', 'about'];" in HTML and "'log', 'about'].includes(tab)" in HTML
     assert ".about-card.is-starred .about-star { width: calc(50% - 4px);" in HTML
+
+
+def test_phone_cards_keep_one_line_labels():
+    # the GPU card shows the model only, so the status chips still fit beside it
+    assert '<span class="gpu-model" :title="gpu.name">{{ gpuShortName(gpu.name) }}</span>' in HTML
+    assert "replace(/^\\s*NVIDIA\\s+/i, '').replace(/^GeForce\\s+/i, '')" in HTML
+    # a nearly full disk is one short line ("/home 92%"); the sentence is the tooltip
+    assert '{{ g.warnShort }}</div>' in HTML and "warnShort: full.join(' ')" in HTML
+    phone = HTML[HTML.index('.sysinfo-gauge-sub { font-size: 10px; line-height: 1.3;'):]
+    assert phone.index('.sysinfo-gauge-warn { font-size: 10px; line-height: 1.3; }') < phone.index('}\n\n')
+    # the digit drums fade their edges so the neighbouring digit never peeks in
+    assert '.roll-col.digit { -webkit-mask-image: linear-gradient(transparent, #000 .09em' in HTML
