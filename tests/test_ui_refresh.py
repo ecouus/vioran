@@ -150,6 +150,17 @@ def test_all_servers_is_first_item_of_server_switcher():
     assert '.server-sections.pill-track::before { transition: transform .62s' in HTML
 
 
+def test_server_switcher_stays_still_during_background_refresh():
+    menu = HTML[HTML.index('class="server-switcher-menu"'):]
+    menu = menu[:menu.index('v-for="server in servers"')]
+    assert 'v-if="serversLoading && !servers.length"' in menu
+    assert '正在刷新服务器状态' not in HTML
+    assert "loading: serversLoading && !servers.length" in HTML
+    pick = HTML[HTML.index('async selectServerFromSwitcher(server)'):]
+    pick = pick[:pick.index('openServerManagement()')]
+    assert pick.index('this.serverSwitcherOpen = false') < pick.index('await this.switchSelectedServer')
+
+
 def test_server_card_opens_as_a_frame_without_stretching_content():
     css = HTML[HTML.index('::view-transition-group(card-open)'):HTML.index('@keyframes open-in')]
     # Only the frame grows: the snapshots keep their own size and fade instead.
@@ -164,3 +175,19 @@ def test_server_card_opens_as_a_frame_without_stretching_content():
     assert HTML.count('@click="backToList()">返回</button>') == 4
     assert "gpuView='list'" not in HTML
     assert 'html.vt-close::view-transition-image-pair(card-open)' in HTML
+
+
+def test_server_card_board_uses_split_flap_values():
+    card = HTML[HTML.index('class="card server-overview-card"'):]
+    card = card[:card.index('</article>')]
+    assert card.index('class="server-card-name"') < card.index('class="rack-unit"')
+    board = card[card.index('class="rack-plate rack-display"'):card.index('class="server-metrics"')]
+    assert "'DISABLED' : 'OFFLINE'" in board
+    assert 'rack-bays' not in card and 'rack-vent' not in card
+    for field in ('.free', '.running', '.pending'):
+        assert f'<flap-text class="server-board-value" :value="serverBoard(server){field}"></flap-text>' in board
+    assert ".component('flap-text', FlapText)" in HTML
+    flap = HTML[HTML.index('const FlapText = {'):HTML.index('// v-hold=')]
+    assert 'FLAP_HOLD_MS' in flap and 'this.was = prev' in flap
+    assert "blank(prev) || blank(next) || calmMotion.matches" in flap
+    assert '.flap.is-changed .flap-ch' in HTML

@@ -148,14 +148,26 @@ def test_index_uses_core_brand_only(client):
     assert "setBrandStyle" not in text
 
 
-def test_index_uses_dark_console_login(client):
+def test_index_uses_single_panel_login(client):
     r = client.get('/')
     text = r.get_data(as_text=True)
     assert r.status_code == 200
-    assert 'login-console-wrap' in text
-    assert '$ vioran status' in text
-    assert 'Secure Shell' in text
-    assert '>Login</button>' in text
+    # One centred panel: no fake status console, Chinese copy throughout.
+    assert '<div class="login-wrap" v-if="!isLoggedIn">' in text
+    for gone in ('login-console', '$ vioran status', 'Secure Shell', 'access token', '>Login<'):
+        assert gone not in text
+    assert '<form class="login-card"' in text and '@submit.prevent="doLogin"' in text
+    assert 'autocomplete="current-password"' in text and 'autocomplete="username"' in text
+    assert 'class="login-eye"' in text
+    assert ':disabled="loginBusy"' in text and '登录中…' in text
+    # motion: the tagline is read along, the button's characters roll over
+    assert 'v-read-along' in text and "directive('read-along', readAlongDirective)" in text
+    assert 'class="roll-word" aria-label="登录"' in text
+    assert 'failLogin(message, clear = true)' in text
+    # behind it a faint wall of racks; the lamp hangs over the card and lights it
+    assert 'class="login-room" aria-hidden="true"' in text and 'const LOGIN_RACKS' in text
+    assert 'html:has(.login-wrap) .lamp { right: calc(50% - var(--w) / 2);' in text
+    assert 'calc(.26 * var(--glow-on))' in text
 
 
 def test_index_uses_local_vendor_assets(client):

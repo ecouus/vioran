@@ -857,6 +857,33 @@ body, .header, .tabs, .card, .sysinfo-card, .gpu-card, .login-card, .modal-box, 
 .server-chip.offline { background: var(--danger-bg); color: var(--danger-fg); }
 .server-chip.local { background: var(--accent-bg); color: var(--accent); }
 .server-chip.disabled { background: var(--bg-3); color: var(--fg-3); }
+.rack-plate.rack-display { flex: 1; flex-direction: row; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 0; padding: 6px 4px; }
+.rack-display .server-board-cell + .server-board-cell { border-left: 1px solid color-mix(in oklab, var(--lcd-dim, #7d8896) 25%, transparent); }
+.rack-display-off { grid-column: 1 / -1; text-align: center; font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: .2em; color: var(--lcd-dim, #7d8896); }
+.server-board-cell { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 6px; }
+.server-board-label { color: var(--lcd-dim, var(--fg-3)); font-size: 10px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
+.server-board-value { font-family: var(--font-mono); font-size: 15px; font-weight: 700; }
+.flap { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; }
+.flap-now { display: inline-flex; gap: 2px; }
+.flap-ch { position: relative; display: inline-block; min-width: 1.05em; padding: 3px 0 2px; text-align: center; overflow: hidden;
+  border-radius: 4px; background: var(--flap-bg, #1b2028); color: var(--flap-fg, #f3f0e6); line-height: 1.15;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(0,0,0,.35); transition: color .4s ease; }
+.flap-ch::after { z-index: 1; content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.45); box-shadow: 0 1px 0 rgba(255,255,255,.05); }
+.flap-ch > i { display: block; font-style: normal; }
+.flap-ch > i.roll { animation: flap-in .32s cubic-bezier(.23, 1, .32, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes flap-in { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+.flap.is-changed .flap-ch { color: var(--flap-hot, #ffa94d); }
+.flap-was { color: var(--fg-4); font-size: 11px; font-weight: 600; }
+.flap-was-enter-active { transition: opacity .2s ease .25s, transform .2s ease .25s; }
+.flap-was-leave-active { transition: opacity .6s ease; }
+.flap-was-enter-from { opacity: 0; transform: translateX(-4px); }
+.flap-was-leave-to { opacity: 0; }
+.rack-display .flap-ch { --flap-bg: color-mix(in oklab, var(--lcd-fg, #c8d1dc) 13%, transparent); --flap-fg: var(--lcd-fg, #eef3f8); --flap-hot: var(--amber, #ffa94d);
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--lcd-fg, #c8d1dc) 10%, transparent); }
+.rack-display .flap-ch::after { background: color-mix(in oklab, var(--lcd-dim, #7d8896) 30%, transparent); box-shadow: none; }
+.rack-display .flap-was { color: var(--lcd-dim, var(--fg-4)); }
+[data-theme="light"] .rack-display .flap-ch { --flap-hot: #c45a0a; }
+@media (prefers-reduced-motion: reduce) { .flap-ch > i.roll { animation: none; } }
 .server-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 14px; }
 .server-metric { min-width: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-2); padding: 8px; }
 .server-metric-label { color: var(--fg-3); font-size: 10px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; }
@@ -953,149 +980,90 @@ body, .header, .tabs, .card, .sysinfo-card, .gpu-card, .login-card, .modal-box, 
   .server-switcher-trigger { width: min(180px, 52vw); }
 }
 
-/* Selected login style: Dark Console */
-.login-console-wrap {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: minmax(360px, 1fr) minmax(320px, 430px);
-  background: #101827;
-  color: #e6edf7;
+/* login: one centred panel module */
+/* pinned a little above centre, so the error line grows the card downwards instead of moving it */
+.login-wrap { min-height: 100vh; min-height: 100dvh; display: grid; place-items: start center; padding: max(72px, 24vh) 18px calc(48px + env(safe-area-inset-bottom)); }
+html[data-theme] .login-wrap { background: var(--room); background-color: var(--bg-0); }
+.login-wrap .login-card { width: 100%; max-width: 380px; margin: 0; padding: 30px 30px 28px; display: grid; gap: 14px; position: relative; }
+html[data-theme] .login-wrap .login-card {
+  --s: var(--screw-a) 0 1px, var(--screw-b) 2px, var(--screw-c) 2.6px, transparent 3px;
+  background:
+    radial-gradient(circle at 10px 10px, var(--s)), radial-gradient(circle at calc(100% - 10px) 10px, var(--s)),
+    radial-gradient(circle at 10px calc(100% - 10px), var(--s)), radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), var(--s)),
+    var(--bg-1);
+  border: 1px solid var(--border-default); border-radius: 14px; box-shadow: inset 0 1px 0 var(--hi-soft), 0 18px 44px -22px var(--drop);
 }
-.login-console-showcase {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  padding: 42px;
+.login-wrap .login-brand { margin-bottom: 4px; }
+.login-wrap .login-sub { margin: 3px 0 0; font-size: 12px; color: var(--fg-3); }
+.login-label { margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--fg-2); }
+.login-user-hint { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.login-field { position: relative; margin-top: -6px; }
+.login-wrap .login-input { width: 100%; height: 46px; margin: 0; padding: 0 46px 0 14px; font-size: 15px; }
+.login-wrap .login-input[aria-invalid="true"] { border-color: var(--danger-fg); }
+.login-eye { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 34px; height: 34px; display: grid; place-items: center;
+  border: 0; border-radius: 8px; background: transparent; color: var(--fg-3); cursor: pointer; }
+.login-eye:hover, .login-eye:focus-visible { color: var(--fg-1); background: var(--bg-3); outline: none; }
+.login-eye .ui-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.login-wrap .login-btn { height: 46px; margin-top: 4px; padding: 0 14px; font-size: 15px; letter-spacing: .12em; }
+html[data-theme] .login-wrap .login-btn { background: linear-gradient(180deg, var(--key-a), var(--key-b)); color: var(--key-fg); border: 1px solid var(--key-rim); font-weight: 650; }
+.login-wrap .login-btn:disabled { cursor: wait; opacity: .85; }
+.login-wrap .login-error { margin: -4px 0 0; font-size: 13px; color: var(--danger-fg); }
+.login-card.is-shake { animation: login-shake .42s cubic-bezier(.36, .07, .19, .97); }
+@keyframes login-shake { 15%, 85% { transform: translateX(-2px); } 30%, 70% { transform: translateX(5px); } 45%, 55% { transform: translateX(-7px); } }
+
+/* login room: a faint wall of racks; the pendant lamp hangs over the card and
+   lights it. With the light off only the indicator lights are left. */
+.login-wrap { position: relative; isolation: isolate; overflow: hidden; }
+.login-wrap .login-card { z-index: 1; }
+.login-room { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.room-racks { position: absolute; inset: -8px 0 0; display: flex; justify-content: center; gap: 18px;
+  -webkit-mask: radial-gradient(ellipse 62% 75% at 50% 32%, #000 25%, transparent 88%); mask: radial-gradient(ellipse 62% 75% at 50% 32%, #000 25%, transparent 88%); }
+.room-rack { flex: none; width: 132px; display: flex; flex-direction: column; gap: 3px; padding: 6px 11px;
+  background: linear-gradient(90deg, var(--rack-rail) 0 9px, transparent 9px calc(100% - 9px), var(--rack-rail) calc(100% - 9px)); }
+.room-unit { position: relative; flex: none; height: 22px; border-radius: 2px; background: var(--rack-unit); box-shadow: inset 0 1px 0 var(--rack-hi); }
+.room-unit.u2 { height: 47px; }
+.room-unit.blank { background: var(--rack-blank); box-shadow: none; }
+.room-led { position: absolute; top: 9px; width: 4px; height: 4px; border-radius: 50%; opacity: var(--led-o); }
+.room-led:nth-child(1) { left: 8px; } .room-led:nth-child(2) { left: 15px; } .room-led:nth-child(3) { left: 22px; }
+.led-g { background: #3ee07f; box-shadow: 0 0 var(--led-glow) #3ee07f; }
+.led-b { background: #49b4ff; box-shadow: 0 0 var(--led-glow) #49b4ff; }
+.led-a { background: #ffb547; box-shadow: 0 0 var(--led-glow) #ffb547; }
+.room-led.blink { animation: room-blink var(--d) steps(2, jump-none) var(--o) infinite; }
+@keyframes room-blink { 0%, 60% { opacity: var(--led-o); } 61%, 100% { opacity: calc(var(--led-o) * .15); } }
+/* the lamp's light falls on the card and fades out over the racks */
+.room-light { position: absolute; inset: 0; transition: opacity .5s;
+  background:
+    radial-gradient(ellipse 520px 480px at 50% max(160px, 30vh), rgba(255, 214, 130, calc(.26 * var(--glow-on))), transparent 70%),
+    radial-gradient(ellipse 90% 80% at 50% 32%, transparent 45%, var(--room-dim) 100%); }
+html[data-theme="light"] { --rack-rail: rgba(30, 40, 52, .04); --rack-unit: rgba(30, 40, 52, .032); --rack-blank: rgba(30, 40, 52, .014); --rack-hi: rgba(255, 255, 255, .28); --led-o: .32; --led-glow: 0px; --room-dim: rgba(20, 28, 38, .1); }
+html[data-theme="dark"] { --rack-rail: rgba(255, 255, 255, .028); --rack-unit: rgba(255, 255, 255, .022); --rack-blank: rgba(255, 255, 255, .008); --rack-hi: rgba(255, 255, 255, .025); --led-o: .8; --led-glow: 5px; --room-dim: rgba(0, 0, 0, .6); }
+/* on this page the lamp hangs right over the card, its cord ending just above it */
+html:has(.login-wrap) .lamp { right: calc(50% - var(--w) / 2); --wire: max(11px, calc(max(72px, 24vh) - 118px)); }
+@media (max-width: 560px) {
+  .room-rack { width: 104px; } .room-racks { gap: 12px; }
+  html:has(.login-wrap) .lamp { --wire: max(6px, calc(max(72px, 24vh) - 92px)); }
 }
-.login-console-window {
-  width: min(100%, 680px);
-  border: 1px solid #2b374b;
-  border-radius: 10px;
-  background: #0b1220;
-  overflow: hidden;
-  box-shadow: 0 18px 50px rgba(0,0,0,.28);
-}
-.login-console-bar {
-  height: 38px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0 14px;
-  border-bottom: 1px solid #2b374b;
-}
-.login-console-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #3b82f6;
-}
-.login-console-dot:nth-child(2) { background: #f59e0b; }
-.login-console-dot:nth-child(3) { background: #22c55e; }
-.login-console-body {
-  min-height: 300px;
-  padding: 22px;
-  color: #a7f3d0;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 2;
-}
-.login-console-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  border-bottom: 1px solid rgba(43,55,75,.55);
-  padding: 8px 0;
-}
-.login-console-row:first-child,
-.login-console-row:last-child {
-  border-bottom: 0;
-  color: #dbeafe;
-}
-.login-console-row strong { color: #f8fafc; font-weight: 700; }
-.login-console-row span:last-child {
-  color: #f8fafc;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.login-console-panel {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  padding: 42px 42px 42px 0;
-}
-.login-console-card.login-card {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 30px;
-  display: grid;
-  gap: 18px;
-  border: 1px solid #2b374b;
-  border-radius: 10px;
-  background: #151f30;
-  color: #e6edf7;
-  box-shadow: none;
-}
-.login-console-card .login-brand { margin-bottom: 0; }
-.login-console-card .brand-name { color: #f8fafc; }
-.login-console-card .brand-name-suffix { color: #60a5fa; }
-.login-console-card .login-sub { margin-bottom: 0; color: #94a3b8; }
-.login-console-title {
-  color: #f8fafc;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: 0;
-  line-height: 1.15;
-}
-.login-console-card .login-input {
-  height: 44px;
-  margin-bottom: 0;
-  border-color: #334155;
-  border-radius: 8px;
-  background: #0f172a;
-  color: #f8fafc;
-}
-.login-console-card .login-input::placeholder { color: #64748b; }
-.login-console-card .login-input:focus {
-  border-color: #22c55e;
-  box-shadow: 0 0 0 3px rgba(34,197,94,.18);
-}
-.login-console-card .login-btn {
-  height: 44px;
-  border-radius: 8px;
-  background: #22c55e;
-  color: #052e16;
-  font-weight: 800;
-  padding: 0 13px;
-}
-.login-console-card .login-btn:hover { filter: brightness(.97); }
-.login-console-card .login-error {
-  margin-top: -4px;
-  color: #fca5a5;
-}
-@media (max-width: 820px) {
-  .login-console-wrap {
-    grid-template-columns: 1fr;
-    background: #101827;
-    min-height: 100svh;
-    min-height: 100dvh;
-    overflow-y: auto;
-    padding-bottom: calc(96px + env(safe-area-inset-bottom));
-  }
-  .login-console-showcase {
-    padding: 22px 18px 0;
-  }
-  .login-console-window {
-    width: 100%;
-  }
-  .login-console-body {
-    min-height: 210px;
-    font-size: 12px;
-  }
-  .login-console-panel {
-    padding: 18px;
-  }
+@media (prefers-reduced-motion: reduce) { .room-led.blink { animation: none; } }
+
+/* roll word: every character is a two-high drum; on hover or focus the drums
+   turn one after another, left to right, and turn back the same way */
+.roll-word { display: inline-flex; }
+.rl { display: inline-block; height: 1.25em; line-height: 1.25em; overflow: hidden; }
+.rl-in { display: flex; flex-direction: column; transition: transform .55s cubic-bezier(.34, 1.45, .5, 1) calc(var(--i) * 45ms); }
+.rl-in > span { display: block; height: 1.25em; }
+.login-btn:is(:hover, :focus-visible) .rl-in { transform: translateY(-50%); }
+
+/* read along: a pill slides word by word behind the line (driven by v-read-along) */
+.login-tagline { position: relative; margin: 0 0 2px; font-size: 15px; line-height: 1.9; color: color-mix(in oklab, var(--fg-3) 70%, transparent); isolation: isolate; }
+.login-tagline .ra-w { position: relative; padding: 0 .02em; white-space: nowrap; cursor: pointer; transition: color .18s ease; }
+.login-tagline .ra-w.past { color: var(--fg-1); }
+.login-tagline .ra-w.cur { color: var(--bg-1); }
+.ra-pill { position: absolute; left: 0; top: 0; z-index: -1; height: 1.5em; border-radius: 999px; background: var(--fg-1); opacity: 0; pointer-events: none; will-change: transform, width; }
+.login-tagline.is-static .ra-w { color: var(--fg-2); cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  .rl-in { transition: none; }
+  .login-btn:is(:hover, :focus-visible) .rl-in { transform: none; }
+  .login-card.is-shake { animation: none; }
 }
 /* v2 layout: overview summary, GPU-first server page, breadcrumbs, settings */
 .overview-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 12px 16px; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-1); color: var(--fg-2); font-size: 13px; }
@@ -1341,8 +1309,7 @@ body { font-variant-numeric: tabular-nums; }
 
 /* ── rack-server faceplate ── */
 .server-overview-card { padding-top: 12px; }
-.server-overview-card .server-card-name { display: none; }
-.server-overview-card .server-card-head { margin-top: 10px; align-items: center; }
+.server-overview-card .server-card-head { margin-bottom: 10px; align-items: center; }
 .rack-unit {
   --metal-1: #2a313c; --metal-2: #1a1f27; --metal-3: #12161c;
   display: flex; align-items: stretch; height: 62px; border-radius: 6px;
@@ -1364,16 +1331,6 @@ body { font-variant-numeric: tabular-nums; }
   background: linear-gradient(180deg, #11151b, #0b0e12); box-shadow: inset 0 1px 2px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.06); }
 .rack-plate b { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: #eef3f8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em; }
 .rack-plate small { font-family: var(--font-mono); font-size: 9.5px; color: #7d8896; letter-spacing: .1em; white-space: nowrap; }
-.rack-vent { flex: 1; min-width: 20px; align-self: stretch; margin: 10px 0;
-  background: radial-gradient(circle, #07090c 1.3px, transparent 1.6px) 0 0 / 6px 6px;
-  opacity: .9; mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent); }
-.rack-bays { display: flex; gap: 5px; align-items: stretch; height: 36px; padding: 3px; border-radius: 4px; background: #0d1015; box-shadow: inset 0 1px 2px rgba(0,0,0,.8); }
-.rack-bay { width: 12px; border-radius: 2px; background: #0a0d11; box-shadow: inset 0 1px 2px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.06);
-  display: flex; align-items: flex-end; overflow: hidden; }
-.rack-bay i { display: block; width: 100%; background: linear-gradient(0deg, #2fbf6c, #6ff0a4); box-shadow: 0 0 6px rgba(80,230,140,.5); transition: height .8s ease; }
-.rack-bay.busy i { background: linear-gradient(0deg, #1f8fff, #7cc8ff); box-shadow: 0 0 8px rgba(70,170,255,.7); animation: rack-glow 2.4s ease-in-out infinite; }
-@keyframes rack-glow { 50% { filter: brightness(1.35); } }
-.rack-bay.empty i { height: 0; }
 .rack-unit.is-off .rack-led.pwr { background: #ff5a5a; box-shadow: 0 0 6px #ff5a5a, 0 0 12px rgba(255,90,90,.4); animation: rack-blink 1.6s steps(2, jump-none) infinite; }
 .rack-unit.is-off .rack-led.act, .rack-unit.is-disabled .rack-led { background: #2d343e; box-shadow: none; animation: none; }
 .rack-unit.is-off .rack-plate b, .rack-unit.is-disabled .rack-plate b { color: #8b95a2; }
@@ -1398,11 +1355,6 @@ body { font-variant-numeric: tabular-nums; }
 [data-theme="light"] .rack-plate { background: linear-gradient(180deg, #e3e8ee, #f2f5f8); box-shadow: inset 0 1px 2px rgba(30,40,55,.22), 0 1px 0 #fff; }
 [data-theme="light"] .rack-plate b { color: #1d2733; }
 [data-theme="light"] .rack-plate small { color: #6b7684; }
-[data-theme="light"] .rack-vent { background: radial-gradient(circle, #9aa4b1 1.3px, transparent 1.6px) 0 0 / 6px 6px; opacity: .8; }
-[data-theme="light"] .rack-bays { background: #d3d9e0; box-shadow: inset 0 1px 2px rgba(30,40,55,.25); }
-[data-theme="light"] .rack-bay { background: #eef1f5; box-shadow: inset 0 1px 2px rgba(30,40,55,.22); }
-[data-theme="light"] .rack-bay i { background: linear-gradient(0deg, #1fae5c, #48d384); box-shadow: 0 0 5px rgba(31,174,92,.45); }
-[data-theme="light"] .rack-bay.busy i { background: linear-gradient(0deg, #0f74e0, #4aa8ff); box-shadow: 0 0 6px rgba(15,116,224,.5); }
 [data-theme="light"] .rack-led { background: #c3cad3; }
 [data-theme="light"] .rack-led.pwr { background: #18c060; box-shadow: 0 0 5px rgba(24,192,96,.8); }
 [data-theme="light"] .rack-led.act { background: #1e8fff; box-shadow: 0 0 5px rgba(30,143,255,.8); }
@@ -1581,11 +1533,6 @@ html[data-theme] .rack-ear i { background: radial-gradient(circle at 35% 30%, va
 html[data-theme] .rack-plate { background: var(--lcd-bg); box-shadow: inset 0 1px 3px var(--shade), 0 1px 0 var(--hi-soft); }
 html[data-theme] .rack-plate b { color: var(--lcd-fg); }
 html[data-theme] .rack-plate small { color: var(--lcd-dim); }
-html[data-theme] .rack-vent { background: radial-gradient(circle, var(--screw-c) 1.3px, transparent 1.6px) 0 0 / 6px 6px; opacity: .8; }
-html[data-theme] .rack-bays { background: var(--trough); box-shadow: inset 0 1px 2px var(--shade); }
-html[data-theme] .rack-bay { background: var(--well); box-shadow: inset 0 1px 2px var(--shade); }
-html[data-theme] .rack-bay i { background: linear-gradient(0deg, color-mix(in oklab, var(--lamp) 75%, #000), var(--lamp)); box-shadow: 0 0 5px color-mix(in oklab, var(--lamp) 50%, transparent); }
-html[data-theme] .rack-bay.busy i { background: linear-gradient(0deg, color-mix(in oklab, var(--amber) 75%, #000), var(--amber)); box-shadow: 0 0 6px color-mix(in oklab, var(--amber) 55%, transparent); }
 html[data-theme] .rack-led { background: var(--led-off); }
 html[data-theme] .rack-led.pwr { background: var(--lamp); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--lamp) 55%, transparent); }
 html[data-theme] .rack-led.act { background: var(--amber); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--amber) 55%, transparent); }
@@ -1665,32 +1612,6 @@ html[data-theme] :is(.login-input, .modal-input, .add-input, .setting-input, .ag
 .md-body hr { border-top-color: var(--border-default); }
 .agent-launcher-activity, .agent-launcher-unread { border-color: var(--bg-1); }
 
-/* login: the console becomes a screen set in a metal bezel, the form a panel module */
-html[data-theme] .login-console-wrap { background: var(--room); background-color: var(--bg-0); color: var(--fg-1); }
-html[data-theme] .login-console-window {
-  border: 1px solid var(--edge); border-radius: 10px; background: linear-gradient(180deg, #0c1215, #0f171b);
-  box-shadow: 0 0 0 6px var(--metal-b), 0 0 0 7px var(--edge), 0 18px 40px -12px var(--drop);
-}
-html[data-theme] .login-console-bar { border-bottom: 1px solid #1d2a30; background: linear-gradient(180deg, #141c20, #0f1619); }
-html[data-theme] .login-console-dot { width: 7px; height: 7px; background: #4ade80; box-shadow: 0 0 6px 1px rgba(74, 222, 128, .55); }
-html[data-theme] .login-console-dot:nth-child(2) { background: #f5b041; box-shadow: 0 0 6px 1px rgba(245, 176, 65, .5); animation: rack-blink .9s steps(2, jump-none) infinite; }
-html[data-theme] .login-console-dot:nth-child(3) { background: #3a4046; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .5); }
-html[data-theme] .login-console-body { color: #7fa3b6; }
-html[data-theme] .login-console-row { border-bottom-color: rgba(127, 163, 182, .14); }
-html[data-theme] .login-console-row:first-child, html[data-theme] .login-console-row:last-child { color: #9fc9e0; }
-html[data-theme] .login-console-row strong { color: #e6f1f7; }
-html[data-theme] .login-console-row span:last-child { color: #4ade80; }
-html[data-theme] .login-console-card.login-card { background: var(--bg-1); color: var(--fg-1); border: 1px solid var(--border-default); border-radius: 10px; box-shadow: inset 0 1px 0 var(--hi-soft), 0 10px 30px -14px var(--drop); }
-html[data-theme] .login-console-card .brand-name { color: var(--fg-1); }
-html[data-theme] .login-console-card .brand-name-suffix { color: var(--fg-3); }
-html[data-theme] .login-console-card .login-sub { color: var(--fg-3); }
-html[data-theme] .login-console-title { color: var(--fg-1); font-weight: 650; }
-html[data-theme] .login-console-card .login-input { background: var(--well); border-color: var(--border-default); color: var(--fg-1); }
-html[data-theme] .login-console-card .login-input::placeholder { color: var(--fg-4); }
-html[data-theme] .login-console-card .login-input:focus { border-color: var(--accent); box-shadow: inset 0 1px 2px var(--shade), 0 0 0 3px var(--accent-ring); }
-html[data-theme] .login-console-card .login-btn { background: linear-gradient(180deg, var(--key-a), var(--key-b)); color: var(--key-fg); border: 1px solid var(--key-rim); font-weight: 650; }
-html[data-theme] .login-console-card .login-error { color: var(--danger-fg); }
-@media (max-width: 820px) { html[data-theme] .login-console-wrap { background: var(--room); background-color: var(--bg-0); } }
 
 /* the server bar's section keys: the current one stays pressed in, with its lamp lit */
 html[data-theme] .crumb-chip.active {
@@ -1911,47 +1832,51 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
 <div id="app">
 
 <!-- ── Login ─────────────────────────────────────── -->
-<div class="login-console-wrap" v-if="!isLoggedIn">
-  <div class="login-console-showcase" aria-hidden="true">
-    <div class="login-console-window">
-      <div class="login-console-bar">
-        <span class="login-console-dot"></span>
-        <span class="login-console-dot"></span>
-        <span class="login-console-dot"></span>
-      </div>
-      <div class="login-console-body">
-        <div class="login-console-row"><strong>$ vioran status</strong></div>
-        <div class="login-console-row"><span>monitor</span><span>running</span></div>
-        <div class="login-console-row"><span>gpu</span><span>visible</span></div>
-        <div class="login-console-row"><span>pid.watch</span><span>enabled</span></div>
-        <div class="login-console-row"><span>alert</span><span>ready</span></div>
-        <div class="login-console-row"><strong>$ open control-plane</strong></div>
-      </div>
-    </div>
-  </div>
-  <div class="login-console-panel">
-    <div class="login-card login-console-card">
-      <div class="login-brand">
-        <div class="brand-lockup brand-core">
-          <div class="brand-mark" aria-hidden="true">
-            <svg class="brand-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect class="bg-unit" x="4" y="5" width="16" height="5.6" rx="1.5"/><rect class="bg-unit" x="4" y="13.4" width="16" height="5.6" rx="1.5"/><circle class="bg-led" cx="7.2" cy="7.8" r="1.15"/><circle class="bg-led" cx="7.2" cy="16.2" r="1.15"/><path class="bg-vent" d="M11.6 6.9v1.8M13.4 6.9v1.8M15.2 6.9v1.8M17 6.9v1.8M11.6 15.3v1.8M13.4 15.3v1.8M15.2 15.3v1.8M17 15.3v1.8"/></svg>
-          </div>
-          <div class="brand-copy">
-            <div class="brand-name">
-              <span class="brand-name-main">Vioran</span>
-            </div>
-            <div class="login-sub" style="margin:4px 0 0">Local Control</div>
-          </div>
+<div class="login-wrap" v-if="!isLoggedIn">
+  <div class="login-room" aria-hidden="true">
+    <div class="room-racks">
+      <div v-for="(rack, ri) in loginRacks" :key="ri" class="room-rack">
+        <div v-for="(u, ui) in rack" :key="ui" class="room-unit" :class="{u2: u.h === 2, blank: u.blank}">
+          <i v-for="(l, li) in u.leds" :key="li" :class="['room-led', 'led-' + l.c, {blink: l.d}]" :style="l.d ? {'--d': l.d + 's', '--o': l.o + 's'} : null"></i>
         </div>
       </div>
-      <div class="login-console-title">Secure Shell</div>
-      <div class="login-sub">请输入访问密码</div>
-      <input class="login-input" type="password" v-model="loginPwd" placeholder="access token"
-             @keydown.enter="doLogin">
-      <button class="login-btn" @click="doLogin">Login</button>
-      <div class="login-error" v-if="loginError" v-cloak>{{ loginError }}</div>
     </div>
+    <div class="room-light"></div>
   </div>
+  <form class="login-card" :class="{'is-shake': loginShake}" @submit.prevent="doLogin" @animationend="loginShake = false">
+    <div class="login-brand">
+      <div class="brand-lockup brand-core">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="brand-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect class="bg-unit" x="4" y="5" width="16" height="5.6" rx="1.5"/><rect class="bg-unit" x="4" y="13.4" width="16" height="5.6" rx="1.5"/><circle class="bg-led" cx="7.2" cy="7.8" r="1.15"/><circle class="bg-led" cx="7.2" cy="16.2" r="1.15"/><path class="bg-vent" d="M11.6 6.9v1.8M13.4 6.9v1.8M15.2 6.9v1.8M17 6.9v1.8M11.6 15.3v1.8M13.4 15.3v1.8M15.2 15.3v1.8M17 15.3v1.8"/></svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-name">
+            <span class="brand-name-main">Vioran</span>
+          </div>
+          <div class="login-sub">GPU 服务器控制台</div>
+        </div>
+      </div>
+    </div>
+    <p class="login-tagline" v-read-along aria-label="看住显卡，排好任务，及时提醒。"><span class="ra-pill" aria-hidden="true"></span><span class="ra-w">看住</span><span class="ra-w">显卡</span><span class="ra-sep">，</span><span class="ra-w">排好</span><span class="ra-w">任务</span><span class="ra-sep">，</span><span class="ra-w">及时</span><span class="ra-w">提醒</span><span class="ra-sep">。</span></p>
+    <!-- lets password managers file the password under one fixed account -->
+    <input class="login-user-hint" type="text" name="username" autocomplete="username" value="vioran" tabindex="-1" aria-hidden="true" readonly>
+    <label class="login-label" for="loginPwd">访问密码</label>
+    <div class="login-field">
+      <input id="loginPwd" ref="loginPwd" class="login-input" :type="loginShowPwd ? 'text' : 'password'" v-model="loginPwd"
+             name="password" autocomplete="current-password" placeholder="输入密码" autofocus
+             :aria-invalid="loginError ? 'true' : 'false'" aria-describedby="loginError" @input="loginError = ''">
+      <button type="button" class="login-eye" :aria-label="loginShowPwd ? '隐藏密码' : '显示密码'" :aria-pressed="loginShowPwd ? 'true' : 'false'"
+              :title="loginShowPwd ? '隐藏密码' : '显示密码'" @click="loginShowPwd = !loginShowPwd; $refs.loginPwd.focus()">
+        <svg v-if="!loginShowPwd" class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg v-else class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.9M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>
+      </button>
+    </div>
+    <button type="submit" class="login-btn" :class="{'is-busy': loginBusy}" :disabled="loginBusy">
+      <span v-if="loginBusy" class="login-btn-text">登录中…</span>
+      <span v-else class="roll-word" aria-label="登录"><span class="rl" style="--i:0" aria-hidden="true"><span class="rl-in"><span>登</span><span>登</span></span></span><span class="rl" style="--i:1" aria-hidden="true"><span class="rl-in"><span>录</span><span>录</span></span></span></span>
+    </button>
+    <div id="loginError" class="login-error" role="alert" v-if="loginError" v-cloak>{{ loginError }}</div>
+  </form>
 </div>
 
 <!-- ── App ───────────────────────────────────────── -->
@@ -2033,7 +1958,7 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
                     :title="selectedServer ? selectedServer.name : '选择目标服务器'"
                     @click="serverSwitcherOpen = !serverSwitcherOpen">
               <span class="server-presence-dot"
-                    :class="{online: selectedServer?.online, loading: serversLoading}"
+                    :class="{online: selectedServer?.online, loading: serversLoading && !servers.length}"
                     aria-hidden="true"></span>
               <span class="server-switcher-name">{{ serversLoading && !selectedServer ? '正在加载服务器…' : selectedServerName }}</span>
               <span class="server-switcher-caret" aria-hidden="true">▼</span>
@@ -2045,7 +1970,7 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
                   <span>全部服务器</span>
                 </button>
               </div>
-              <div v-if="serversLoading" class="server-switcher-message" role="status">正在刷新服务器状态…</div>
+              <div v-if="serversLoading && !servers.length" class="server-switcher-message" role="status">正在加载服务器…</div>
               <div v-else-if="!servers.length" class="server-switcher-message">暂无可用服务器</div>
               <div v-for="server in servers" :key="server.server_id"
                    class="server-switcher-option-row"
@@ -2124,28 +2049,6 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
                class="card server-overview-card" :data-server-id="server.server_id"
                :class="{'is-offline': server.enabled && !server.online, 'is-disabled': !server.enabled}"
                @click="server.enabled ? selectServerAndOpen(server.server_id, $event.currentTarget) : editServer(server)">
-        <div class="rack-unit" :class="{'is-off': server.enabled && !server.online, 'is-disabled': !server.enabled}" aria-hidden="true">
-          <span class="rack-ear"><i></i><i></i></span>
-          <div class="rack-face">
-            <div class="rack-leds">
-              <span class="rack-led pwr"></span>
-              <span class="rack-led act" :style="{animationDuration: rackActivitySpeed(server)}"></span>
-            </div>
-            <div class="rack-plate">
-              <b>{{ server.name }}</b>
-              <small>{{ server.local ? 'LOCAL' : 'NODE' }} · {{ !server.enabled ? 'DISABLED' : (!server.online ? 'OFFLINE' : serverGpus(server).length + '× GPU') }}</small>
-            </div>
-            <div class="rack-vent"></div>
-            <div class="rack-bays">
-              <span v-for="gpu in serverGpus(server).slice(0, 8)" :key="gpu.index" class="rack-bay"
-                    :class="{busy: serverGpuHasTask(server, gpu.index)}">
-                <i :style="{height: Math.max(6, gpuMemPct(gpu)) + '%'}"></i>
-              </span>
-              <span v-if="!serverGpus(server).length" v-for="n in 4" :key="'e' + n" class="rack-bay empty"><i></i></span>
-            </div>
-          </div>
-          <span class="rack-ear"><i></i><i></i></span>
-        </div>
         <div class="server-card-head">
           <div style="min-width:0">
             <div class="server-card-name">{{ server.name }}</div>
@@ -2158,6 +2061,33 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
             <span v-if="server.compatible === false" class="server-chip disabled" style="color:var(--warn-fg);background:var(--warn-bg)">协议不兼容</span>
             <span v-if="server.stale && server.state" class="server-chip disabled">数据陈旧</span>
           </div>
+        </div>
+        <div class="rack-unit" :class="{'is-off': server.enabled && !server.online, 'is-disabled': !server.enabled}">
+          <span class="rack-ear" aria-hidden="true"><i></i><i></i></span>
+          <div class="rack-face">
+            <div class="rack-leds" aria-hidden="true">
+              <span class="rack-led pwr"></span>
+              <span class="rack-led act" :style="{animationDuration: rackActivitySpeed(server)}"></span>
+            </div>
+            <div class="rack-plate rack-display">
+              <template v-if="server.enabled && server.online">
+                <div class="server-board-cell">
+                  <span class="server-board-label">空闲 GPU</span>
+                  <flap-text class="server-board-value" :value="serverBoard(server).free"></flap-text>
+                </div>
+                <div class="server-board-cell">
+                  <span class="server-board-label">运行</span>
+                  <flap-text class="server-board-value" :value="serverBoard(server).running"></flap-text>
+                </div>
+                <div class="server-board-cell">
+                  <span class="server-board-label">排队</span>
+                  <flap-text class="server-board-value" :value="serverBoard(server).pending"></flap-text>
+                </div>
+              </template>
+              <span v-else class="rack-display-off">{{ !server.enabled ? 'DISABLED' : 'OFFLINE' }}</span>
+            </div>
+          </div>
+          <span class="rack-ear" aria-hidden="true"><i></i><i></i></span>
         </div>
         <div v-if="server.enabled && !server.online" class="dash-offline-line">暂时连不上，数据会在恢复后自动出现</div>
         <div v-else class="server-metrics">
@@ -3501,6 +3431,45 @@ const RollNum = {
   template: `<span class="roll" :aria-label="text"><span v-for="col in cols" :key="col.key" class="roll-col" :class="{digit: col.digit}" aria-hidden="true"><span v-if="col.digit" class="roll-strip" :style="{transform: 'translateY(' + (-Number(col.c)) + 'em)'}"><span v-for="d in 10" :key="d">{{ d - 1 }}</span></span><template v-else>{{ col.c }}</template></span></span>`,
 };
 
+// <flap-text :value="..."> : split-flap text. When the value changes, only the
+// characters that differ roll in (staggered), the text turns orange and the old
+// value shows struck through beside it for a while. Changes to or from an empty
+// value ('' or '—', e.g. a node coming online) are shown without the highlight.
+const FLAP_HOLD_MS = 8000;
+const FlapText = {
+  props: { value: { type: [String, Number], default: '' } },
+  data() { return { now: this.value == null ? '' : String(this.value), was: '', run: 0, rolled: [] }; },
+  computed: {
+    chars() {
+      return [...this.now].map((c, i) => {
+        const order = this.rolled.indexOf(i);
+        const pos = this.now.length - i;
+        return order < 0 ? { pos, key: 's', c, roll: false } : { pos, key: 'r' + this.run, c, roll: true, order };
+      });
+    },
+  },
+  watch: {
+    value(v) {
+      const next = v == null ? '' : String(v);
+      const prev = this.now;
+      if (next === prev) return;
+      this.now = next;
+      clearTimeout(this._hold);
+      const blank = t => !t || t === '—';
+      if (blank(prev) || blank(next) || calmMotion.matches) { this.was = ''; this.rolled = []; return; }
+      const a = [...prev], b = [...next];
+      // Align numbers on the right so 9 → 10 only rolls the digits that moved.
+      const shift = a.length - b.length;
+      this.rolled = b.map((c, i) => (a[i + shift] === c ? -1 : i)).filter(i => i >= 0);
+      this.run += 1;
+      this.was = prev;
+      this._hold = setTimeout(() => { this.was = ''; }, FLAP_HOLD_MS);
+    },
+  },
+  unmounted() { clearTimeout(this._hold); },
+  template: `<span class="flap" :class="{'is-changed': !!was}" :aria-label="now"><span class="flap-now" aria-hidden="true"><span v-for="ch in chars" :key="ch.pos" class="flap-ch"><i :key="ch.key" :class="{roll: ch.roll}" :style="ch.roll ? {'--i': ch.order} : null">{{ ch.c }}</i></span></span><transition name="flap-was"><s v-if="was" class="flap-was" aria-hidden="true">{{ was }}</s></transition></span>`,
+};
+
 // v-hold="() => doSomething()" : the button fills while held and runs the action
 // once full. A quick tap only says how to use it. The action's own confirm()
 // is skipped for that one call (see askConfirm), so keyboard and other callers
@@ -3562,6 +3531,82 @@ function placePill(el, animate) {
   el.style.setProperty('--pill-o', '1');
   if (el.classList.contains('pill-instant')) requestAnimationFrame(() => el.classList.remove('pill-instant'));
 }
+// v-read-along: a pill slides behind the words of a line, one word at a time.
+// Its two edges are separate springs, the leading one faster, so it stretches
+// as it travels and settles to the word. Click a word to read from there.
+// The login page's back wall: racks of 1U/2U units, some blank, with a few
+// indicator lights. Seeded, so it looks the same on every visit.
+const LOGIN_RACKS = (() => {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const colors = ['g', 'g', 'g', 'b', 'b', 'a'];
+  return Array.from({length: 16}, () => {
+    const units = [];
+    for (let row = 0; row < 40;) {
+      const h = rnd() < 0.18 ? 2 : 1;
+      const blank = rnd() < 0.22;
+      const leds = blank ? [] : Array.from({length: 1 + Math.floor(rnd() * 3)}, () => {
+        const blinks = rnd() < 0.16;
+        return {c: colors[Math.floor(rnd() * colors.length)], d: blinks ? +(0.7 + rnd() * 2.6).toFixed(2) : 0, o: +(-rnd() * 3).toFixed(2)};
+      });
+      units.push({h, blank, leds});
+      row += h;
+    }
+    return units;
+  });
+})();
+
+const readAlongDirective = {
+  mounted(el) {
+    const words = [...el.querySelectorAll('.ra-w')];
+    const pill = el.querySelector('.ra-pill');
+    if (!words.length || !pill || calmMotion.matches) { el.classList.add('is-static'); return; }
+    const spring = (k, c) => ({x: 0, v: 0, t: 0, k, c});
+    const L = spring(520, 40), R = spring(520, 40), Y = spring(600, 48), O = spring(300, 30);
+    const PAD = 0.22;
+    let i = -1, wait = 1, frame = 0, last = 0, line = null;
+    const em = () => parseFloat(getComputedStyle(el).fontSize) || 15;
+    const box = w => ({l: w.offsetLeft - PAD * em(), r: w.offsetLeft + w.offsetWidth + PAD * em(), y: w.offsetTop + (w.offsetHeight - 1.5 * em()) / 2});
+    const dwell = w => 0.45 + w.textContent.length * 0.09;
+    const go = n => {
+      const back = n < i;
+      i = n;
+      words.forEach((w, k) => { w.classList.toggle('past', k < i); w.classList.toggle('cur', k === i); });
+      if (i < 0 || i >= words.length) { O.t = 0; return; }
+      const b = box(words[i]);
+      // the edge in the direction of travel leads, the other one trails
+      const lead = back ? L : R, trail = back ? R : L;
+      lead.k = 520; lead.c = 40; trail.k = 210; trail.c = 26;
+      if (line !== b.y || O.x < 0.05) {
+        // a new line (or a fresh start): close up at the word's start instead of sweeping across
+        L.x = R.x = b.l; L.v = R.v = 0; Y.x = b.y; Y.v = 0;
+      }
+      line = b.y;
+      L.t = b.l; R.t = b.r; Y.t = b.y; O.t = 1;
+      wait = i === words.length - 1 ? dwell(words[i]) + 1.8 : dwell(words[i]);
+    };
+    const step = (s, dt) => { s.v += (s.k * (s.t - s.x) - s.c * s.v) * dt; s.x += s.v * dt; };
+    const tick = now => {
+      frame = requestAnimationFrame(tick);
+      const dt = Math.min(0.033, (now - (last || now)) / 1000); last = now;
+      if (document.hidden) return;
+      wait -= dt;
+      if (wait <= 0) {
+        if (i >= words.length - 1) { go(words.length); wait = 1.1; i = -1; }
+        else go(i + 1);
+      }
+      for (let n = 0; n < 4; n++) { const h = dt / 4; step(L, h); step(R, h); step(Y, h); step(O, h); }
+      pill.style.transform = `translate(${L.x.toFixed(2)}px, ${Y.x.toFixed(2)}px)`;
+      pill.style.width = Math.max(0, R.x - L.x).toFixed(2) + 'px';
+      pill.style.opacity = Math.max(0, Math.min(1, O.x)).toFixed(3);
+    };
+    words.forEach((w, k) => w.addEventListener('click', () => go(k)));
+    el._readAlongStop = () => cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(tick);
+  },
+  unmounted(el) { el._readAlongStop?.(); },
+};
+
 const pillDirective = {
   mounted(el) {
     el.classList.add('pill-track');
@@ -3584,6 +3629,10 @@ const vioranVm = createApp({
       isLoggedIn: false,
       loginPwd: '',
       loginError: '',
+      loginBusy: false,
+      loginRacks: Object.freeze(LOGIN_RACKS),
+      loginShowPwd: false,
+      loginShake: false,
       // App
       tabs: [
         {id:'home', label:'主页'},
@@ -4349,7 +4398,10 @@ const vioranVm = createApp({
 
     // ── Auth ─────────────────────────────────────────
     async doLogin() {
+      if (this.loginBusy) return;
+      if (!this.loginPwd) { this.failLogin('请输入访问密码', false); return; }
       this.loginError = '';
+      this.loginBusy = true;
       try {
         const r = await fetch('/api/auth/login', {
           method: 'POST',
@@ -4357,17 +4409,31 @@ const vioranVm = createApp({
           body: JSON.stringify({password: this.loginPwd}),
         });
         if (r.ok) {
+          this.loginPwd = '';
           this.isLoggedIn = true;
           this.startApp();
           return;
         }
         const payload = await r.json().catch(() => ({}));
-        if (r.status === 401) this.loginError = '密码错误，请重试';
-        else if (r.status === 429) this.loginError = payload.error || '密码错误次数过多，请稍后再试';
-        else this.loginError = `登录服务异常：${payload.error || `HTTP ${r.status}`}`;
+        if (r.status === 401) this.failLogin('密码错误，请重试');
+        else if (r.status === 429) this.failLogin(payload.error || '密码错误次数过多，请稍后再试');
+        else this.failLogin(`登录服务异常：${payload.error || `HTTP ${r.status}`}`, false);
       } catch (e) {
-        this.loginError = '无法连接 WebUI 服务';
+        this.failLogin('无法连接 WebUI 服务', false);
+      } finally {
+        this.loginBusy = false;
       }
+    },
+
+    // A wrong password shakes the panel and clears the field for the next try.
+    failLogin(message, clear = true) {
+      this.loginError = message;
+      this.loginShake = false;
+      this.$nextTick(() => {
+        this.loginShake = true;
+        if (clear) this.loginPwd = '';
+        this.$refs.loginPwd?.focus();
+      });
     },
 
     async doLogout() {
@@ -4380,6 +4446,8 @@ const vioranVm = createApp({
         const r = await fetch('/api/state');
         if (r.ok) { this.isLoggedIn = true; this.startApp(); return; }
       } catch(e) {}
+      // Not signed in: the password field is what this page is for.
+      this.$nextTick(() => this.$refs.loginPwd?.focus());
     },
 
     // ── Bootstrap ────────────────────────────────────
@@ -4550,8 +4618,9 @@ const vioranVm = createApp({
 
     async selectServerFromSwitcher(server) {
       if (!server?.enabled) return;
-      const changed = await this.switchSelectedServer(server.server_id);
-      if (changed) this.serverSwitcherOpen = false;
+      // Close first: the switch itself waits on the network.
+      this.serverSwitcherOpen = false;
+      await this.switchSelectedServer(server.server_id);
     },
 
     openServerManagement() {
@@ -4796,6 +4865,17 @@ const vioranVm = createApp({
     serverGpuHasTask(server, gpuIndex) {
       return this.serverReleaseCommands(server)
         .some(cmd => cmd.status === 'running' && this.commandOccupiesGpu(cmd, gpuIndex));
+    },
+
+    serverBoard(server) {
+      const gpus = this.serverGpus(server);
+      const cmds = this.serverReleaseCommands(server);
+      const free = gpus.filter(gpu => !gpu.top_cmd && !this.serverGpuHasTask(server, gpu.index)).length;
+      return {
+        free: gpus.length ? `${free}/${gpus.length}` : '—',
+        running: String(cmds.filter(cmd => cmd.status === 'running').length),
+        pending: String(cmds.filter(cmd => cmd.status === 'pending').length),
+      };
     },
 
     serverMetricText(server, kind) {
@@ -7687,7 +7767,7 @@ const vioranVm = createApp({
     document.removeEventListener('visibilitychange', this.handleStateVisibilityChange);
     window.removeEventListener('beforeunload', this.handleSettingsBeforeUnload);
   },
-}).component('roll-num', RollNum).directive('hold', holdDirective).directive('pill', pillDirective).mount('#app');
+}).component('roll-num', RollNum).component('flap-text', FlapText).directive('hold', holdDirective).directive('pill', pillDirective).directive('read-along', readAlongDirective).mount('#app');
 
 // ── pull to refresh: in the installed phone app, pull the page down from the top ──
 (() => {
