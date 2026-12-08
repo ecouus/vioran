@@ -2,13 +2,37 @@
 
 from __future__ import annotations
 
+import functools
+import shutil
 import subprocess
 import textwrap
 from pathlib import Path
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[1]
 MANAGE_SH = ROOT / 'manage.sh'
+
+
+@functools.cache
+def _modern_bash() -> str | None:
+    """Return a bash >= 4; manage.sh relies on mapfile and associative arrays.
+
+    macOS ships bash 3.2, which also cannot ``source`` a process substitution.
+    """
+    candidates = [shutil.which('bash'), '/opt/homebrew/bin/bash', '/usr/local/bin/bash']
+    for path in dict.fromkeys(c for c in candidates if c):
+        try:
+            major = subprocess.run(
+                [path, '-c', 'echo "${BASH_VERSINFO[0]}"'],
+                text=True, capture_output=True, check=False, timeout=5,
+            ).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        if major.isdigit() and int(major) >= 4:
+            return path
+    return None
 
 
 def test_zip_update_includes_event_store_runtime_dependency():
@@ -25,12 +49,15 @@ def _run_shell(body: str) -> subprocess.CompletedProcess[str]:
     # The final line of manage.sh invokes main().  Source every preceding line
     # so these tests can exercise individual helpers without touching the
     # checkout's real config, runtime files, or services.
+    bash = _modern_bash()
+    if bash is None:
+        pytest.skip('manage.sh 需要 bash 4 以上（macOS 自带 3.2，可用 brew install bash）')
     script = textwrap.dedent(f'''\
-        source <(head -n -1 "$1")
+        source <(sed '$d' "$1")
         {body}
     ''')
     return subprocess.run(
-        ['bash', '-c', script, '_', str(MANAGE_SH), str(ROOT)],
+        [bash, '-c', script, '_', str(MANAGE_SH), str(ROOT)],
         text=True,
         capture_output=True,
         check=False,
@@ -259,9 +286,11 @@ def test_join_failure_rolls_back_and_cleans_legacy_token_file():
         PYTHON_BIN=record_failed_enroll
 
         record_failed_enroll() {
-          seen_token_file="${5:-}"
-          [ "${4:-}" = '--token-file' ] || return 2
+          [ "${1:-} ${2:-}" = '-m vioran.enroll_client' ] || return 2
+          [ "${5:-}" = '--token-file' ] || return 2
+          seen_token_file="${6:-}"
           [ -f "$seen_token_file" ] || return 2
+          enroll_called=1
           return 1
         }
         systemd_user_available() { return 1; }
@@ -286,6 +315,8 @@ def test_join_failure_rolls_back_and_cleans_legacy_token_file():
         if join_flow --controller-url http://100.64.0.1:6777 --token secret-token; then
           exit 1
         fi
+        [ "$enroll_called" = 1 ]
+        [ -n "$seen_token_file" ]
         [ "$staged_role" = agent ]
         [ "$restored_role" = controller ]
         [ "$restored_host" = 127.0.0.1 ]
@@ -316,11 +347,11 @@ def test_join_registers_when_monitor_requirements_are_unavailable():
           builtin command "$@"
         }
         record_successful_enroll() {
-          [ "${1:-}" = "$SCRIPT_DIR/enroll_client.py" ] || return 2
-          [ "${2:-}" = '--controller-url' ] || return 2
-          [ "${3:-}" = 'http://100.64.0.1:6777' ] || return 2
-          [ "${4:-}" = '--token-file' ] || return 2
-          registered_token_file="${5:-}"
+          [ "${1:-} ${2:-}" = '-m vioran.enroll_client' ] || return 2
+          [ "${3:-}" = '--controller-url' ] || return 2
+          [ "${4:-}" = 'http://100.64.0.1:6777' ] || return 2
+          [ "${5:-}" = '--token-file' ] || return 2
+          registered_token_file="${6:-}"
           [ -f "$registered_token_file" ] || return 2
           registered=1
         }
@@ -386,8 +417,8 @@ PY
         [ ! -e "$UPDATE_BACKUP_DIR/runtime-metadata/log.json" ]
         [ ! -e "$UPDATE_BACKUP_DIR/runtime-metadata/agent_sessions.json" ]
         [ ! -e "$UPDATE_BACKUP_DIR/runtime-metadata/enrollment_tokens.json" ]
-        [ "$(stat -c '%a' "$UPDATE_BACKUP_DIR")" = 700 ]
-        [ "$(stat -c '%a' "$UPDATE_BACKUP_DIR/vioran.db")" = 600 ]
+        [ "$(stat -c '%a' "$UPDATE_BACKUP_DIR" 2>/dev/null || stat -f '%Lp' "$UPDATE_BACKUP_DIR")" = 700 ]
+        [ "$(stat -c '%a' "$UPDATE_BACKUP_DIR/vioran.db" 2>/dev/null || stat -f '%Lp' "$UPDATE_BACKUP_DIR/vioran.db")" = 600 ]
         [ "$(python3 - "$UPDATE_BACKUP_DIR/vioran.db" <<'PY'
 import sqlite3, sys
 print(sqlite3.connect(sys.argv[1]).execute('SELECT name FROM jobs').fetchone()[0])

@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
-from vioran.monitor import Monitor, tmux_release_session_name
+from vioran.monitor import Monitor, release_terminal_session_name
 from vioran.event_store import list_notification_entries
 from vioran.release_commands import release_command_settings_for_gpu
 from vioran.storage import load_config_file, save_config_file
@@ -45,9 +45,9 @@ def _read_log_entries(path: Path):
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
-def test_tmux_release_session_name_matches_task_id_prefix():
-    assert tmux_release_session_name('vioran_1a9a24eed892') == 'vioran_1a9a24eed892'
-    assert tmux_release_session_name(' weird/value ') == 'weird_value'
+def test_release_terminal_session_name_matches_task_id_prefix():
+    assert release_terminal_session_name('vioran_1a9a24eed892') == 'vioran_1a9a24eed892'
+    assert release_terminal_session_name(' weird/value ') == 'weird_value'
 
 
 def test_default_monitor_and_release_thresholds(tmp_path):
@@ -533,6 +533,13 @@ def _start_monitor(project_dir: Path, config: dict = None, extra_env: dict = Non
         # The fake PIDs only exist in the mock `ps`, not in the kernel.
         'VIORAN_PID_BACKEND': 'ps',
     }
+    # Notifications go out through urllib, so the fake `curl` cannot catch them.
+    # Point every proxy variable at a closed local port: outbound requests fail
+    # at once instead of reaching the real Server Chan API, and the monitor's
+    # exit-time notification drain no longer waits on the network.
+    for name in ('http_proxy', 'https_proxy', 'all_proxy'):
+        env[name] = env[name.upper()] = 'http://127.0.0.1:9'
+    env['no_proxy'] = env['NO_PROXY'] = 'localhost,127.0.0.1'
     if extra_env:
         env.update(extra_env)
     proc = subprocess.Popen(
