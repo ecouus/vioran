@@ -24,6 +24,7 @@ from vioran.event_store import clear_events, list_notification_entries, record_n
 from vioran.metrics_store import HISTORY_RANGES, query_history, read_cpu_ram
 from vioran.agent.runner import AgentRunner, SessionStore
 from vioran.agent.tools import READ_ONLY_TOOLS, WRITE_TOOLS
+from vioran.agent.tools.tmux import classify_tmux_command, execute_tmux_command, execute_tmux_send_keys
 from vioran.config_bootstrap import ensure_config
 from vioran.controller import (
     PROTOCOL_VERSION,
@@ -629,7 +630,7 @@ def _validate_channel_switches(value) -> dict:
 
 def _validate_agent_config(data: dict):
     """Return an error message for an invalid AI-assistant config payload, else None."""
-    for key in ('agent_enabled', 'agent_stream_enabled'):
+    for key in ('agent_enabled', 'agent_stream_enabled', 'agent_tmux_enabled', 'agent_tmux_allow_sudo'):
         if key in data and not isinstance(data[key], bool):
             return f'{key} must be boolean'
     for key in ('llm_base_url', 'llm_api_key', 'llm_model'):
@@ -657,7 +658,7 @@ def _validate_agent_config(data: dict):
 
 def _apply_agent_config(cfg: dict, data: dict) -> None:
     """Copy validated AI-assistant fields into cfg (inside a config transaction)."""
-    for key in ('agent_enabled', 'agent_stream_enabled'):
+    for key in ('agent_enabled', 'agent_stream_enabled', 'agent_tmux_enabled', 'agent_tmux_allow_sudo'):
         if key in data:
             cfg[key] = data[key]
     for key in ('llm_base_url', 'llm_model'):
@@ -3115,6 +3116,28 @@ def create_app(
             if failed:
                 return {'ok': False, 'message': f'部分渠道发送失败：{", ".join(failed)}'}
             return {'ok': True, 'message': f'通知已发送（共 {len(results)} 个渠道）'}
+        if atype == 'tmux_run_command':
+            cfg = load_config_file(_config_path(script_dir))
+            if not cfg.get('agent_tmux_enabled', True):
+                return {'ok': False, 'message': '未开启 AI tmux 终端权限'}
+            cmd = str(action.get('command') or '').strip()
+            info = classify_tmux_command(cmd)
+            if info['needs_sudo'] and not cfg.get('agent_tmux_allow_sudo', True):
+                return {'ok': False, 'message': '当前配置禁止 AI 执行 sudo 命令'}
+            return execute_tmux_command(
+                cmd,
+                target=str(action.get('target') or ''),
+                timeout=int(action.get('timeout') or 20),
+            )
+        if atype == 'tmux_send_keys':
+            cfg = load_config_file(_config_path(script_dir))
+            if not cfg.get('agent_tmux_enabled', True):
+                return {'ok': False, 'message': '未开启 AI tmux 终端权限'}
+            return execute_tmux_send_keys(
+                target=str(action.get('target') or ''),
+                keys=str(action.get('keys') or ''),
+                enter=bool(action.get('enter', False)),
+            )
         return {'ok': False, 'message': f'未知动作类型: {atype}'}
 
     def _exec_pending_action_for_target(action: dict) -> dict:
@@ -3214,6 +3237,8 @@ def create_app(
             'llm_request_timeout': cfg.get('llm_request_timeout', 30),
             'llm_temperature': cfg.get('llm_temperature', 0.2),
             'agent_stream_enabled': cfg.get('agent_stream_enabled', True),
+            'agent_tmux_enabled': cfg.get('agent_tmux_enabled', True),
+            'agent_tmux_allow_sudo': cfg.get('agent_tmux_allow_sudo', True),
         })
 
     @app.route('/api/agent/config', methods=['POST'])

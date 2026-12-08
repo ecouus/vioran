@@ -2252,6 +2252,24 @@ html[data-theme] .agent-bottom {
 .pb-send .pb-stop::after { content: ""; width: 10px; height: 10px; border-radius: 2.5px; background: currentColor; }
 .pb-send.is-busy .pb-arrow { transform: scale(0) rotate(90deg); opacity: 0; }
 .pb-send.is-busy .pb-stop { transform: scale(1); opacity: 1; }
+
+.pending-card.is-high-risk {
+  border-color: var(--danger-fg) !important;
+  background: var(--danger-bg) !important;
+}
+.pending-card.is-high-risk .pending-card-title { color: var(--danger-fg); }
+.pending-risk-badge {
+  display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  background: var(--danger-fg); color: #fff; margin-right: 5px; vertical-align: middle;
+}
+.confirm-btn.is-danger { background: var(--danger-fg) !important; color: #fff !important; border-color: transparent !important; }
+.confirm-outputs { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.confirm-output-pre {
+  margin: 0; padding: 8px 10px; border-radius: 10px; max-height: 220px; overflow: auto;
+  background: var(--bg-2); border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono); font-size: 12px; line-height: 1.45; color: var(--fg-1);
+  white-space: pre-wrap; word-break: break-word;
+}
 </style>
 </head>
 <body>
@@ -3599,6 +3617,26 @@ html[data-theme] .agent-bottom {
           <span class="toggle-slider"></span>
         </label>
       </div>
+      <div class="setting-row setting-row-toggle">
+        <div>
+          <div class="setting-label">允许 AI 通过 tmux 操作终端</div>
+          <div class="setting-help">只读白名单命令自动执行；普通命令需点确认；高危 / sudo 操作需长按确认</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" v-model="cfgAgentTmuxEnabled">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div v-if="cfgAgentTmuxEnabled" class="setting-row setting-row-toggle">
+        <div>
+          <div class="setting-label">允许 sudo 提权命令审批</div>
+          <div class="setting-help">关闭后将直接拒绝包含 sudo 的命令；开启后仍需在聊天框长按确认才会执行</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" v-model="cfgAgentTmuxAllowSudo">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
       <div class="setting-group-title">模型服务</div>
       <div class="setting-grid setting-grid-wide">
         <div class="setting-row">
@@ -3869,17 +3907,28 @@ html[data-theme] .agent-bottom {
               </div>
               <div v-if="msg.content" v-html="renderMd(msg.content)" class="md-body"></div>
               <span v-if="msg.streaming && msg.content" class="streaming-cursor"></span>
-              <div v-if="msg.confirmResult" style="color:#16a34a;font-size:13px;margin-top:8px">
-                {{ msg.confirmResult }}
-              </div>
-              <div v-else-if="!msg.streaming && msg.pendingActions && msg.pendingActions.length" class="pending-card">
-                <div class="pending-card-title">⏳ 待确认操作（{{ msg.pendingActions.length }} 项）</div>
+              <template v-if="msg.confirmResult">
+                <div style="color:#16a34a;font-size:13px;margin-top:8px">
+                  {{ msg.confirmResult }}
+                </div>
+                <div v-if="msg.confirmOutputs && msg.confirmOutputs.length" class="confirm-outputs">
+                  <pre v-for="(out, oi) in msg.confirmOutputs" :key="oi" class="confirm-output-pre">{{ out }}</pre>
+                </div>
+              </template>
+              <div v-else-if="!msg.streaming && msg.pendingActions && msg.pendingActions.length" class="pending-card"
+                   :class="{'is-high-risk': msg.pendingActions.some(a => a.risk === 'high')}">
+                <div class="pending-card-title">
+                  {{ msg.pendingActions.some(a => a.risk === 'high') ? '⚠ 高危 / sudo 待确认操作（需长按确认）' : `⏳ 待确认操作（${msg.pendingActions.length} 项）` }}
+                </div>
                 <div v-for="a in msg.pendingActions" :key="a.id" class="pending-action-item">
                   <span class="pending-action-label" v-html="pendingLabel(a)"></span>
                   <span class="pending-action-badge">{{ a.action }}</span>
                 </div>
                 <div class="pending-actions-bar">
-                  <button class="confirm-btn"
+                  <button v-if="msg.pendingActions.some(a => a.risk === 'high')"
+                          class="confirm-btn is-danger"
+                          v-hold="() => agentConfirm(msg.pendingActions.map(a => a.id), [], i)">长按确认执行</button>
+                  <button v-else class="confirm-btn"
                           @click="agentConfirm(msg.pendingActions.map(a => a.id), [], i)">全部确认执行</button>
                   <button class="reject-btn"
                           @click="agentConfirm([], msg.pendingActions.map(a => a.id), i)">全部忽略</button>
@@ -4481,6 +4530,8 @@ const vioranVm = createApp({
       cfgLlmTimeout: 30,
       cfgLlmTemp: 0.2,
       cfgAgentStream: true,
+      cfgAgentTmuxEnabled: true,
+      cfgAgentTmuxAllowSudo: true,
       agentSaveMsg: {text:'', kind:''},
       // Log
       logEntries: [],
@@ -6826,7 +6877,7 @@ const vioranVm = createApp({
         return JSON.stringify([this.serverchanConfigs, this.barkConfigs, this.webhookConfigs, this.channelEnabled]);
       }
       return JSON.stringify([
-        this.cfgAgentEnabled, this.cfgAgentStream, this.cfgLlmBaseUrl, this.cfgLlmApiKey,
+        this.cfgAgentEnabled, this.cfgAgentStream, this.cfgAgentTmuxEnabled, this.cfgAgentTmuxAllowSudo, this.cfgLlmBaseUrl, this.cfgLlmApiKey,
         this.cfgLlmModel, this.cfgLlmMaxIter, this.cfgLlmTimeout, this.cfgLlmTemp,
       ]);
     },
@@ -7998,6 +8049,8 @@ const vioranVm = createApp({
         this.cfgLlmTimeout = cfg.llm_request_timeout ?? 30;
         this.cfgLlmTemp = cfg.llm_temperature ?? 0.2;
         this.cfgAgentStream = cfg.agent_stream_enabled !== false;
+        this.cfgAgentTmuxEnabled = cfg.agent_tmux_enabled !== false;
+        this.cfgAgentTmuxAllowSudo = cfg.agent_tmux_allow_sudo !== false;
         this.markSettingsClean('agent');
         this.agentEnabled = !!cfg.agent_enabled;
         if (!this.agentEnabled) {
@@ -8022,6 +8075,8 @@ const vioranVm = createApp({
       const body = {
         agent_enabled: this.cfgAgentEnabled,
         agent_stream_enabled: this.cfgAgentStream,
+        agent_tmux_enabled: this.cfgAgentTmuxEnabled,
+        agent_tmux_allow_sudo: this.cfgAgentTmuxAllowSudo,
         llm_base_url: this.cfgLlmBaseUrl.trim(),
         llm_api_key: this.cfgLlmApiKey.trim(),
         llm_model: this.cfgLlmModel.trim(),
@@ -8479,6 +8534,16 @@ const vioranVm = createApp({
           m.confirmResult = failed
             ? `⚠ 已成功 ${succeeded} 项，失败 ${failed} 项${rejected.length ? '，' + rejected.length + ' 项已忽略' : ''}`
             : `✓ 已执行 ${succeeded} 项操作${rejected.length ? '，' + rejected.length + ' 项已忽略' : ''}`;
+          const outputs = [];
+          (d.executed || []).forEach(e => {
+            if (e.output) {
+              const hdr = e.target ? `[${e.target}${e.exit_code != null ? ' · exit ' + e.exit_code : ''}]\n` : '';
+              outputs.push(hdr + e.output);
+            } else if (!e.ok && (e.error || e.message)) {
+              outputs.push('⚠ ' + (e.error || e.message));
+            }
+          });
+          m.confirmOutputs = outputs;
         }
         if (d.executed?.some(e => e.ok)) {
           this.fetchState();
@@ -8600,6 +8665,19 @@ const vioranVm = createApp({
         return '发送测试通知';
       if (a.action === 'send_notification_message')
         return `发送通知 <code>${this.escHtml(a.title || '')}</code>`;
+      if (a.action === 'tmux_run_command') {
+        const badge = a.risk === 'high' ? `<span class="pending-risk-badge">${a.needs_sudo ? 'sudo 高危' : '高危'}</span>` : '';
+        const target = this.escHtml(a.target || 'vioran-ai:0.0');
+        const cmd = this.escHtml(a.command || '');
+        const reason = a.risk_reason ? ` · ${this.escHtml(a.risk_reason)}` : '';
+        return `${badge}在 <code>${target}</code> 执行 <code class="pending-command-full" style="white-space:pre-wrap;word-break:break-all">${cmd}</code>${reason}`;
+      }
+      if (a.action === 'tmux_send_keys') {
+        const badge = a.risk === 'high' ? '<span class="pending-risk-badge">高危</span>' : '';
+        const target = this.escHtml(a.target || '');
+        const keys = this.escHtml(a.keys || 'Enter');
+        return `${badge}向 <code>${target}</code> 发送按键 <code>${keys}</code>${a.enter ? ' + Enter' : ''}`;
+      }
       return this.escHtml(a.action || '未知操作');
     },
 

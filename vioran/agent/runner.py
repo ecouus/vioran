@@ -6,7 +6,7 @@ import uuid
 import httpx
 
 from vioran.agent.schema import TOOL_SCHEMAS, SYSTEM_PROMPT
-from vioran.agent.tools import READ_ONLY_TOOLS, WRITE_TOOLS
+from vioran.agent.tools import READ_ONLY_TOOLS, TMUX_TOOLS, WRITE_TOOLS
 from vioran.database import connect_database, ensure_database, json_dumps, json_loads, transaction
 
 _SESSION_TTL = 1800  # 30 minutes
@@ -241,6 +241,11 @@ def _summarize_result(name: str, result: dict) -> str:
         )
     if name == 'list_release_commands':
         return f"{result.get('count', 0)} 条释放指令"
+    if name == 'tmux_list_panes':
+        return f"{result.get('count', 0)} 个 tmux pane"
+    if name == 'tmux_read_pane':
+        out = result.get('output', '')
+        return f"{result.get('target', '')}: " + ((out[:80] + '...') if len(out) > 80 else out)
     if name in (
         'set_monitor_settings',
         'add_release_command',
@@ -249,7 +254,16 @@ def _summarize_result(name: str, result: dict) -> str:
         'requeue_release_command',
         'test_notification',
         'send_notification_message',
+        'tmux_run_command',
+        'tmux_send_keys',
     ):
+        if result.get('staged'):
+            return result.get('message', '已暂存')
+        if name == 'tmux_run_command':
+            out = result.get('output', '')
+            rc = result.get('exit_code')
+            prefix = f"exit={rc} " if rc is not None else ''
+            return prefix + ((out[:90] + '...') if len(out) > 90 else (out or result.get('message', '完成')))
         return result.get('message', '已暂存')
     out = result.get('stdout', result.get('output', ''))
     return (out[:100] + '...') if len(out) > 100 else out
@@ -289,6 +303,11 @@ class AgentRunner:
             )
 
     def _call_tool_unchecked(self, name: str, args: dict, pending: list, counter: list) -> str:
+        if name in TMUX_TOOLS and not self._cfg.get('agent_tmux_enabled', True):
+            return json.dumps(
+                {'ok': False, 'error': '未开启 AI tmux 终端权限，请在「设置 → Agent」中启用'},
+                ensure_ascii=False,
+            )
         if name in READ_ONLY_TOOLS:
             if self._tool_executor is not None:
                 result = self._tool_executor(name, args)
@@ -304,6 +323,11 @@ class AgentRunner:
             else:
                 fn = WRITE_TOOLS[name]
                 result = fn(**args)
+            if result.get('needs_sudo') and not self._cfg.get('agent_tmux_allow_sudo', True):
+                return json.dumps(
+                    {'ok': False, 'error': '当前配置禁止 AI 执行 sudo 命令，请在「设置 → Agent」中开启允许 sudo'},
+                    ensure_ascii=False,
+                )
             if result.get('staged'):
                 action_id = f'act_{uuid.uuid4().hex[:12]}'
                 counter[0] += 1

@@ -24,9 +24,15 @@ from vioran.agent.tools.system import (
     login_history,
     sudo_history,
 )
+from vioran.agent.tools.tmux import (
+    tmux_list_panes,
+    tmux_read_pane,
+    tmux_run_command,
+    tmux_send_keys,
+)
 
 # read_only: execute immediately in the agent loop
-# write: stage as pending_action, require user confirmation
+# write: stage as pending_action, require user confirmation (except readonly tmux_run_command)
 READ_ONLY_TOOLS = {
     'search_processes': search_processes,
     'list_watch_pids': list_watch_pids,
@@ -41,6 +47,8 @@ READ_ONLY_TOOLS = {
     'system_info': system_info,
     'login_history': login_history,
     'sudo_history': sudo_history,
+    'tmux_list_panes': tmux_list_panes,
+    'tmux_read_pane': tmux_read_pane,
 }
 
 WRITE_TOOLS = {
@@ -53,6 +61,10 @@ WRITE_TOOLS = {
     'requeue_release_command': requeue_release_command,
     'test_notification': test_notification,
     'send_notification_message': send_notification_message,
+    'tmux_run_command': tmux_run_command,
+    'tmux_send_keys': tmux_send_keys,
 }
+
+TMUX_TOOLS = {'tmux_list_panes', 'tmux_read_pane', 'tmux_run_command', 'tmux_send_keys'}
 
 TOOL_REGISTRY = {**READ_ONLY_TOOLS, **WRITE_TOOLS}
