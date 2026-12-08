@@ -890,6 +890,20 @@ body, .header, .tabs, .card, .sysinfo-card, .gpu-card, .login-card, .modal-box, 
 .server-metric-value { color: var(--fg-1); font-family: var(--font-mono); font-size: 13px; font-weight: 700; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .server-gpu-summary { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 11px; }
 .server-gpu-chip { border: 1px solid var(--border-default); border-radius: var(--radius-pill); background: var(--bg-1); color: var(--fg-2); padding: 4px 8px; font-family: var(--font-mono); font-size: 10px; }
+.server-gpu-mem .mem-short { display: none; }
+@media (max-width: 560px) {
+  /* phones: the address lives on the management page; CPU / memory / disk become one line */
+  .server-overview-card .server-card-url, .controller-subtitle { display: none; }
+  html[data-theme] .server-overview-card .server-metrics { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; }
+  html[data-theme] .server-overview-card .server-metric { display: flex; align-items: baseline; gap: 5px; padding: 0; border: 0; background: none; box-shadow: none; }
+  .server-overview-card .server-metric-label { margin: 0; font-size: 11px; }
+  .server-overview-card .server-metric-value { font-size: 13px; }
+  /* GPU rows: short memory text, and the temperature only when it runs warm */
+  .server-gpu-mem .mem-long { display: none; }
+  .server-gpu-mem .mem-short { display: inline; }
+  .server-gpu-temp.is-normal { display: none; }
+  html[data-theme] .server-gpu-row { grid-template-columns: 38px minmax(24px, 1fr) 46px auto; }
+}
 .server-card-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; color: var(--fg-3); font-size: 11px; margin-top: 12px; }
 .server-card-error { color: var(--danger-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%; }
 .server-detail-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
@@ -2217,19 +2231,19 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
           <div v-for="gpu in serverGpus(server).slice(0, 8)" :key="gpu.index" class="server-gpu-row">
             <span class="server-gpu-idx">GPU {{ gpu.index }}</span>
             <span class="server-gpu-bar" :title="`显存 ${gpuMemPct(gpu)}%`"><span class="server-gpu-fill" :style="{width: gpuMemPct(gpu) + '%'}"></span></span>
-            <span class="server-gpu-mem">{{ formatGpuMem(gpu) }}</span>
+            <span class="server-gpu-mem"><span class="mem-long">{{ formatGpuMem(gpu) }}</span><span class="mem-short">{{ formatGpuMemShort(gpu) }}</span></span>
             <span class="server-gpu-tags">
-              <span v-if="gpu.temp_c != null" class="server-gpu-temp" :class="gpuTempClass(gpu.temp_c)">{{ gpu.temp_c }}°C</span>
+              <span v-if="gpu.temp_c != null" class="server-gpu-temp" :class="gpuTempClass(gpu.temp_c) || 'is-normal'">{{ gpu.temp_c }}°C</span>
               <span v-if="serverGpuHasTask(server, gpu.index)" class="server-gpu-task">任务</span>
             </span>
           </div>
           <div v-if="serverGpus(server).length > 8" class="server-gpu-more">还有 {{ serverGpus(server).length - 8 }} 张 GPU</div>
         </div>
         <div v-else-if="server.online" class="server-gpu-empty">无 GPU 数据</div>
-        <div class="server-card-foot">
+        <div v-if="server.connection_error || server.partial_error || serverFootTime(server)" class="server-card-foot">
           <span v-if="server.connection_error || server.partial_error" class="server-card-error" :title="server.connection_error || server.partial_error">{{ server.connection_error || server.partial_error }}</span>
-          <span v-else>Agent {{ server.agent_version || '—' }} · 协议 {{ server.protocol_version || '—' }}</span>
-          <span>{{ server.online ? '更新 ' + formatLastSeen(server.sampled_at || server.last_seen_at) : '最后在线 ' + formatLastSeen(server.last_seen_at) }}</span>
+          <span v-else></span>
+          <span v-if="serverFootTime(server)">{{ serverFootTime(server) }}</span>
         </div>
       </article>
     </div>
@@ -2291,11 +2305,11 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
             </div>
           </div>
           <div class="dash-bar"><div class="dash-bar-fill" :style="{width: gpuMemPct(gpu) + '%'}"></div></div>
-          <div class="dash-foot">
-            <span>任务 {{ taskSummaryForGpu(gpu.index) }}</span>
-            <span>PID <b>{{ gpu.top_pid || '—' }}</b></span>
+          <div v-if="taskSummaryForGpu(gpu.index) || gpu.top_pid" class="dash-foot">
+            <span>{{ taskSummaryForGpu(gpu.index) ? '任务 ' + taskSummaryForGpu(gpu.index) : '' }}</span>
+            <span v-if="gpu.top_pid">PID <b>{{ gpu.top_pid }}</b></span>
           </div>
-          <div class="gpu-cmd dash-cmd" :title="gpu.top_cmd || ''">{{ gpu.top_cmd ? '$ ' + gpu.top_cmd : '空闲' }}</div>
+          <div v-if="gpu.top_cmd" class="gpu-cmd dash-cmd" :title="gpu.top_cmd">$ {{ gpu.top_cmd }}</div>
         </div>
       </div>
       <p v-else class="empty-hint">暂无 GPU 数据</p>
@@ -4349,7 +4363,8 @@ const vioranVm = createApp({
       if (!this.gpuSampledAt || this.gpuSampleAgeSeconds === null) return '等待 monitor 首次采样 GPU 数据';
       const sampled = this.formatSampleTime(this.gpuSampledAt);
       const age = this.gpuSampleAgeSeconds;
-      return `${this.gpuSampleStale ? '⚠ GPU 数据已过期' : 'GPU 数据'} · 采样于 ${sampled} · ${age} 秒前`;
+      if (this.gpuSampleStale) return `⚠ GPU 数据已过期 · 采样于 ${sampled} · ${age} 秒前`;
+      return age < 10 ? '刚刚更新' : `${age} 秒前更新`;
     },
     logDetail() {
       return this.logDetailIdx !== null ? this.logEntries[this.logDetailIdx] : null;
@@ -5126,6 +5141,12 @@ const vioranVm = createApp({
       return short || String(name || '');
     },
 
+    formatGpuMemShort(gpu) {
+      const used = (Number(gpu.mem_used) || 0) / 1024;
+      const total = (Number(gpu.mem_total) || 0) / 1024;
+      return `${used >= 10 ? Math.round(used) : used.toFixed(1)}/${Math.round(total)}G`;
+    },
+
     formatGpuMem(gpu) {
       const used = Number(gpu.mem_used) || 0;
       const total = Number(gpu.mem_total) || 0;
@@ -5166,6 +5187,16 @@ const vioranVm = createApp({
     formatPercent(value) {
       const number = Number(value);
       return Number.isFinite(number) ? `${number.toFixed(1)}%` : '—';
+    },
+
+    // The card says when it was updated only once that is news: data older than
+    // a minute and a half, or the last time an offline server was seen.
+    serverFootTime(server) {
+      if (!server.enabled) return '';
+      if (!server.online) return '最后在线 ' + this.formatLastSeen(server.last_seen_at);
+      const at = new Date(server.sampled_at || server.last_seen_at || '').getTime();
+      if (!Number.isFinite(at) || Date.now() - at < 90 * 1000) return '';
+      return '数据 ' + this.formatLastSeen(server.sampled_at || server.last_seen_at);
     },
 
     formatLastSeen(value) {
@@ -7009,8 +7040,9 @@ const vioranVm = createApp({
 	        else if (cmd.status === 'pending') stats.pending += 1;
 	        else if (cmd.status === 'success' || cmd.status === 'failed') stats.done += 1;
 	      }
-	      if (!stats.pending && !stats.paused && !stats.running && !stats.done) return '无';
-	      return `待 ${stats.pending} / 暂停 ${stats.paused} / 运行 ${stats.running} / 完成 ${stats.done}`;
+	      // only the counts that are not zero; nothing at all when the GPU has no tasks
+	      return [['排队', stats.pending], ['暂停', stats.paused], ['运行', stats.running], ['完成', stats.done]]
+	        .filter(([, n]) => n).map(([label, n]) => `${label} ${n}`).join(' · ');
 	    },
 
 	    ensureCurrentGpuReleasePreset() {

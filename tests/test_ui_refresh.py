@@ -219,3 +219,26 @@ def test_phone_cards_keep_one_line_labels():
     assert phone.index('.sysinfo-gauge-warn { font-size: 10px; line-height: 1.3; }') < phone.index('}\n\n')
     # the digit drums fade their edges so the neighbouring digit never peeks in
     assert '.roll-col.digit { -webkit-mask-image: linear-gradient(transparent, #000 .09em' in HTML
+
+
+def test_phone_shows_status_and_leaves_the_rest_for_when_it_matters():
+    card = HTML[HTML.index('class="card server-overview-card"'):]
+    card = card[:card.index('</article>')]
+    # no version line on the card (the management page has it); time only when stale/offline
+    assert 'Agent {{' not in card and '协议 {{' not in card
+    assert 'serverFootTime(server)' in card
+    assert "Date.now() - at < 90 * 1000) return '';" in HTML
+    assert "'最后在线 ' + this.formatLastSeen(server.last_seen_at)" in HTML
+    # phones: no address/subtitle, one line of CPU/memory/disk, short GPU memory, warm temps only
+    phone = HTML[HTML.index('/* phones: the address lives on the management page'):]
+    phone = phone[:phone.index('\n}\n')]
+    for rule in ('.server-card-url, .controller-subtitle { display: none; }',
+                 '.server-metrics { display: flex;', '.mem-short { display: inline; }',
+                 '.server-gpu-temp.is-normal { display: none; }'):
+        assert rule in phone
+    # GPU cards: only non-zero task counts, no PID dash or "空闲" box for an idle GPU
+    assert ".filter(([, n]) => n).map(([label, n]) => `${label} ${n}`).join(' · ')" in HTML
+    assert '<div v-if="gpu.top_cmd" class="gpu-cmd dash-cmd"' in HTML
+    assert "'空闲'" not in HTML[HTML.index('class="gpu-card dash-gpu"'):HTML.index('class="gpu-card dash-gpu"') + 4000]
+    # fresh data just says so; the clock time appears once it is stale
+    assert "return age < 10 ? '刚刚更新' : `${age} 秒前更新`;" in HTML
