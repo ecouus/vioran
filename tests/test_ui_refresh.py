@@ -191,3 +191,19 @@ def test_server_card_board_uses_split_flap_values():
     assert 'FLAP_HOLD_MS' in flap and 'this.was = prev' in flap
     assert "blank(prev) || blank(next) || calmMotion.matches" in flap
     assert '.flap.is-changed .flap-ch' in HTML
+
+
+def test_about_page_is_a_project_profile_card():
+    menu = HTML[HTML.index('<div class="dropdown-menu" :class="{open: dropdownOpen}">'):]
+    menu = menu[:menu.index('</div>')]
+    assert "switchTab('about')" in menu and '关于' in menu
+    pane = HTML[HTML.index('id="paneAbout"'):HTML.index('<div class="app-footer"')]
+    for part in ('about-avatar', 'class="about-stats"', 'class="about-star"', 'class="about-feedback"', 'class="about-meta"'):
+        assert part in pane
+    assert pane.count('<roll-num :value="aboutStats.') == 3
+    assert ":href=\"aboutRepo + '/issues'\"" in pane
+    # the page cannot see a star, so it only thanks; the numbers roll up from 0
+    assert '感谢支持' in pane and '已 Star' not in pane
+    assert "if (!this.aboutShown) return {servers: 0, gpus: 0, done: 0};" in HTML
+    assert "'serverSettings', 'about'];" in HTML and "'log', 'about'].includes(tab)" in HTML
+    assert ".about-card.is-starred .about-star { width: calc(50% - 4px);" in HTML

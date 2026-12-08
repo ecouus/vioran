@@ -153,21 +153,30 @@ def test_index_uses_single_panel_login(client):
     text = r.get_data(as_text=True)
     assert r.status_code == 200
     # One centred panel: no fake status console, Chinese copy throughout.
-    assert '<div class="login-wrap" v-if="!isLoggedIn">' in text
+    assert '<div class="login-wrap" v-if="!isLoggedIn" :class="{\'is-leaving\': loginLeaving}">' in text
     for gone in ('login-console', '$ vioran status', 'Secure Shell', 'access token', '>Login<'):
         assert gone not in text
     assert '<form class="login-card"' in text and '@submit.prevent="doLogin"' in text
     assert 'autocomplete="current-password"' in text and 'autocomplete="username"' in text
     assert 'class="login-eye"' in text
-    assert ':disabled="loginBusy"' in text and '登录中…' in text
-    # motion: the tagline is read along, the button's characters roll over
-    assert 'v-read-along' in text and "directive('read-along', readAlongDirective)" in text
-    assert 'class="roll-word" aria-label="登录"' in text
+    assert ':disabled="loginBusy"' in text
+    # motion: a door reader scans and unlocks, the button text decodes, the tagline types itself
+    assert "class=\"login-lock\" :class=\"['is-' + loginStage, {'is-shake': loginShake}]\"" in text
+    assert "{scan: '验证中', ok: '已解锁'}[this.loginStage] || '登录'" in text
+    assert '<decode-text :value="loginBtnText"></decode-text>' in text
+    assert '<type-line class="login-tagline" :phrases="loginPhrases"></type-line>' in text
+    assert "['suoyou', '所有']" in text and "['beijiezhu', '被接住']" in text
+    assert "html.app-unlock body::after" in text and "this.loginLeaving = true" in text
+    assert 'read-along' not in text and 'roll-word' not in text
+    # the keyhole's draw-in fade must not keep it showing behind the check
+    assert '.login-lock.is-ok .lk-key { animation: none; opacity: 0; }' in text
+    assert 'grid-template-columns: minmax(0, 1fr); place-items: start center' in text
     assert 'failLogin(message, clear = true)' in text
     # behind it a faint wall of racks; the lamp hangs over the card and lights it
     assert 'class="login-room" aria-hidden="true"' in text and 'const LOGIN_RACKS' in text
-    assert 'html:has(.login-wrap) .lamp { right: calc(50% - var(--w) / 2);' in text
-    assert 'calc(.26 * var(--glow-on))' in text
+    # the lamp stays in its top-right corner and lights the room from there
+    assert 'html:has(.login-wrap) .lamp' not in text
+    assert 'at calc(100% - 54px) 24px, rgba(255, 214, 130, calc(.3 * var(--glow-on)))' in text
 
 
 def test_index_uses_local_vendor_assets(client):

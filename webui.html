@@ -982,9 +982,10 @@ body, .header, .tabs, .card, .sysinfo-card, .gpu-card, .login-card, .modal-box, 
 
 /* login: one centred panel module */
 /* pinned a little above centre, so the error line grows the card downwards instead of moving it */
-.login-wrap { min-height: 100vh; min-height: 100dvh; display: grid; place-items: start center; padding: max(72px, 24vh) 18px calc(48px + env(safe-area-inset-bottom)); }
+.login-wrap { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: start center; padding: max(72px, 24vh) 18px calc(48px + env(safe-area-inset-bottom)); }
 html[data-theme] .login-wrap { background: var(--room); background-color: var(--bg-0); }
-.login-wrap .login-card { width: 100%; max-width: 380px; margin: 0; padding: 30px 30px 28px; display: grid; gap: 14px; position: relative; }
+.login-wrap .login-card { width: 100%; max-width: 430px; margin: 0; padding: 36px 36px 32px; display: grid; gap: 16px; position: relative; }
+@media (max-width: 480px) { .login-wrap .login-card { padding: 28px 24px 26px; gap: 14px; } }
 html[data-theme] .login-wrap .login-card {
   --s: var(--screw-a) 0 1px, var(--screw-b) 2px, var(--screw-c) 2.6px, transparent 3px;
   background:
@@ -998,20 +999,20 @@ html[data-theme] .login-wrap .login-card {
 .login-label { margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--fg-2); }
 .login-user-hint { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .login-field { position: relative; margin-top: -6px; }
-.login-wrap .login-input { width: 100%; height: 46px; margin: 0; padding: 0 46px 0 14px; font-size: 15px; }
+.login-wrap .login-input { width: 100%; height: 48px; margin: 0; padding: 0 46px 0 14px; font-size: 15px; }
 .login-wrap .login-input[aria-invalid="true"] { border-color: var(--danger-fg); }
 .login-eye { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 34px; height: 34px; display: grid; place-items: center;
   border: 0; border-radius: 8px; background: transparent; color: var(--fg-3); cursor: pointer; }
 .login-eye:hover, .login-eye:focus-visible { color: var(--fg-1); background: var(--bg-3); outline: none; }
 .login-eye .ui-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.login-wrap .login-btn { height: 46px; margin-top: 4px; padding: 0 14px; font-size: 15px; letter-spacing: .12em; }
+.login-wrap .login-btn { height: 48px; margin-top: 4px; padding: 0 14px; font-size: 15px; letter-spacing: .12em; }
 html[data-theme] .login-wrap .login-btn { background: linear-gradient(180deg, var(--key-a), var(--key-b)); color: var(--key-fg); border: 1px solid var(--key-rim); font-weight: 650; }
 .login-wrap .login-btn:disabled { cursor: wait; opacity: .85; }
 .login-wrap .login-error { margin: -4px 0 0; font-size: 13px; color: var(--danger-fg); }
-.login-card.is-shake { animation: login-shake .42s cubic-bezier(.36, .07, .19, .97); }
+.login-lock.is-shake svg { animation: login-shake .42s cubic-bezier(.36, .07, .19, .97); }
 @keyframes login-shake { 15%, 85% { transform: translateX(-2px); } 30%, 70% { transform: translateX(5px); } 45%, 55% { transform: translateX(-7px); } }
 
-/* login room: a faint wall of racks; the pendant lamp hangs over the card and
+/* login room: a faint wall of racks; the pendant lamp in the top right corner
    lights it. With the light off only the indicator lights are left. */
 .login-wrap { position: relative; isolation: isolate; overflow: hidden; }
 .login-wrap .login-card { z-index: 1; }
@@ -1033,37 +1034,123 @@ html[data-theme] .login-wrap .login-btn { background: linear-gradient(180deg, va
 /* the lamp's light falls on the card and fades out over the racks */
 .room-light { position: absolute; inset: 0; transition: opacity .5s;
   background:
-    radial-gradient(ellipse 520px 480px at 50% max(160px, 30vh), rgba(255, 214, 130, calc(.26 * var(--glow-on))), transparent 70%),
+    radial-gradient(ellipse 760px 640px at calc(100% - 54px) 24px, rgba(255, 214, 130, calc(.3 * var(--glow-on))), transparent 72%),
     radial-gradient(ellipse 90% 80% at 50% 32%, transparent 45%, var(--room-dim) 100%); }
 html[data-theme="light"] { --rack-rail: rgba(30, 40, 52, .04); --rack-unit: rgba(30, 40, 52, .032); --rack-blank: rgba(30, 40, 52, .014); --rack-hi: rgba(255, 255, 255, .28); --led-o: .32; --led-glow: 0px; --room-dim: rgba(20, 28, 38, .1); }
 html[data-theme="dark"] { --rack-rail: rgba(255, 255, 255, .028); --rack-unit: rgba(255, 255, 255, .022); --rack-blank: rgba(255, 255, 255, .008); --rack-hi: rgba(255, 255, 255, .025); --led-o: .8; --led-glow: 5px; --room-dim: rgba(0, 0, 0, .6); }
-/* on this page the lamp hangs right over the card, its cord ending just above it */
-html:has(.login-wrap) .lamp { right: calc(50% - var(--w) / 2); --wire: max(11px, calc(max(72px, 24vh) - 118px)); }
 @media (max-width: 560px) {
   .room-rack { width: 104px; } .room-racks { gap: 12px; }
-  html:has(.login-wrap) .lamp { --wire: max(6px, calc(max(72px, 24vh) - 92px)); }
 }
 @media (prefers-reduced-motion: reduce) { .room-led.blink { animation: none; } }
 
 /* roll word: every character is a two-high drum; on hover or focus the drums
    turn one after another, left to right, and turn back the same way */
-.roll-word { display: inline-flex; }
 .rl { display: inline-block; height: 1.25em; line-height: 1.25em; overflow: hidden; }
 .rl-in { display: flex; flex-direction: column; transition: transform .55s cubic-bezier(.34, 1.45, .5, 1) calc(var(--i) * 45ms); }
 .rl-in > span { display: block; height: 1.25em; }
-.login-btn:is(:hover, :focus-visible) .rl-in { transform: translateY(-50%); }
+.login-btn:not(:disabled):is(:hover, :focus-visible) .rl-in { transform: translateY(-50%); }
 
-/* read along: a pill slides word by word behind the line (driven by v-read-along) */
-.login-tagline { position: relative; margin: 0 0 2px; font-size: 15px; line-height: 1.9; color: color-mix(in oklab, var(--fg-3) 70%, transparent); isolation: isolate; }
-.login-tagline .ra-w { position: relative; padding: 0 .02em; white-space: nowrap; cursor: pointer; transition: color .18s ease; }
-.login-tagline .ra-w.past { color: var(--fg-1); }
-.login-tagline .ra-w.cur { color: var(--bg-1); }
-.ra-pill { position: absolute; left: 0; top: 0; z-index: -1; height: 1.5em; border-radius: 999px; background: var(--fg-1); opacity: 0; pointer-events: none; will-change: transform, width; }
-.login-tagline.is-static .ra-w { color: var(--fg-2); cursor: default; }
+/* typewriter tagline: a console line with an input method's pinyin and a caret */
+.login-tagline { margin: 0 0 2px; min-height: 1.9em; font-family: var(--font-mono); font-size: 14px; line-height: 1.9; color: var(--fg-2); white-space: nowrap; overflow: hidden; }
+.tl-prompt { margin-right: .55em; color: var(--accent); font-weight: 700; }
+.tl-sel { background: color-mix(in oklab, var(--accent) 28%, transparent); border-radius: 2px; }
+.tl-py { color: var(--fg-3); text-decoration: underline dotted; text-underline-offset: 3px; }
+.tl-caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -.16em; background: var(--accent); border-radius: 1px; }
+.tl-caret.blink { animation: tl-blink 1s linear infinite; }
+@keyframes tl-blink { 0%, 33% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* decode: the button's characters flicker, then land one by one with a flash */
+.decode { display: inline-flex; }
+.dc { min-width: 1em; text-align: center; }
+.dc.scr { font-family: var(--font-mono); opacity: .75; }
+.dc.flash { animation: dc-flash .45s ease-out; }
+@keyframes dc-flash { from { color: var(--accent); text-shadow: 0 0 10px color-mix(in oklab, var(--accent) 70%, transparent); } }
+
+/* the door reader in the card's corner */
+.login-wrap .login-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.login-lock { flex: none; width: 46px; height: 46px; color: var(--fg-3); transition: color .25s ease; }
+.login-lock svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.lk-br, .lk-shackle, .lk-body { stroke-dasharray: 1; stroke-dashoffset: 1; animation: lk-draw .5s cubic-bezier(.45, .05, .25, 1) forwards; }
+.lk-br { animation-delay: calc(var(--k) * 70ms); }
+.lk-shackle { animation-delay: .32s; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.lk-body { animation-delay: .4s; }
+.lk-key { opacity: 0; animation: lk-fade .2s ease .78s forwards; transition: opacity .15s ease; }
+.lk-check { stroke-dasharray: 1; stroke-dashoffset: 1; stroke-width: 2.6; transition: stroke-dashoffset .3s cubic-bezier(.45, .05, .25, 1) .12s; }
+.lk-scan { fill: var(--accent); stroke: none; opacity: 0; filter: drop-shadow(0 0 3px var(--accent)); }
+.lk-frame { transform-origin: 24px 24px; }
+@keyframes lk-draw { to { stroke-dashoffset: 0; } }
+@keyframes lk-fade { to { opacity: 1; } }
+.login-lock.is-scan { color: var(--accent); }
+.login-lock.is-scan .lk-scan { opacity: .55; animation: lk-scan .9s ease-in-out infinite alternate; }
+@keyframes lk-scan { from { transform: translateY(-14px); } to { transform: translateY(14px); } }
+.login-lock.is-ok { color: var(--ok-fg); }
+.login-lock.is-ok .lk-frame { animation: lk-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+.login-lock.is-ok .lk-shackle { transform: translateY(-3.5px); }
+/* the draw-in fade holds the keyhole visible (fill: forwards), so drop it to hide the keyhole */
+.login-lock.is-ok .lk-key { animation: none; opacity: 0; }
+.login-lock.is-ok .lk-check { stroke-dashoffset: 0; }
+@keyframes lk-pop { 40% { transform: scale(1.13); } }
+.login-lock.is-err { color: var(--danger-fg); }
+
+/* leaving: the card lifts away, then the console clears from behind a blur */
+.login-wrap.is-leaving .login-card { animation: login-leave .22s ease-in forwards; }
+@keyframes login-leave { to { opacity: 0; transform: translateY(-6px) scale(.98); filter: blur(3px); } }
+html.app-unlock body::after { content: ""; position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  background: color-mix(in oklab, var(--bg-0) 55%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  animation: app-unveil .6s cubic-bezier(.2, .7, .2, 1) forwards; }
+@keyframes app-unveil { to { background: transparent; backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); } }
 @media (prefers-reduced-motion: reduce) {
   .rl-in { transition: none; }
   .login-btn:is(:hover, :focus-visible) .rl-in { transform: none; }
-  .login-card.is-shake { animation: none; }
+  .login-lock.is-shake svg, .login-lock.is-scan .lk-scan, .login-lock.is-ok .lk-frame, .login-wrap.is-leaving .login-card { animation: none; }
+  .lk-br, .lk-shackle, .lk-body, .lk-key { animation: none; stroke-dashoffset: 0; opacity: 1; }
+  .lk-check, .lk-shackle { transition: none; }
+}
+/* about: the project's profile card. "Star" opens the repo, then shrinks to
+   half the row and lets "反馈问题" slide in beside it; one spring-like curve
+   drives both. The numbers roll up with the carry rippling right to left. */
+#paneAbout { padding-top: 4vh; }
+.about-card { width: min(380px, 100%); margin: 0 auto; padding: 22px; border-radius: 24px; display: grid; gap: 0;
+  background: var(--bg-1); border: 1px solid var(--border-default); box-shadow: inset 0 1px 0 var(--hi-soft, transparent), 0 18px 44px -22px var(--drop, rgba(0,0,0,.3)); }
+.about-head { display: flex; align-items: center; gap: 14px; }
+.about-avatar .brand-mark { width: 56px; height: 56px; flex-basis: 56px; border-radius: 16px; }
+.about-avatar.is-pop .brand-mark { animation: about-pop .55s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes about-pop { 35% { transform: scale(1.16) rotate(-4deg); } }
+.about-id { min-width: 0; }
+.about-name { margin: 0; font-size: 19px; font-weight: 750; color: var(--fg-1); letter-spacing: -.01em; }
+.about-name span { font-size: 12px; font-weight: 700; color: var(--fg-3); letter-spacing: .08em; }
+.about-handle { display: inline-block; margin-top: 2px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-3); text-decoration: none; }
+.about-handle:hover { color: var(--accent); }
+.about-bio { margin: 16px 0; font-size: 14px; line-height: 1.7; color: var(--fg-2); text-wrap: pretty; }
+.about-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 18px; }
+.about-stat { display: flex; flex-direction: column-reverse; gap: 3px; min-width: 0; }
+.about-stat dd { margin: 0; font-family: var(--font-mono); font-size: 22px; font-weight: 750; color: var(--fg-1); }
+.about-stat dt { font-size: 11px; color: var(--fg-3); white-space: nowrap; }
+.about-stat .roll-col:nth-last-child(2) .roll-strip { transition-delay: 60ms; }
+.about-stat .roll-col:nth-last-child(3) .roll-strip { transition-delay: 120ms; }
+.about-stat .roll-col:nth-last-child(4) .roll-strip { transition-delay: 180ms; }
+.about-actions { position: relative; height: 42px; }
+.about-star, .about-feedback { position: absolute; top: 0; height: 42px; display: grid; place-items: center; border-radius: 999px;
+  font-size: 14px; font-weight: 650; text-decoration: none; overflow: hidden; }
+.about-star { left: 0; width: 100%; background: var(--fg-1); color: var(--bg-1);
+  transition: width .5s cubic-bezier(.3, 1.25, .5, 1), background .3s ease, color .3s ease; }
+.about-card.is-starred .about-star { width: calc(50% - 4px); background: var(--bg-3); color: var(--fg-1); }
+.about-label { grid-area: 1 / 1; transition: transform .4s cubic-bezier(.3, 1.3, .5, 1), opacity .25s ease; white-space: nowrap; }
+.about-label.is-on { opacity: 0; transform: translateY(12px); }
+.about-card.is-starred .about-label.is-off { opacity: 0; transform: translateY(-12px); }
+.about-card.is-starred .about-label.is-on { opacity: 1; transform: none; }
+.about-feedback { right: 0; width: calc(50% - 4px); background: var(--fg-1); color: var(--bg-1);
+  opacity: 0; transform: translateX(24px) scale(.9); pointer-events: none;
+  transition: transform .5s cubic-bezier(.3, 1.25, .5, 1) .05s, opacity .3s ease .05s; }
+.about-card.is-starred .about-feedback { opacity: 1; transform: none; pointer-events: auto; }
+.about-star:hover, .about-feedback:hover { filter: brightness(1.08); }
+.about-star:focus-visible, .about-feedback:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.about-meta { display: flex; justify-content: center; gap: 14px; margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--border-default);
+  font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); }
+@media (prefers-reduced-motion: reduce) {
+  .about-star, .about-feedback, .about-label { transition: opacity .2s ease; }
+  .about-avatar.is-pop .brand-mark { animation: none; }
 }
 /* v2 layout: overview summary, GPU-first server page, breadcrumbs, settings */
 .overview-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 12px 16px; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-1); color: var(--fg-2); font-size: 13px; }
@@ -1832,7 +1919,7 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
 <div id="app">
 
 <!-- ── Login ─────────────────────────────────────── -->
-<div class="login-wrap" v-if="!isLoggedIn">
+<div class="login-wrap" v-if="!isLoggedIn" :class="{'is-leaving': loginLeaving}">
   <div class="login-room" aria-hidden="true">
     <div class="room-racks">
       <div v-for="(rack, ri) in loginRacks" :key="ri" class="room-rack">
@@ -1843,7 +1930,7 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
     </div>
     <div class="room-light"></div>
   </div>
-  <form class="login-card" :class="{'is-shake': loginShake}" @submit.prevent="doLogin" @animationend="loginShake = false">
+  <form class="login-card" @submit.prevent="doLogin">
     <div class="login-brand">
       <div class="brand-lockup brand-core">
         <div class="brand-mark" aria-hidden="true">
@@ -1856,8 +1943,26 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
           <div class="login-sub">GPU 服务器控制台</div>
         </div>
       </div>
+      <!-- the door reader: draws in, scans while the password is checked, then unlocks or flashes red -->
+      <span class="login-lock" :class="['is-' + loginStage, {'is-shake': loginShake}]" aria-hidden="true"
+            @animationend="$event.animationName === 'login-shake' && (loginShake = false)">
+        <svg viewBox="0 0 48 48">
+          <defs><clipPath id="lockScanClip"><rect x="7" y="7" width="34" height="34" rx="5"/></clipPath></defs>
+          <g class="lk-frame">
+            <path class="lk-br" style="--k:0" pathLength="1" d="M4 14V9a5 5 0 0 1 5-5h5"/>
+            <path class="lk-br" style="--k:1" pathLength="1" d="M34 4h5a5 5 0 0 1 5 5v5"/>
+            <path class="lk-br" style="--k:2" pathLength="1" d="M44 34v5a5 5 0 0 1-5 5h-5"/>
+            <path class="lk-br" style="--k:3" pathLength="1" d="M14 44H9a5 5 0 0 1-5-5v-5"/>
+          </g>
+          <g clip-path="url(#lockScanClip)"><rect class="lk-scan" x="7" y="22" width="34" height="5" rx="2.5"/></g>
+          <path class="lk-shackle" pathLength="1" d="M18.5 22v-4a5.5 5.5 0 0 1 11 0v4"/>
+          <rect class="lk-body" pathLength="1" x="15" y="22" width="18" height="14" rx="3.2"/>
+          <path class="lk-key" d="M24 27.6v3"/>
+          <path class="lk-check" pathLength="1" d="M19.6 29.2l3 3 5.8-6"/>
+        </svg>
+      </span>
     </div>
-    <p class="login-tagline" v-read-along aria-label="看住显卡，排好任务，及时提醒。"><span class="ra-pill" aria-hidden="true"></span><span class="ra-w">看住</span><span class="ra-w">显卡</span><span class="ra-sep">，</span><span class="ra-w">排好</span><span class="ra-w">任务</span><span class="ra-sep">，</span><span class="ra-w">及时</span><span class="ra-w">提醒</span><span class="ra-sep">。</span></p>
+    <type-line class="login-tagline" :phrases="loginPhrases"></type-line>
     <!-- lets password managers file the password under one fixed account -->
     <input class="login-user-hint" type="text" name="username" autocomplete="username" value="vioran" tabindex="-1" aria-hidden="true" readonly>
     <label class="login-label" for="loginPwd">访问密码</label>
@@ -1872,8 +1977,7 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
       </button>
     </div>
     <button type="submit" class="login-btn" :class="{'is-busy': loginBusy}" :disabled="loginBusy">
-      <span v-if="loginBusy" class="login-btn-text">登录中…</span>
-      <span v-else class="roll-word" aria-label="登录"><span class="rl" style="--i:0" aria-hidden="true"><span class="rl-in"><span>登</span><span>登</span></span></span><span class="rl" style="--i:1" aria-hidden="true"><span class="rl-in"><span>录</span><span>录</span></span></span></span>
+      <decode-text :value="loginBtnText"></decode-text>
     </button>
     <div id="loginError" class="login-error" role="alert" v-if="loginError" v-cloak>{{ loginError }}</div>
   </form>
@@ -1918,6 +2022,7 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
           <button v-if="controllerMode" class="dropdown-item" @click="dropdownOpen=false; switchTab('settings')"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></svg>系统设置</button>
           <button class="dropdown-item" @click="dropdownOpen=false; pwdModalOpen=true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 19 4"/><path d="m15.5 7.5 2.5 2.5"/><path d="m18 5 2 2"/></svg>修改密码</button>
           <button v-if="!controllerMode" class="dropdown-item" @click="dropdownOpen=false; sendTestNotify()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>测试通知</button>
+          <button class="dropdown-item" @click="dropdownOpen=false; switchTab('about')"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6v.1"/></svg>关于</button>
           <button class="dropdown-item danger" @click="dropdownOpen=false; doLogout()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>退出登录</button>
         </div>
       </div>
@@ -2012,10 +2117,10 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
     </span>
   </nav>
 
-  <nav v-if="controllerMode && (currentTab === 'servers' || currentTab === 'settings')" class="crumbs server-bar" aria-label="当前位置">
+  <nav v-if="controllerMode && ['servers', 'settings', 'about'].includes(currentTab)" class="crumbs server-bar" aria-label="当前位置">
     <button type="button" class="crumb-link" @click="switchTab('home')">全部服务器</button>
     <span class="crumb-sep" aria-hidden="true">›</span>
-    <span class="crumb-current">{{ currentTab === 'servers' ? '服务器管理' : '系统设置' }}</span>
+    <span class="crumb-current">{{ {servers: '服务器管理', settings: '系统设置', about: '关于'}[currentTab] }}</span>
   </nav>
 
   <!-- ── Controller overview pane ── -->
@@ -3236,6 +3341,38 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
     </template>
   </div>
 
+  <!-- ── About: the project's profile card ── -->
+  <div class="pane" :class="{active: currentTab === 'about'}" id="paneAbout">
+    <article class="about-card" :class="{'is-starred': aboutStarred}">
+      <header class="about-head">
+        <div class="brand-core about-avatar" :class="{'is-pop': aboutPop}" @animationend="aboutPop = false">
+          <div class="brand-mark" aria-hidden="true"><svg class="brand-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect class="bg-unit" x="4" y="5" width="16" height="5.6" rx="1.5"/><rect class="bg-unit" x="4" y="13.4" width="16" height="5.6" rx="1.5"/><circle class="bg-led" cx="7.2" cy="7.8" r="1.15"/><circle class="bg-led" cx="7.2" cy="16.2" r="1.15"/><path class="bg-vent" d="M11.6 6.9v1.8M13.4 6.9v1.8M15.2 6.9v1.8M17 6.9v1.8M11.6 15.3v1.8M13.4 15.3v1.8M15.2 15.3v1.8M17 15.3v1.8"/></svg></div>
+        </div>
+        <div class="about-id">
+          <h2 class="about-name">Vioran</h2>
+          <a class="about-handle" :href="aboutRepo" target="_blank" rel="noopener noreferrer">@ecouus/vioran</a>
+        </div>
+      </header>
+      <p class="about-bio">GPU 服务器的值守台：看住每一张显卡，空出来就按队列启动下一个任务，有变化第一时间通知你。</p>
+      <dl class="about-stats">
+        <div class="about-stat"><dt>台服务器</dt><dd><roll-num :value="aboutStats.servers"></roll-num></dd></div>
+        <div class="about-stat"><dt>张 GPU</dt><dd><roll-num :value="aboutStats.gpus"></roll-num></dd></div>
+        <div class="about-stat"><dt>个任务已完成</dt><dd><roll-num :value="aboutStats.done"></roll-num></dd></div>
+      </dl>
+      <div class="about-actions">
+        <a class="about-star" :href="aboutRepo" target="_blank" rel="noopener noreferrer" @click="starAbout()">
+          <span class="about-label is-off">Star 一下</span>
+          <span class="about-label is-on" aria-hidden="true">感谢支持 ★</span>
+        </a>
+        <a class="about-feedback" :href="aboutRepo + '/issues'" target="_blank" rel="noopener noreferrer"
+           :tabindex="aboutStarred ? null : -1" :aria-hidden="aboutStarred ? null : 'true'">反馈问题</a>
+      </div>
+      <footer class="about-meta">
+        <span>版本 {{ aboutVersion.agent }}</span><span>协议 {{ aboutVersion.protocol }}</span><span>Apache-2.0</span>
+      </footer>
+    </article>
+  </div>
+
   <div class="app-footer" v-if="currentTab !== 'agent'">
     <div class="app-footer-card">
       <a href="https://github.com/ecouus/vioran" target="_blank" rel="noopener noreferrer"
@@ -3531,9 +3668,6 @@ function placePill(el, animate) {
   el.style.setProperty('--pill-o', '1');
   if (el.classList.contains('pill-instant')) requestAnimationFrame(() => el.classList.remove('pill-instant'));
 }
-// v-read-along: a pill slides behind the words of a line, one word at a time.
-// Its two edges are separate springs, the leading one faster, so it stretches
-// as it travels and settles to the word. Click a word to read from there.
 // The login page's back wall: racks of 1U/2U units, some blank, with a few
 // indicator lights. Seeded, so it looks the same on every visit.
 const LOGIN_RACKS = (() => {
@@ -3556,55 +3690,100 @@ const LOGIN_RACKS = (() => {
   });
 })();
 
-const readAlongDirective = {
-  mounted(el) {
-    const words = [...el.querySelectorAll('.ra-w')];
-    const pill = el.querySelector('.ra-pill');
-    if (!words.length || !pill || calmMotion.matches) { el.classList.add('is-static'); return; }
-    const spring = (k, c) => ({x: 0, v: 0, t: 0, k, c});
-    const L = spring(520, 40), R = spring(520, 40), Y = spring(600, 48), O = spring(300, 30);
-    const PAD = 0.22;
-    let i = -1, wait = 1, frame = 0, last = 0, line = null;
-    const em = () => parseFloat(getComputedStyle(el).fontSize) || 15;
-    const box = w => ({l: w.offsetLeft - PAD * em(), r: w.offsetLeft + w.offsetWidth + PAD * em(), y: w.offsetTop + (w.offsetHeight - 1.5 * em()) / 2});
-    const dwell = w => 0.45 + w.textContent.length * 0.09;
-    const go = n => {
-      const back = n < i;
-      i = n;
-      words.forEach((w, k) => { w.classList.toggle('past', k < i); w.classList.toggle('cur', k === i); });
-      if (i < 0 || i >= words.length) { O.t = 0; return; }
-      const b = box(words[i]);
-      // the edge in the direction of travel leads, the other one trails
-      const lead = back ? L : R, trail = back ? R : L;
-      lead.k = 520; lead.c = 40; trail.k = 210; trail.c = 26;
-      if (line !== b.y || O.x < 0.05) {
-        // a new line (or a fresh start): close up at the word's start instead of sweeping across
-        L.x = R.x = b.l; L.v = R.v = 0; Y.x = b.y; Y.v = 0;
-      }
-      line = b.y;
-      L.t = b.l; R.t = b.r; Y.t = b.y; O.t = 1;
-      wait = i === words.length - 1 ? dwell(words[i]) + 1.8 : dwell(words[i]);
-    };
-    const step = (s, dt) => { s.v += (s.k * (s.t - s.x) - s.c * s.v) * dt; s.x += s.v * dt; };
-    const tick = now => {
-      frame = requestAnimationFrame(tick);
-      const dt = Math.min(0.033, (now - (last || now)) / 1000); last = now;
-      if (document.hidden) return;
-      wait -= dt;
-      if (wait <= 0) {
-        if (i >= words.length - 1) { go(words.length); wait = 1.1; i = -1; }
-        else go(i + 1);
-      }
-      for (let n = 0; n < 4; n++) { const h = dt / 4; step(L, h); step(R, h); step(Y, h); step(O, h); }
-      pill.style.transform = `translate(${L.x.toFixed(2)}px, ${Y.x.toFixed(2)}px)`;
-      pill.style.width = Math.max(0, R.x - L.x).toFixed(2) + 'px';
-      pill.style.opacity = Math.max(0, Math.min(1, O.x)).toFixed(3);
-    };
-    words.forEach((w, k) => w.addEventListener('click', () => go(k)));
-    el._readAlongStop = () => cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(tick);
+// <decode-text :value="..."> : when the value changes, the characters that
+// differ flicker through random symbols, then lock in left to right, each
+// flashing as it lands. Every character is also a roll drum (see .rl), so the
+// login button still rolls over on hover.
+const DECODE_POOL = '0123456789ABCDEF#%&*+=<>/?';
+const DecodeText = {
+  props: { value: { type: String, default: '' } },
+  data() { return { cells: [...this.value].map(c => ({ c, scr: false, flash: false })) }; },
+  watch: { value(v) { this.decode(v || ''); } },
+  methods: {
+    decode(next) {
+      cancelAnimationFrame(this._frame);
+      const target = [...next];
+      const prev = this.cells.map(cell => cell.c);
+      if (calmMotion.matches) { this.cells = target.map(c => ({ c, scr: false, flash: false })); return; }
+      const pick = () => DECODE_POOL[Math.floor(Math.random() * DECODE_POOL.length)];
+      const changed = target.map((c, i) => prev[i] !== c);
+      this.cells = target.map((c, i) => ({ c: changed[i] ? pick() : c, scr: changed[i], flash: false }));
+      const startedAt = performance.now();
+      let lastFlicker = startedAt;
+      const step = now => {
+        const t = now - startedAt;
+        const flicker = now - lastFlicker >= 50;
+        if (flicker) lastFlicker = now;
+        let pending = false;
+        this.cells.forEach((cell, i) => {
+          if (!cell.scr) return;
+          if (t >= 110 + i * 100) { cell.c = target[i]; cell.scr = false; cell.flash = true; }
+          else { pending = true; if (flicker) cell.c = pick(); }
+        });
+        if (pending) this._frame = requestAnimationFrame(step);
+      };
+      this._frame = requestAnimationFrame(step);
+    },
   },
-  unmounted(el) { el._readAlongStop?.(); },
+  unmounted() { cancelAnimationFrame(this._frame); },
+  template: `<span class="decode" :aria-label="value"><span v-for="(cell, i) in cells" :key="i" class="rl dc" :class="{scr: cell.scr, flash: cell.flash}" :style="{'--i': i}" aria-hidden="true"><span class="rl-in"><span>{{ cell.c }}</span><span>{{ cell.c }}</span></span></span></span>`,
+};
+
+// <type-line :phrases="..."> : a console line that types itself. Each phrase is
+// a list of [pinyin, 汉字] words: the pinyin is typed (underlined, like an input
+// method), then turns into the characters. A finished phrase is selected from
+// right to left and cleared, and the next one starts; it loops. The caret is
+// solid while typing and blinks when idle. Seeded, so every visit types alike.
+// Punctuation has no pinyin: it lands straight away.
+const LOGIN_PHRASES = [
+  [['suoyou', '所有'], ['xianka', '显卡'], ['', '，'], ['jinzai', '尽在'], ['yandi', '眼底'], ['', '。']],
+  [['meiyimiao', '每一秒'], ['kongxian', '空闲'], ['', '，'], ['dou', '都'], ['beijiezhu', '被接住'], ['', '。']],
+  [['you', '有'], ['bianhua', '变化'], ['', '，'], ['diyishijian', '第一时间'], ['gaosuni', '告诉你'], ['', '。']],
+];
+const TypeLine = {
+  props: { phrases: { type: Array, required: true } },
+  data() { return { text: '', py: '', sel: 0, idle: true }; },
+  computed: {
+    full() { return this.phrases.map(p => p.map(w => w[1]).join('')).join(' '); },
+    keep() { return [...this.text].slice(0, [...this.text].length - this.sel).join(''); },
+    picked() { return [...this.text].slice([...this.text].length - this.sel).join(''); },
+  },
+  mounted() {
+    if (calmMotion.matches) { this.text = this.phrases[0].map(w => w[1]).join(''); return; }
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const timers = new Set();
+    const wait = ms => new Promise((done, fail) => {
+      if (this._stopped) return fail(new Error('stopped'));
+      const id = setTimeout(() => { timers.delete(id); this._stopped ? fail(new Error('stopped')) : done(); }, ms);
+      timers.add(id);
+    });
+    const whileHidden = async () => { while (document.hidden) await wait(400); };
+    // natural keystrokes: mostly ±40%, now and then a hesitation or a burst
+    const key = base => { const r = rnd(); return base * (r < 0.1 ? 2 : r < 0.2 ? 0.5 : 0.6 + rnd() * 0.8); };
+    let idleTimer = 0;
+    const typed = () => { this.idle = false; clearTimeout(idleTimer); idleTimer = setTimeout(() => { this.idle = true; }, 500); };
+    this._stop = () => { this._stopped = true; timers.forEach(clearTimeout); clearTimeout(idleTimer); };
+    (async () => {
+      await wait(400);
+      for (let n = 0; ; n = (n + 1) % this.phrases.length) {
+        for (const [py, zh] of this.phrases[n]) {
+          for (const ch of py) { await whileHidden(); this.py += ch; typed(); await wait(key(55)); }
+          if (py) await wait(key(140));
+          this.py = ''; this.text += zh; typed();
+          await wait(key(110));
+        }
+        await wait(1800);
+        const len = [...this.text].length;
+        for (let k = 1; k <= len; k++) { this.sel = k; await wait(120 / len); }
+        await wait(240);
+        this.text = ''; this.sel = 0; typed();
+        await wait(260);
+      }
+    })().catch(() => {});
+  },
+  unmounted() { this._stop?.(); },
+  template: `<p class="type-line"><span class="sr-only">{{ full }}</span><span class="tl-body" aria-hidden="true"><span class="tl-prompt">›</span><span>{{ keep }}</span><span v-if="sel" class="tl-sel">{{ picked }}</span><u v-if="py" class="tl-py">{{ py }}</u><i class="tl-caret" :class="{blink: idle}"></i></span></p>`,
 };
 
 const pillDirective = {
@@ -3633,6 +3812,15 @@ const vioranVm = createApp({
       loginRacks: Object.freeze(LOGIN_RACKS),
       loginShowPwd: false,
       loginShake: false,
+      aboutRepo: 'https://github.com/ecouus/vioran',
+      aboutStarred: localStorage.getItem('vioran.about.starred') === '1',
+      aboutPop: false,
+      aboutShown: false,
+      agentVersion: '',
+      protocolVersion: '',
+      loginStage: 'idle',
+      loginLeaving: false,
+      loginPhrases: Object.freeze(LOGIN_PHRASES),
       // App
       tabs: [
         {id:'home', label:'主页'},
@@ -3837,6 +4025,28 @@ const vioranVm = createApp({
   },
 
   computed: {
+    // The card's numbers are this install's own; they roll up from 0 on arrival.
+    aboutStats() {
+      if (!this.aboutShown) return {servers: 0, gpus: 0, done: 0};
+      const done = cmds => cmds.filter(cmd => cmd.status === 'success').length;
+      if (!this.controllerMode) return {servers: 1, gpus: this.gpus.length, done: done(this.releaseCommands)};
+      const online = this.servers.filter(server => server.enabled && server.online);
+      return {
+        servers: this.enabledServerCount,
+        gpus: this.totalGpuCount,
+        done: online.reduce((sum, server) => sum + done(this.serverReleaseCommands(server)), 0),
+      };
+    },
+    aboutVersion() {
+      const local = this.servers.find(server => server.local);
+      return {
+        agent: local?.agent_version || this.agentVersion || '—',
+        protocol: local?.protocol_version || this.protocolVersion || '—',
+      };
+    },
+    loginBtnText() {
+      return {scan: '验证中', ok: '已解锁'}[this.loginStage] || '登录';
+    },
     controllerMode() {
       return this.nodeRole === 'controller';
     },
@@ -4272,7 +4482,7 @@ const vioranVm = createApp({
       }
       if (tab === 'settings') return `#/settings/${this.activeSettingsSection}`;
       if (tab === 'serverSettings') return `#/server-settings/${this.activeSettingsSection}`;
-      if (['overview', 'servers', 'pids', 'log'].includes(tab)) return `#/${tab}`;
+      if (['overview', 'servers', 'pids', 'log', 'about'].includes(tab)) return `#/${tab}`;
       return '';
     },
   },
@@ -4402,6 +4612,12 @@ const vioranVm = createApp({
       if (!this.loginPwd) { this.failLogin('请输入访问密码', false); return; }
       this.loginError = '';
       this.loginBusy = true;
+      this.loginStage = 'scan';
+      const calm = calmMotion.matches;
+      const pause = ms => new Promise(done => setTimeout(done, calm ? 0 : ms));
+      const startedAt = performance.now();
+      // a local check answers in a few ms: let the scan be seen before the answer
+      const scanned = () => pause(Math.max(0, 560 - (performance.now() - startedAt)));
       try {
         const r = await fetch('/api/auth/login', {
           method: 'POST',
@@ -4409,26 +4625,40 @@ const vioranVm = createApp({
           body: JSON.stringify({password: this.loginPwd}),
         });
         if (r.ok) {
+          await scanned();
+          this.loginStage = 'ok';
+          await pause(520);
+          this.loginLeaving = true;
+          await pause(220);
           this.loginPwd = '';
+          // the console comes in from behind a blur that clears (see html.app-unlock)
+          if (!calm) {
+            document.documentElement.classList.add('app-unlock');
+            setTimeout(() => document.documentElement.classList.remove('app-unlock'), 650);
+          }
           this.isLoggedIn = true;
           this.startApp();
           return;
         }
         const payload = await r.json().catch(() => ({}));
+        await scanned();
         if (r.status === 401) this.failLogin('密码错误，请重试');
         else if (r.status === 429) this.failLogin(payload.error || '密码错误次数过多，请稍后再试');
         else this.failLogin(`登录服务异常：${payload.error || `HTTP ${r.status}`}`, false);
       } catch (e) {
+        await scanned();
         this.failLogin('无法连接 WebUI 服务', false);
-      } finally {
-        this.loginBusy = false;
       }
+      this.loginBusy = false;
     },
 
-    // A wrong password shakes the panel and clears the field for the next try.
+    // A failed try turns the reader red and shakes it, and clears the field for the next try.
     failLogin(message, clear = true) {
       this.loginError = message;
+      this.loginStage = 'err';
       this.loginShake = false;
+      clearTimeout(this._loginErrTimer);
+      this._loginErrTimer = setTimeout(() => { if (this.loginStage === 'err') this.loginStage = 'idle'; }, 1400);
       this.$nextTick(() => {
         this.loginShake = true;
         if (clear) this.loginPwd = '';
@@ -4478,7 +4708,7 @@ const vioranVm = createApp({
         if (tab === 'server-settings') tab = 'serverSettings';
         // Older links put a server's own settings under #/settings.
         if (this.controllerMode && tab === 'settings' && ['monitor', 'notify', 'backup'].includes(sub)) tab = 'serverSettings';
-        const tabs = ['overview', 'servers', 'gpu', 'pids', 'log', 'settings', 'serverSettings'];
+        const tabs = ['overview', 'servers', 'gpu', 'pids', 'log', 'settings', 'serverSettings', 'about'];
         if (!tabs.includes(tab)) return;
         this.switchTab(tab);
         if (this.currentTab !== tab) return;
@@ -5334,9 +5564,25 @@ const vioranVm = createApp({
       window.scrollTo({top:0, left:0, behavior:'auto'});
     },
 
+    // Opening the repo is all a page can do: it cannot tell whether a star was
+    // given, so the button only says thanks and makes room for feedback.
+    starAbout() {
+      if (!this.aboutStarred) this.aboutPop = true;
+      this.aboutStarred = true;
+      localStorage.setItem('vioran.about.starred', '1');
+    },
+
     switchTab(name) {
       if (name === 'agent' && (!this.isMobileAgent || !this.agentEnabled)) return;
       if (name === 'home') name = this.controllerMode ? 'overview' : 'gpu';
+      this.aboutShown = false;
+      if (name === 'about') {
+        this.currentTab = 'about';
+        if (this.controllerMode) this.loadServers(); else this.fetchState();
+        window.scrollTo({top:0, left:0, behavior:'auto'});
+        setTimeout(() => { if (this.currentTab === 'about') this.aboutShown = true; }, 120);
+        return;
+      }
       if (this.controllerMode && !this.selectedServerId && ['gpu','pids','serverSettings','log','agent'].includes(name)) {
         this.currentTab = 'servers';
         this.showToast('请先添加并启用一台服务器', false);
@@ -5487,6 +5733,8 @@ const vioranVm = createApp({
 	        // is reading logs or editing settings.
 	        if (this.currentTab === 'gpu') {
 	          this.syncReleaseCommands(data.release_commands || this.releaseCommands);
+	          if (data.agent_version) this.agentVersion = String(data.agent_version);
+	          if (data.protocol_version != null) this.protocolVersion = String(data.protocol_version);
 	        }
 	        const editingTaskSettings = (
 	          this.currentTab === 'gpu' && this.gpuView === 'detail' && this.gpuDetailTab === 'taskSettings'
@@ -7767,7 +8015,7 @@ const vioranVm = createApp({
     document.removeEventListener('visibilitychange', this.handleStateVisibilityChange);
     window.removeEventListener('beforeunload', this.handleSettingsBeforeUnload);
   },
-}).component('roll-num', RollNum).component('flap-text', FlapText).directive('hold', holdDirective).directive('pill', pillDirective).directive('read-along', readAlongDirective).mount('#app');
+}).component('roll-num', RollNum).component('flap-text', FlapText).component('decode-text', DecodeText).component('type-line', TypeLine).directive('hold', holdDirective).directive('pill', pillDirective).mount('#app');
 
 // ── pull to refresh: in the installed phone app, pull the page down from the top ──
 (() => {
