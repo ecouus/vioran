@@ -206,7 +206,7 @@ def test_state_refresh_pauses_when_hidden():
 
 
 def test_running_release_command_can_be_cancelled():
-    assert 'cancelReleaseCommand(cmd.id)' in HTML
+    assert 'cancelReleaseCommand(row.cmd.id)' in HTML
     assert '/api/release-commands/cancel' in HTML
     assert 'SIGTERM' in HTML
     assert 'cmd?.cancelled === true' in HTML and "'已终止'" in HTML

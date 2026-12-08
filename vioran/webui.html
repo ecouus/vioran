@@ -311,7 +311,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .cmd-main { flex: 1; min-width: 0; }
 .cmd-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; font-weight: 600; color: #1e293b; }
 .cmd-status { font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
-.cmd-code { font-size: 14px; color: #1e293b; font-weight: 800; }
+.cmd-code { min-width: 0; font-size: 14px; color: var(--fg-1, #1e293b); font-weight: 800; overflow-wrap: anywhere; }
 .cmd-edit-note { width: min(360px, 100%); height: 28px; padding: 4px 7px; font-size: 12px; }
 .cmd-edit-text { height: 40px; min-height: 40px; margin-top: 8px; resize: vertical; }
 .launcher-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; max-width: 420px; }
@@ -321,11 +321,21 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .cmd-attach-chip { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 7px; padding: 4px 8px; background: #f1f5f9; color: #64748b; font: 11px/1.4 monospace; text-align: left; word-break: break-all; cursor: pointer; }
 .cmd-attach-chip:hover { background: #e2e8f0; color: #475569; }
 .cmd-text { margin-top: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-all; max-height: 150px; overflow: auto; }
-.cmd-meta { margin-top: 7px; font-size: 11px; color: var(--fg-3); line-height: 1.6; }
-.cmd-log-details { margin-top: 8px; font-size: 12px; color: var(--fg-2); }
-.cmd-log-details summary { cursor: pointer; color: var(--accent); }
-.cmd-log-tail { max-height: 260px; margin-top: 6px; padding: 10px; overflow: auto; white-space: pre-wrap; word-break: break-word; background: var(--bg-2); border: 1px solid var(--border-default); border-radius: 8px; font: 11px/1.5 var(--font-mono); }
-.cmd-log-row { margin-top: 8px; }
+.cmd-meta { margin-top: 7px; font-size: 11px; color: var(--fg-3); line-height: 1.6; overflow-wrap: anywhere; }
+.cmd-head { cursor: pointer; border-radius: 8px; outline: none; }
+.cmd-head:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.cmd-summary { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 4px; font-size: 12px; color: var(--fg-3); }
+.cmd-chevron { flex: none; font-size: 11px; color: var(--accent); }
+.cmd-row.is-open .cmd-attach-chip { margin-top: 8px; }
+/* three lines; the bottom padding is drawn as a border so the clipped fourth line cannot show through it */
+.cmd-text.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; max-height: none; cursor: pointer;
+  padding-bottom: 0; border-bottom: 10px solid var(--bg-2); box-shadow: 0 1px 0 var(--border-default); }
+.cmd-icon-btn { min-width: 34px; padding-left: 0; padding-right: 0; }
+.cmd-fold { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 16px; border: 0;
+  border-top: 1px solid var(--border-subtle); background: var(--bg-2); color: var(--fg-2); font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+.cmd-fold:hover { background: var(--bg-3); }
+.cmd-fold-more { justify-content: center; font-weight: 500; color: var(--accent); background: transparent; }
+.cmd-fold-bad { font-size: 12px; color: var(--danger-fg); }
 .cmd-start-now-error { margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--warn-fg, #a15c00); }
 .log-viewer-mask { position: fixed; inset: 0; z-index: 70; background: rgba(15, 23, 42, .55); display: flex; align-items: center; justify-content: center; padding: 3vh 3vw; }
 .log-viewer { width: 100%; height: 100%; max-width: 1400px; display: flex; flex-direction: column; background: var(--bg-1); border: 1px solid var(--border-default); border-radius: 12px; box-shadow: var(--shadow-lg); overflow: hidden; }
@@ -373,13 +383,19 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .release-group-head { width: 100%; border: none; background: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: left; }
 .release-group-head:hover { background: #f8fafc; }
 .release-group-title { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; font-size: 14px; font-weight: 700; color: #1e293b; }
-.release-group-stats { color: #64748b; font-size: 12px; white-space: nowrap; }
+.release-group-stats { color: #64748b; font-size: 12px; white-space: nowrap; text-align: right; }
 .release-group-settings { font-size: 11px; color: var(--fg-3); margin-top: 3px; }
 .release-empty { padding: 14px 16px; color: var(--fg-3); font-size: 13px; }
 @media (max-width: 680px) {
   .cmd-highlight-grid { grid-template-columns: 1fr; gap: 7px; }
-  .cmd-row { flex-direction: column; }
+  /* stacked: every part takes the row's width, so a long note/path wraps instead of widening the card */
+  .cmd-row { flex-direction: column; align-items: stretch; }
   .cmd-actions { width: 100%; justify-content: flex-start; }
+  /* task buttons stay small and in one row (the generic phone rule stretches main buttons) */
+  html[data-theme] .cmd-actions > :is(.add-btn, .back-btn) { width: auto; flex: none; min-height: 34px; height: 34px; padding: 0 12px; font-size: 13px; }
+  html[data-theme] .cmd-actions > .cmd-icon-btn { width: 34px; padding: 0; }
+  .release-group-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .release-group-stats { text-align: left; white-space: normal; }
 }
 
 /* Log list */
@@ -2472,85 +2488,105 @@ html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
                   </div>
                   <div class="release-group-settings">{{ group.settingsText }}</div>
                 </div>
-                <span class="release-group-stats">待 {{ group.pending }} / 暂停 {{ group.paused }} / 运行 {{ group.running }} / 完成 {{ group.done }}</span>
+                <span class="release-group-stats">{{ releaseGroupStatsText(group) }}</span>
               </button>
               <div v-show="isReleaseGroupOpen(group.key)">
-                <div v-for="(cmd, i) in group.commands" :key="cmd.id" class="cmd-row"
-                     :class="{
-                       'is-paused': cmd.paused,
-                       'is-dragging': draggedReleaseCommandId === cmd.id,
-                       'drop-before': dragOverReleaseCommandId === cmd.id && dragOverReleaseCommandPosition === 'before',
-                       'drop-after': dragOverReleaseCommandId === cmd.id && dragOverReleaseCommandPosition === 'after'
-                     }"
-                     :draggable="cmd.status !== 'running'"
-                     @dragstart="startReleaseCommandDrag($event, cmd)"
-                     @dragover.prevent="overReleaseCommandDrag($event, cmd)"
-                     @drop.prevent="dropReleaseCommand($event, cmd)"
-                     @dragend="endReleaseCommandDrag()">
-                  <div class="cmd-main">
-                    <div class="cmd-title">
-                      <span title="拖动可调整任务顺序；最新的在最上面，编号越小越先执行">☰ #{{ group.commands.length - i }}</span>
-                      <span class="cmd-status" :style="releaseCommandStatusStyle(cmd)">
-                        {{ releaseCommandStatusText(cmd) }}
-                      </span>
-                      <input v-if="cmd.status === 'pending' && cmd.paused"
-                             class="setting-input cmd-edit-note"
-                             v-model="releaseCommandDrafts[cmd.id].note"
-                             placeholder="备注（可选）" @click.stop>
-                      <span v-else class="cmd-code" :title="cmd.id">{{ cmd.note || cmd.id }}</span>
-                      <button v-if="releaseCommandAttachText(cmd)" class="cmd-attach-chip"
-                              :title="'单击复制：' + releaseCommandAttachText(cmd)"
-                              @click.stop="copyReleaseCommandAttach(cmd)">
-                        {{ releaseCommandAttachText(cmd) }}
-                      </button>
+                <!-- running and queued tasks first; finished ones fold into one line (newest first, 10 at a time) -->
+                <template v-for="row in releaseGroupRows(group)" :key="row.key">
+                  <button v-if="row.kind === 'finished'" type="button" class="cmd-fold" :aria-expanded="row.open ? 'true' : 'false'"
+                          @click="toggleReleaseFinished(group.key)">
+                    <span>{{ row.open ? '▾' : '▸' }} 已完成 {{ row.count }} 条</span>
+                    <span v-if="row.failed" class="cmd-fold-bad">失败 {{ row.failed }}</span>
+                  </button>
+                  <button v-else-if="row.kind === 'more'" type="button" class="cmd-fold cmd-fold-more" @click="showMoreReleaseFinished(group.key)">
+                    再显示 {{ Math.min(10, row.remaining) }} 条（还有 {{ row.remaining }} 条）
+                  </button>
+                  <div v-else class="cmd-row"
+                       :class="{
+                         'is-paused': row.cmd.paused,
+                         'is-open': releaseCmdExpanded(row.cmd),
+                         'is-dragging': draggedReleaseCommandId === row.cmd.id,
+                         'drop-before': dragOverReleaseCommandId === row.cmd.id && dragOverReleaseCommandPosition === 'before',
+                         'drop-after': dragOverReleaseCommandId === row.cmd.id && dragOverReleaseCommandPosition === 'after'
+                       }"
+                       :draggable="row.cmd.status !== 'running'"
+                       @dragstart="startReleaseCommandDrag($event, row.cmd)"
+                       @dragover.prevent="overReleaseCommandDrag($event, row.cmd)"
+                       @drop.prevent="dropReleaseCommand($event, row.cmd)"
+                       @dragend="endReleaseCommandDrag()">
+                    <div class="cmd-main">
+                      <div class="cmd-head" role="button" tabindex="0" :aria-expanded="releaseCmdExpanded(row.cmd) ? 'true' : 'false'"
+                           title="点击展开命令、进程和日志信息"
+                           @click="toggleReleaseCmd(row.cmd)" @keydown.enter.prevent="toggleReleaseCmd(row.cmd)">
+                        <div class="cmd-title">
+                          <span title="拖动可调整任务顺序；最新的在最上面，编号越小越先执行">☰ #{{ group.commands.length - row.index }}</span>
+                          <span class="cmd-status" :style="releaseCommandStatusStyle(row.cmd)">
+                            {{ releaseCommandStatusText(row.cmd) }}
+                          </span>
+                          <input v-if="row.cmd.status === 'pending' && row.cmd.paused"
+                                 class="setting-input cmd-edit-note"
+                                 v-model="releaseCommandDrafts[row.cmd.id].note"
+                                 placeholder="备注（可选）" @click.stop @keydown.stop>
+                          <span v-else class="cmd-code" :title="row.cmd.id">{{ row.cmd.note || row.cmd.id }}</span>
+                        </div>
+                        <div class="cmd-summary">
+                          <span>{{ releaseCommandSummary(row.cmd) }}</span>
+                          <span class="cmd-chevron" aria-hidden="true">{{ releaseCmdExpanded(row.cmd) ? '收起' : '详情' }}</span>
+                        </div>
+                      </div>
+                      <div v-if="row.cmd.status === 'pending' && row.cmd.start_now_error" class="cmd-start-now-error">
+                        {{ row.cmd.start_now_error }}
+                      </div>
+                      <template v-if="releaseCmdExpanded(row.cmd)">
+                        <button v-if="releaseCommandAttachText(row.cmd)" class="cmd-attach-chip"
+                                :title="'单击复制：' + releaseCommandAttachText(row.cmd)"
+                                @click.stop="copyReleaseCommandAttach(row.cmd)">
+                          {{ releaseCommandAttachText(row.cmd) }}
+                        </button>
+                        <textarea v-if="row.cmd.status === 'pending' && row.cmd.paused"
+                                  class="setting-input cmd-text cmd-edit-text"
+                                  v-model="releaseCommandDrafts[row.cmd.id].command" @click.stop></textarea>
+                        <pre v-else class="cmd-text" :class="{'is-clamped': !releaseCmdFullText[row.cmd.id]}"
+                             :title="releaseCmdFullText[row.cmd.id] ? '' : '点击显示完整命令'"
+                             @click.stop="releaseCmdFullText[row.cmd.id] = !releaseCmdFullText[row.cmd.id]">{{ row.cmd.command }}</pre>
+                        <div class="cmd-meta">
+                          <span>目标 {{ releaseCommandTargetLabel(row.cmd.target_gpus) }} · </span>
+                          <span>启动 {{ releaseCommandLauncherLabel(row.cmd.launcher) }} · </span>
+                          <span v-if="row.cmd.pid">PID {{ row.cmd.pid }} · </span>
+                          <span v-if="row.cmd.pgid">PGID {{ row.cmd.pgid }} · </span>
+                          <span v-if="row.cmd.exit_code !== null && row.cmd.exit_code !== undefined">退出码 {{ row.cmd.exit_code }} · </span>
+                          <span v-if="row.cmd.trigger_gpu !== null && row.cmd.trigger_gpu !== undefined">GPU {{ row.cmd.trigger_gpu }} / {{ row.cmd.trigger_mem_mib }} MiB · </span>
+                          <span>{{ row.cmd.started_at || row.cmd.created_at || '未启动' }}</span>
+                          <span v-if="row.cmd.log_file"> · 日志 {{ row.cmd.log_file }}</span>
+                        </div>
+                      </template>
                     </div>
-                    <textarea v-if="cmd.status === 'pending' && cmd.paused"
-                              class="setting-input cmd-text cmd-edit-text"
-                              v-model="releaseCommandDrafts[cmd.id].command" @click.stop></textarea>
-                    <pre v-else class="cmd-text">{{ cmd.command }}</pre>
-                    <div class="cmd-meta">
-                      <span>目标 {{ releaseCommandTargetLabel(cmd.target_gpus) }} · </span>
-                      <span>启动 {{ releaseCommandLauncherLabel(cmd.launcher) }} · </span>
-                      <span v-if="cmd.pid">PID {{ cmd.pid }} · </span>
-                      <span v-if="cmd.pgid">PGID {{ cmd.pgid }} · </span>
-                      <span v-if="cmd.exit_code !== null && cmd.exit_code !== undefined">退出码 {{ cmd.exit_code }} · </span>
-                      <span v-if="cmd.trigger_gpu !== null && cmd.trigger_gpu !== undefined">GPU {{ cmd.trigger_gpu }} / {{ cmd.trigger_mem_mib }} MiB · </span>
-                      <span>{{ cmd.started_at || cmd.created_at || '未启动' }}</span>
-                      <span v-if="cmd.log_file"> · 日志 {{ cmd.log_file }}</span>
+                    <div class="cmd-actions">
+                      <template v-if="row.cmd.status === 'pending'">
+                        <button class="back-btn cmd-icon-btn" :disabled="releaseCommandMoveBlocked(group, row.index, -1) || isReleaseCommandBusy(row.cmd.id)"
+                                title="向上移动任务" aria-label="向上移动任务" @click="moveReleaseCommand(row.cmd, -1)">↑</button>
+                        <button class="back-btn cmd-icon-btn" :disabled="releaseCommandMoveBlocked(group, row.index, 1) || isReleaseCommandBusy(row.cmd.id)"
+                                title="向下移动任务" aria-label="向下移动任务" @click="moveReleaseCommand(row.cmd, 1)">↓</button>
+                      </template>
+                      <button v-if="row.cmd.status === 'pending'" class="add-btn"
+                              :disabled="isReleaseCommandBusy(row.cmd.id) || releaseCommandStartNowBlocked(row.cmd)"
+                              :title="releaseCommandStartNowTitle(row.cmd)"
+                              @click="startReleaseCommandNow(row.cmd)">立即开始</button>
+                      <button v-if="row.cmd.status === 'pending'" class="back-btn"
+                              :disabled="isReleaseCommandBusy(row.cmd.id)" @click="toggleReleaseCommandPaused(row.cmd)">{{ row.cmd.paused ? '恢复' : '暂停' }}</button>
+                      <button v-if="row.cmd.status === 'pending' && row.cmd.paused && releaseCommandHasChanges(row.cmd)"
+                              class="add-btn" :disabled="isReleaseCommandBusy(row.cmd.id)" @click="saveEditReleaseCommand(row.cmd)">保存</button>
+                      <button v-if="row.cmd.log_file" class="back-btn" @click="openTaskLog(row.cmd)">日志</button>
+                      <button v-if="row.cmd.status === 'success' || row.cmd.status === 'failed'"
+                              class="back-btn" :disabled="isReleaseCommandBusy(row.cmd.id)" @click="requeueReleaseCommand(row.cmd.id)">重新排队</button>
+                      <button v-if="row.cmd.status === 'running'" class="back-btn"
+                              :disabled="isReleaseCommandBusy(row.cmd.id)" v-hold="() => cancelReleaseCommand(row.cmd.id)">终止</button>
+                      <button v-if="row.cmd.status !== 'running'" class="back-btn"
+                              :disabled="isReleaseCommandBusy(row.cmd.id)"
+                              v-hold="() => removeReleaseCommand(row.cmd.id)">删除</button>
                     </div>
-                    <div v-if="cmd.status === 'pending' && cmd.start_now_error" class="cmd-start-now-error">
-                      {{ cmd.start_now_error }}
-                    </div>
-                    <div v-if="cmd.log_file" class="cmd-log-row">
-                      <button class="back-btn" @click="openTaskLog(cmd)">查看日志</button>
-                    </div>
-                    <details v-if="cmd.log_tail" class="cmd-log-details">
-                      <summary>查看日志内容</summary>
-                      <pre class="cmd-log-tail">{{ cmd.log_tail }}</pre>
-                    </details>
                   </div>
-                  <div class="cmd-actions">
-                    <button class="back-btn" :disabled="releaseCommandMoveBlocked(group, i, -1) || isReleaseCommandBusy(cmd.id)"
-                            title="向上移动任务" @click="moveReleaseCommand(cmd, -1)">↑ 上移</button>
-                    <button class="back-btn" :disabled="releaseCommandMoveBlocked(group, i, 1) || isReleaseCommandBusy(cmd.id)"
-                            title="向下移动任务" @click="moveReleaseCommand(cmd, 1)">↓ 下移</button>
-                    <button v-if="cmd.status === 'pending'" class="add-btn"
-                            :disabled="isReleaseCommandBusy(cmd.id) || releaseCommandStartNowBlocked(cmd)"
-                            :title="releaseCommandStartNowTitle(cmd)"
-                            @click="startReleaseCommandNow(cmd)">立即开始</button>
-                    <button v-if="cmd.status === 'pending'" class="back-btn"
-                            :disabled="isReleaseCommandBusy(cmd.id)" @click="toggleReleaseCommandPaused(cmd)">{{ cmd.paused ? '恢复' : '暂停' }}</button>
-                    <button v-if="cmd.status === 'pending' && cmd.paused && releaseCommandHasChanges(cmd)"
-                            class="add-btn" :disabled="isReleaseCommandBusy(cmd.id)" @click="saveEditReleaseCommand(cmd)">保存</button>
-                    <button v-if="cmd.status === 'success' || cmd.status === 'failed'"
-                            class="back-btn" :disabled="isReleaseCommandBusy(cmd.id)" @click="requeueReleaseCommand(cmd.id)">重新排队</button>
-                    <button v-if="cmd.status === 'running'" class="back-btn"
-                            :disabled="isReleaseCommandBusy(cmd.id)" v-hold="() => cancelReleaseCommand(cmd.id)">终止</button>
-                    <button class="back-btn" :disabled="cmd.status === 'running' || isReleaseCommandBusy(cmd.id)"
-                            :style="cmd.status === 'running' ? 'opacity:.35;cursor:not-allowed' : ''"
-                            v-hold="() => removeReleaseCommand(cmd.id)">删除</button>
-                  </div>
-                </div>
+                </template>
               </div>
             </div>
           </template>
@@ -3830,6 +3866,9 @@ const vioranVm = createApp({
       loginRacks: Object.freeze(LOGIN_RACKS),
       loginShowPwd: false,
       loginShake: false,
+      releaseCmdOpen: {},
+      releaseCmdFullText: {},
+      releaseFinishedShown: {},
       aboutRepo: 'https://github.com/ecouus/vioran',
       aboutStarred: localStorage.getItem('vioran.about.starred') === '1',
       aboutPop: false,
@@ -4409,7 +4448,7 @@ const vioranVm = createApp({
             paused: 0,
             running: 0,
             done: 0,
-            settingsText: `${settings.mem_threshold_mib} MiB / ${settings.check_interval} 秒 / 首次发现后复核 ${settings.confirm_times} 次`,
+            settingsText: `${settings.mem_threshold_mib} MiB · ${settings.check_interval} 秒 · 复核 ${settings.confirm_times} 次`,
           });
         }
         return groups.get(key);
@@ -4454,7 +4493,7 @@ const vioranVm = createApp({
 	            paused: 0,
 	            running: 0,
 	            done: 0,
-	            settingsText: `${settings.mem_threshold_mib} MiB / ${settings.check_interval} 秒 / 首次发现后复核 ${settings.confirm_times} 次`,
+	            settingsText: `${settings.mem_threshold_mib} MiB · ${settings.check_interval} 秒 · 复核 ${settings.confirm_times} 次`,
 	          });
 	        }
 	        return groups.get(key);
@@ -6976,6 +7015,70 @@ const vioranVm = createApp({
       }
       // Shown newest first: moving up on screen means running later.
       await this.reorderReleaseCommand(cmd.id, target.id, direction < 0 ? 'after' : 'before');
+    },
+
+    // ── task list: running/queued first, finished folded; each task a short summary ──
+    releaseGroupStatsText(group) {
+      return [['排队', group.pending], ['暂停', group.paused], ['运行', group.running], ['完成', group.done]]
+        .filter(([, n]) => n).map(([label, n]) => `${label} ${n}`).join(' · ');
+    },
+    releaseGroupRows(group) {
+      const rows = [];
+      const finished = [];
+      group.commands.forEach((cmd, index) => {
+        if (cmd.status === 'success' || cmd.status === 'failed') finished.push({kind: 'cmd', key: cmd.id, cmd, index});
+        else rows.push({kind: 'cmd', key: cmd.id, cmd, index});
+      });
+      if (!finished.length) return rows;
+      const shown = this.releaseFinishedShown[group.key] || 0;
+      rows.push({kind: 'finished', key: 'finished:' + group.key, count: finished.length, open: shown > 0,
+                 failed: finished.filter(row => row.cmd.status === 'failed').length});
+      rows.push(...finished.slice(0, shown));
+      if (shown > 0 && finished.length > shown) rows.push({kind: 'more', key: 'more:' + group.key, remaining: finished.length - shown});
+      return rows;
+    },
+    toggleReleaseFinished(key) {
+      this.releaseFinishedShown = {...this.releaseFinishedShown, [key]: this.releaseFinishedShown[key] ? 0 : 10};
+    },
+    showMoreReleaseFinished(key) {
+      this.releaseFinishedShown = {...this.releaseFinishedShown, [key]: (this.releaseFinishedShown[key] || 0) + 10};
+    },
+    // A paused task is being edited, so its fields stay open.
+    releaseCmdExpanded(cmd) {
+      return !!this.releaseCmdOpen[cmd.id] || (cmd.status === 'pending' && !!cmd.paused);
+    },
+    toggleReleaseCmd(cmd) {
+      if (cmd.status === 'pending' && cmd.paused) return;
+      this.releaseCmdOpen = {...this.releaseCmdOpen, [cmd.id]: !this.releaseCmdOpen[cmd.id]};
+    },
+    parseTaskTime(value) {
+      const t = new Date(String(value || '').replace(' ', 'T')).getTime();
+      return Number.isFinite(t) ? t : null;
+    },
+    formatTaskDuration(ms) {
+      const minutes = Math.max(0, Math.round(ms / 60000));
+      if (minutes < 1) return '不到 1 分钟';
+      const d = Math.floor(minutes / 1440), h = Math.floor(minutes % 1440 / 60), m = minutes % 60;
+      if (d) return `${d} 天 ${h} 小时`;
+      if (h) return `${h} 小时 ${String(m).padStart(2, '0')} 分`;
+      return `${m} 分钟`;
+    },
+    // One line instead of the whole record: when it started and for how long, or how it ended.
+    releaseCommandSummary(cmd) {
+      const started = this.parseTaskTime(cmd.started_at);
+      const finished = this.parseTaskTime(cmd.finished_at);
+      const hhmm = value => String(value || '').slice(11, 16);
+      if (cmd.status === 'running') {
+        return started ? `${hhmm(cmd.started_at)} 开始 · 已运行 ${this.formatTaskDuration(Date.now() - started)}` : '运行中';
+      }
+      if (cmd.status === 'success' || cmd.status === 'failed') {
+        const parts = [cmd.status === 'success' ? '成功' : `失败 · 退出码 ${cmd.exit_code ?? '未知'}`];
+        if (started && finished) parts.push(`用时 ${this.formatTaskDuration(finished - started)}`);
+        if (cmd.finished_at) parts.push(`${String(cmd.finished_at).slice(5, 16)} 结束`);
+        return parts.join(' · ');
+      }
+      if (cmd.paused) return '已暂停，不会自动启动';
+      return cmd.created_at ? `排队中 · ${String(cmd.created_at).slice(5, 16)} 加入` : '排队中';
     },
 
     releaseCommandMoveBlocked(group, index, direction) {

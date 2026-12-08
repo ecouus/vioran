@@ -32,8 +32,8 @@ def test_task_polling_prevents_status_regression_and_double_actions():
     assert "if (this.currentTab === 'gpu')" in text
     assert "runReleaseCommandMutation" in text
     assert "finally {\n        this.setReleaseCommandBusy(key, false);" in text
-    assert "moveReleaseCommand(cmd, -1)" in text
-    assert "releaseCommandMoveBlocked(group, i, 1)" in text
+    assert "moveReleaseCommand(row.cmd, -1)" in text
+    assert "releaseCommandMoveBlocked(group, row.index, 1)" in text
 
 
 def test_login_distinguishes_bad_password_from_backend_failure():

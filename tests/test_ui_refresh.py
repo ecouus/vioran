@@ -128,7 +128,7 @@ def test_dashboard_rack_faceplate():
 def test_motion_hold_to_confirm_save_feedback_and_reduced_motion():
     # Destructive buttons must be held; a held press skips the browser dialog once.
     for action in ("clearEventLog()", "deleteServer(server)", "clearDeadPids()", "deleteArchive(a.filename)",
-                   "clearReleaseCommands('all')", "cancelReleaseCommand(cmd.id)", "applyBackupImport()"):
+                   "clearReleaseCommands('all')", "cancelReleaseCommand(row.cmd.id)", "applyBackupImport()"):
         assert f'v-hold="() => {action}"' in HTML
     assert "@click=\"clearEventLog()\"" not in HTML
     assert HTML.count('!this.askConfirm(') >= 8
@@ -242,3 +242,26 @@ def test_phone_shows_status_and_leaves_the_rest_for_when_it_matters():
     assert "'空闲'" not in HTML[HTML.index('class="gpu-card dash-gpu"'):HTML.index('class="gpu-card dash-gpu"') + 4000]
     # fresh data just says so; the clock time appears once it is stale
     assert "return age < 10 ? '刚刚更新' : `${age} 秒前更新`;" in HTML
+
+
+def test_task_queue_lists_running_and_queued_first_and_folds_finished():
+    pane = HTML[HTML.index('<div v-for="group in currentGpuReleaseCommandGroups"'):HTML.index('''<template v-else-if="gpuDetailTab === 'taskSettings'">''')]
+    # finished tasks fold into one line, shown 10 at a time
+    assert '<template v-for="row in releaseGroupRows(group)" :key="row.key">' in pane
+    assert '已完成 {{ row.count }} 条' in pane and '再显示 {{ Math.min(10, row.remaining) }} 条' in pane
+    assert "if (cmd.status === 'success' || cmd.status === 'failed') finished.push(" in HTML
+    # each task is a one-line summary; command, PIDs and log path open on click
+    assert '{{ releaseCommandSummary(row.cmd) }}' in pane
+    assert pane.index('<template v-if="releaseCmdExpanded(row.cmd)">') < pane.index('class="cmd-meta"')
+    assert "`${hhmm(cmd.started_at)} 开始 · 已运行 ${this.formatTaskDuration(Date.now() - started)}`" in HTML
+    assert ":class=\"{'is-clamped': !releaseCmdFullText[row.cmd.id]}\"" in pane
+    # one log button; arrows only for queued tasks
+    assert '查看日志内容' not in HTML and '>日志</button>' in pane
+    assert pane.index('<template v-if="row.cmd.status === \'pending\'">') < pane.index('aria-label="向上移动任务"')
+    # group stats and settings in the short form
+    assert '{{ releaseGroupStatsText(group) }}' in pane
+    assert "MiB · ${settings.check_interval} 秒 · 复核 ${settings.confirm_times} 次" in HTML
+    # phones: rows never get wider than the screen, buttons stay small
+    assert '.cmd-row { flex-direction: column; align-items: stretch; }' in HTML
+    assert '.cmd-actions > :is(.add-btn, .back-btn) { width: auto; flex: none;' in HTML
+    assert '.cmd-code { min-width: 0; font-size: 14px; color: var(--fg-1, #1e293b);' in HTML
