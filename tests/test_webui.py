@@ -197,6 +197,169 @@ def test_vendor_route_rejects_unknown_files(client):
     assert client.get('/vendor/unknown.js').status_code == 404
 
 
+@pytest.mark.parametrize('path', ['/', '/vendor/vue.global.prod.js'])
+def test_page_and_vendor_assets_are_gzipped_when_accepted(client, path):
+    plain = client.get(path)
+    assert plain.status_code == 200
+    assert 'Content-Encoding' not in plain.headers
+    assert 'Accept-Encoding' in plain.headers['Vary']
+
+    packed = client.get(path, headers={'Accept-Encoding': 'gzip, deflate, br'})
+    assert packed.status_code == 200
+    assert packed.headers['Content-Encoding'] == 'gzip'
+    assert 'Accept-Encoding' in packed.headers['Vary']
+    assert 'Accept-Ranges' not in packed.headers
+    body = packed.get_data()
+    assert int(packed.headers['Content-Length']) == len(body)
+    assert len(body) * 2 < len(plain.get_data())
+    assert gzip.decompress(body) == plain.get_data()
+
+    # A gzip body carries a weak ETag; revalidating with it still gets a 304.
+    etag = packed.headers['ETag']
+    assert etag.startswith('W/') and etag[2:] == plain.headers['ETag']
+    again = client.get(path, headers={'Accept-Encoding': 'gzip', 'If-None-Match': etag})
+    assert again.status_code == 304
+    assert again.get_data() == b''
+
+
+def test_gzip_cache_refreshes_when_file_changes(tmp_path):
+    from vioran import webui
+
+    target = tmp_path / 'page.html'
+    target.write_text('<p>old</p>' * 300)
+    first = webui._gzipped_file(str(target))
+    target.write_text('<p>new</p>' * 400)
+    second = webui._gzipped_file(str(target))
+    assert gzip.decompress(first) == b'<p>old</p>' * 300
+    assert gzip.decompress(second) == b'<p>new</p>' * 400
+    assert webui._gzipped_file(str(target)) is second
+
+
+def test_top_processes_ranks_then_details_only_the_winners(monkeypatch):
+    from types import SimpleNamespace
+    import psutil
+    from vioran import webui
+
+    detailed = []
+
+    class FakeProc:
+        def __init__(self, pid, rss_mib):
+            self.pid = pid
+            self.info = {'memory_info': SimpleNamespace(rss=rss_mib * 1024 * 1024)}
+
+        def as_dict(self, attrs):
+            detailed.append(self.pid)
+            if self.pid == 3:
+                raise psutil.NoSuchProcess(self.pid)
+            return {
+                'pid': self.pid, 'name': f'p{self.pid}', 'username': 'u',
+                'cmdline': ['run', str(self.pid)],
+                'memory_info': self.info['memory_info'], 'memory_percent': 1.0,
+            }
+
+    class FakeSampler:
+        def __init__(self):
+            self.asked = []
+
+        def percents(self, procs, cpu_count):
+            procs = list(procs)
+            self.asked.append([p.pid for p in procs])
+            # current usage falls as the pid grows; pid 20 has no reading yet
+            return {p.pid: float(100 - p.pid) for p in procs if p.pid != 20}
+
+    procs = [FakeProc(pid, rss_mib=pid * 10) for pid in range(1, 21)]
+    monkeypatch.setattr(psutil, 'process_iter', lambda attrs=None: iter(procs))
+
+    sampler = FakeSampler()
+    by_memory = webui._top_processes('memory', cpu_count=1, limit=3, sampler=sampler)
+    assert [r['pid'] for r in by_memory] == [20, 19, 18]
+    assert detailed == [20, 19, 18]
+    # Only the winners are sampled, and a process without a reading shows 0 %.
+    assert sampler.asked == [[20, 19, 18]]
+    assert [r['cpu_pct'] for r in by_memory] == [0.0, 81.0, 82.0]
+
+    detailed.clear()
+    by_cpu = webui._top_processes('cpu', cpu_count=1, limit=3, sampler=sampler)
+    # pid 3 vanished between ranking and reading details: the next one fills in
+    assert [r['pid'] for r in by_cpu] == [1, 2, 4]
+    assert detailed == [1, 2, 3, 4]
+    assert by_cpu[0] == {
+        'pid': 1, 'name': 'p1', 'user': 'u', 'cmd': 'run 1',
+        'cpu_pct': 99.0, 'rss_mib': 10, 'mem_pct': 1.0,
+    }
+
+
+class _FakeCpuProc:
+    """Stands in for psutil.Process.  CPU seconds grow at ``rate`` per second of
+    the fake clock, so ``rate=2`` on 4 cores is 50 % usage."""
+
+    def __init__(self, pid, create_time, rate, clock):
+        self.pid, self._create, self.rate, self._clock = pid, create_time, rate, clock
+        self._seconds, self._at = 0.0, clock['now']
+
+    def oneshot(self):
+        import contextlib
+        return contextlib.nullcontext()
+
+    def cpu_times(self):
+        from types import SimpleNamespace
+        self._seconds += self.rate * (self._clock['now'] - self._at)
+        self._at = self._clock['now']
+        return SimpleNamespace(user=self._seconds, system=0.0)
+
+    def create_time(self):
+        return self._create
+
+
+def _fake_clock(monkeypatch):
+    from vioran import webui
+
+    clock = {'now': 100.0, 'slept': 0.0}
+
+    def sleep(seconds):
+        clock['now'] += seconds
+        clock['slept'] += seconds
+
+    monkeypatch.setattr(webui.time, 'monotonic', lambda: clock['now'])
+    monkeypatch.setattr(webui.time, 'sleep', sleep)
+    return clock
+
+
+def test_cpu_sampler_reports_current_usage_between_readings(monkeypatch):
+    from vioran import webui
+
+    clock = _fake_clock(monkeypatch)
+    busy = _FakeCpuProc(1, 10.0, rate=2.0, clock=clock)
+    idle = _FakeCpuProc(2, 10.0, rate=0.0, clock=clock)
+    sampler = webui._CpuUsageSampler()
+
+    # First sight: read twice, PRIME_SECONDS apart.
+    assert sampler.percents([busy, idle], cpu_count=4) == {1: 50.0, 2: 0.0}
+    assert clock['slept'] == sampler.PRIME_SECONDS
+
+    # Next poll uses the reading kept from last time, with no extra wait, and
+    # reflects only what happened since then: busy calmed down, idle woke up.
+    busy.rate, idle.rate = 0.4, 4.0
+    clock['now'] += 5.0
+    assert sampler.percents([busy, idle], cpu_count=4) == {1: 10.0, 2: 100.0}
+    assert clock['slept'] == sampler.PRIME_SECONDS
+
+
+def test_cpu_sampler_does_not_reuse_a_recycled_pid(monkeypatch):
+    from vioran import webui
+
+    clock = _fake_clock(monkeypatch)
+    sampler = webui._CpuUsageSampler()
+    old = _FakeCpuProc(7, 10.0, rate=1.0, clock=clock)
+    assert sampler.percents([old], cpu_count=1) == {7: 100.0}
+
+    # Same pid, different process: it gets its own two readings.
+    clock['now'] += 5.0
+    new = _FakeCpuProc(7, 50.0, rate=0.25, clock=clock)
+    slept_before = clock['slept']
+    assert sampler.percents([new], cpu_count=1) == {7: 25.0}
+    assert clock['slept'] == slept_before + sampler.PRIME_SECONDS
+
 def test_index_contains_system_gauges(client):
     r = client.get('/')
     text = r.get_data(as_text=True)

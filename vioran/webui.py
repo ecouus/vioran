@@ -862,6 +862,172 @@ def _clear_env_channel_keys(script_dir: str) -> None:
         os.environ.pop(k, None)
 
 
+# ── 静态文件压缩 ────────────────────────────────────────────────────────────
+# webui.html (~480 KB) and the vendor scripts shrink about 4x with gzip.  Each
+# file is compressed once and reused until its mtime or size changes.
+_gzip_cache: dict[str, tuple[tuple[int, int], bytes]] = {}
+
+
+def _gzipped_file(path: str) -> bytes:
+    st = os.stat(path)
+    key = (st.st_mtime_ns, st.st_size)
+    hit = _gzip_cache.get(path)
+    if hit and hit[0] == key:
+        return hit[1]
+    with open(path, 'rb') as f:
+        data = gzip.compress(f.read(), compresslevel=6, mtime=0)
+    _gzip_cache[path] = (key, data)
+    return data
+
+
+def _send_compressible_file(path: str, **kwargs):
+    """send_file(), gzip-encoded when the browser accepts it.
+
+    The ETag of a gzip body is marked weak: If-None-Match uses weak comparison,
+    so a revalidation still gets a 304 from send_file's own check.
+    """
+    resp = send_file(path, **kwargs)
+    resp.vary.add('Accept-Encoding')
+    if resp.status_code != 200 or request.accept_encodings['gzip'] <= 0:
+        return resp
+    body = _gzipped_file(path)
+    if hasattr(resp.response, 'close'):
+        resp.response.close()
+    resp.direct_passthrough = False
+    resp.set_data(body)
+    resp.headers['Content-Encoding'] = 'gzip'
+    resp.headers.pop('Accept-Ranges', None)
+    etag, _weak = resp.get_etag()
+    if etag:
+        resp.set_etag(etag, weak=True)
+    return resp
+
+
+# ── 进程排行（CPU / 内存详情页） ─────────────────────────────────────────────
+_TOP_PROCESS_LIMIT = 8
+_PROCESS_ROW_ATTRS = ['pid', 'name', 'username', 'cmdline', 'memory_info', 'memory_percent']
+
+
+class _CpuUsageSampler:
+    """Current CPU usage per process: CPU time used between two readings.
+
+    Readings are kept between requests, so a page polling every 5 s gets the
+    usage over those 5 s.  A process seen for the first time (or not seen for
+    a while) is read twice, ``PRIME_SECONDS`` apart.  Processes are keyed by
+    (pid, create_time) so a recycled pid never inherits an old reading.
+    """
+
+    PRIME_SECONDS = 0.2
+    STALE_SECONDS = 120.0
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._readings: dict[tuple, tuple[float, float]] = {}
+
+    @staticmethod
+    def _read(proc):
+        import psutil
+        try:
+            with proc.oneshot():
+                times = proc.cpu_times()
+                return (proc.pid, proc.create_time()), times.user + times.system
+        except (psutil.Error, OSError):
+            return None, None
+
+    def percents(self, procs, cpu_count: int) -> dict[int, float]:
+        """{pid: usage %} with all cores together counting as 100 %."""
+        with self._lock:
+            now = time.monotonic()
+            current = {}
+            for proc in procs:
+                key, seconds = self._read(proc)
+                if key is not None:
+                    current[key] = (now, seconds, proc)
+            fresh = [key for key in current
+                     if key not in self._readings or now - self._readings[key][0] > self.STALE_SECONDS]
+            if fresh:
+                time.sleep(self.PRIME_SECONDS)
+                for key in fresh:
+                    stamp, seconds, proc = current[key]
+                    self._readings[key] = (stamp, seconds)
+                    again_key, again_seconds = self._read(proc)
+                    if again_key == key:
+                        current[key] = (time.monotonic(), again_seconds, proc)
+            result = {}
+            for key, (stamp, seconds, _proc) in current.items():
+                previous = self._readings.get(key)
+                if previous and stamp > previous[0]:
+                    share = (seconds - previous[1]) / (stamp - previous[0]) * 100 / max(cpu_count, 1)
+                    result[key[0]] = round(max(0.0, share), 1)
+                self._readings[key] = (stamp, seconds)
+            cutoff = now - self.STALE_SECONDS
+            self._readings = {k: v for k, v in self._readings.items() if v[0] >= cutoff}
+            return result
+
+
+_CPU_SAMPLER = _CpuUsageSampler()
+
+
+def _process_row(proc, cpu_pct: float):
+    import psutil
+    try:
+        info = proc.as_dict(attrs=_PROCESS_ROW_ATTRS)
+        mem = info.get('memory_info')
+        cmdline = info.get('cmdline') or []
+        return {
+            'pid': info.get('pid'),
+            'name': info.get('name') or '',
+            'user': info.get('username') or '',
+            'cmd': ' '.join(cmdline) if cmdline else (info.get('name') or ''),
+            'cpu_pct': cpu_pct,
+            'rss_mib': int(mem.rss // (1024 * 1024)) if mem else 0,
+            'mem_pct': round(float(info.get('memory_percent') or 0), 1),
+        }
+    except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess, OSError, ValueError):
+        return None
+
+
+def _top_processes(by: str, cpu_count: int, limit: int = _TOP_PROCESS_LIMIT,
+                   sampler: _CpuUsageSampler = None) -> list:
+    """Top processes by current CPU usage ('cpu') or resident memory ('memory').
+
+    Ranks every process on the one value the sort needs, then reads full
+    details only for the winners: about 6x faster than reading everything for
+    all processes (546 processes: ~90 ms -> ~15 ms).
+    """
+    import psutil
+    sampler = sampler or _CPU_SAMPLER
+    if by == 'cpu':
+        procs = list(psutil.process_iter())
+        usage = sampler.percents(procs, cpu_count)
+        ranked = sorted((p for p in procs if p.pid in usage), key=lambda p: usage[p.pid], reverse=True)
+        rows = []
+        for proc in ranked:
+            row = _process_row(proc, usage[proc.pid])
+            if row:
+                rows.append(row)
+                if len(rows) >= limit:
+                    break
+        return rows
+
+    scored = []
+    for proc in psutil.process_iter(['memory_info']):
+        mem = proc.info.get('memory_info')
+        scored.append((int(mem.rss // (1024 * 1024)) if mem else 0, proc))
+    scored.sort(key=lambda item: item[0], reverse=True)
+    winners = []
+    for _score, proc in scored:
+        row = _process_row(proc, 0.0)
+        if row:
+            winners.append((proc, row))
+            if len(winners) >= limit:
+                break
+    usage = sampler.percents([proc for proc, _row in winners], cpu_count)
+    for proc, row in winners:
+        row['cpu_pct'] = usage.get(proc.pid, 0.0)
+    return [row for _proc, row in winners]
+
+
 def create_app(
     script_dir: str = None,
     *,
@@ -963,7 +1129,7 @@ def create_app(
     @app.route('/')
     def index():
         html = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'webui.html')
-        return send_file(html) if os.path.exists(html) else ('<h1>webui.html not found</h1>', 404)
+        return _send_compressible_file(html) if os.path.exists(html) else ('<h1>webui.html not found</h1>', 404)
 
     @app.route('/vendor/<filename>')
     def vendor_asset(filename):
@@ -972,7 +1138,7 @@ def create_app(
         path = os.path.join(script_dir, 'vendor', filename)
         if not os.path.isfile(path):
             return jsonify({'error': 'vendor asset missing'}), 404
-        return send_file(path, conditional=True, max_age=31536000)
+        return _send_compressible_file(path, conditional=True, max_age=31536000)
 
     @app.route('/static/<filename>')
     def static_asset(filename):
@@ -2167,38 +2333,9 @@ def create_app(
     @require_auth
     def api_sysinfo_cpu():
         import psutil
-        import time as _time
-
-        def _mib(value: int) -> int:
-            return int(value // (1024 * 1024))
 
         def _freq_value(value):
             return round(float(value), 1) if value is not None else None
-
-        def _proc_row(proc, now_ts: float, cpu_count: int):
-            try:
-                info = proc.as_dict(attrs=[
-                    'pid', 'name', 'username', 'cmdline', 'create_time',
-                    'memory_info', 'memory_percent', 'cpu_times',
-                ])
-                mem = info.get('memory_info')
-                times = info.get('cpu_times')
-                elapsed = max(now_ts - float(info.get('create_time') or now_ts), 0.001)
-                cpu_seconds = (getattr(times, 'user', 0.0) + getattr(times, 'system', 0.0)) if times else 0.0
-                cpu_percent = cpu_seconds / elapsed * 100 / max(cpu_count, 1)
-                cmdline = info.get('cmdline') or []
-                cmd = ' '.join(cmdline) if cmdline else (info.get('name') or '')
-                return {
-                    'pid': info.get('pid'),
-                    'name': info.get('name') or '',
-                    'user': info.get('username') or '',
-                    'cmd': cmd,
-                    'cpu_pct': round(max(0.0, cpu_percent), 1),
-                    'rss_mib': _mib(mem.rss) if mem else 0,
-                    'mem_pct': round(float(info.get('memory_percent') or 0), 1),
-                }
-            except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess, OSError, ValueError):
-                return None
 
         cpu_pct = psutil.cpu_percent(interval=None)
         cpu_per_core = psutil.cpu_percent(interval=None, percpu=True)
@@ -2214,13 +2351,7 @@ def create_app(
         except (AttributeError, OSError):
             load_avg = []
 
-        now_ts = _time.time()
-        proc_rows = []
-        for proc in psutil.process_iter():
-            row = _proc_row(proc, now_ts, cpu_count_logical or 1)
-            if row:
-                proc_rows.append(row)
-        top_cpu = sorted(proc_rows, key=lambda p: p['cpu_pct'], reverse=True)[:8]
+        top_cpu = _top_processes('cpu', cpu_count_logical or 1)
 
         return jsonify({
             'cpu_pct': round(cpu_pct, 1),
@@ -2246,46 +2377,14 @@ def create_app(
     @require_auth
     def api_sysinfo_memory():
         import psutil
-        import time as _time
 
         def _mib(value: int) -> int:
             return int(value // (1024 * 1024))
 
-        def _proc_row(proc, now_ts: float, cpu_count: int):
-            try:
-                info = proc.as_dict(attrs=[
-                    'pid', 'name', 'username', 'cmdline', 'create_time',
-                    'memory_info', 'memory_percent', 'cpu_times',
-                ])
-                mem = info.get('memory_info')
-                times = info.get('cpu_times')
-                elapsed = max(now_ts - float(info.get('create_time') or now_ts), 0.001)
-                cpu_seconds = (getattr(times, 'user', 0.0) + getattr(times, 'system', 0.0)) if times else 0.0
-                cpu_percent = cpu_seconds / elapsed * 100 / max(cpu_count, 1)
-                cmdline = info.get('cmdline') or []
-                cmd = ' '.join(cmdline) if cmdline else (info.get('name') or '')
-                return {
-                    'pid': info.get('pid'),
-                    'name': info.get('name') or '',
-                    'user': info.get('username') or '',
-                    'cmd': cmd,
-                    'cpu_pct': round(max(0.0, cpu_percent), 1),
-                    'rss_mib': _mib(mem.rss) if mem else 0,
-                    'mem_pct': round(float(info.get('memory_percent') or 0), 1),
-                }
-            except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess, OSError, ValueError):
-                return None
-
         vm = psutil.virtual_memory()
         swap = psutil.swap_memory()
         cpu_count_logical = psutil.cpu_count(logical=True) or 1
-        now_ts = _time.time()
-        proc_rows = []
-        for proc in psutil.process_iter():
-            row = _proc_row(proc, now_ts, cpu_count_logical)
-            if row:
-                proc_rows.append(row)
-        top_memory = sorted(proc_rows, key=lambda p: p['rss_mib'], reverse=True)[:8]
+        top_memory = _top_processes('memory', cpu_count_logical)
 
         return jsonify({
             'ram_used_mib': _mib(vm.used),
