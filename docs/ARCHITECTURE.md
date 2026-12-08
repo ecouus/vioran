@@ -127,7 +127,7 @@ webui.html
 | `controller` | `vioran-controller.target` | monitor + WebUI |
 | `agent` | `vioran-agent.target` | monitor + Agent API |
 
-`manage.sh` 安装全部 service/target 模板，但只 enable 当前角色的 target。切换角色不会自动中断正在运行的进程，需要先停止全部服务再按新角色启动。用户级 systemd 不可用时，脚本使用 `runtime/*.pid` 和 `runtime/*.log` 回退。
+`manage.sh` 安装全部 service/target 模板，但只 enable 当前角色的 target。监控服务使用 `KillMode=process`：停止或重启时只给 monitor 本身发 SIGINT。monitor 以后台方式（detached）启动的任务和 `tmux wait-for` 等待进程都在它的 cgroup 里，默认的 control-group 会打断这些任务；等待进程又不响应 SIGINT，每次停止都会等满 `TimeoutStopSec`。重启后的 monitor 会重新接管运行中的任务，等待进程在任务结束时自行退出。切换角色不会自动中断正在运行的进程，需要先停止全部服务再按新角色启动。用户级 systemd 不可用时，脚本使用 `runtime/*.pid` 和 `runtime/*.log` 回退。
 
 ### 一键更新的数据边界
 

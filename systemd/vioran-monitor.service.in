@@ -13,6 +13,12 @@ ExecStart=__PYTHON_BIN__ __SCRIPT_DIR__/monitor.py
 Restart=on-failure
 RestartSec=5
 KillSignal=SIGINT
+# Stop only the monitor itself. Tasks it starts in the background ("detached")
+# and its "tmux wait-for" helpers live in this unit's cgroup; the default
+# (control-group) would interrupt those tasks on every restart, and the helpers
+# ignore SIGINT, so every stop also waited out TimeoutStopSec. A restarted
+# monitor picks running tasks up again; each helper exits when its task ends.
+KillMode=process
 SuccessExitStatus=130
 TimeoutStopSec=30
 

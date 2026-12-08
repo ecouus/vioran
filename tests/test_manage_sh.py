@@ -160,6 +160,16 @@ def test_systemd_targets_keep_controller_and_agent_services_separate():
     assert not (ROOT / 'systemd/vioran.target').exists()
 
 
+def test_stopping_the_monitor_leaves_its_tasks_running():
+    # The default KillMode (control-group) signals every process in the unit:
+    # background ("detached") tasks would be interrupted on each restart, and the
+    # tmux wait-for helpers ignore SIGINT, so each stop waited out the timeout.
+    monitor_unit = (ROOT / 'systemd/vioran-monitor.service.in').read_text()
+    settings = [line.strip() for line in monitor_unit.splitlines() if not line.lstrip().startswith('#')]
+    assert 'KillMode=process' in settings
+    assert 'KillSignal=SIGINT' in settings
+
+
 def test_installing_controller_units_stops_legacy_agent_api():
     result = _run_shell(r'''
         TMP="$(mktemp -d)"
