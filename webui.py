@@ -48,10 +48,13 @@ from release_commands import (
     NOTE_MAX_CHARS,
     make_release_command,
     now_text,
+    normalize_gpu_list,
     normalize_release_command_launcher,
     normalize_release_command_gpu_settings,
     normalize_release_commands,
+    release_command_occupies_gpu,
     release_command_safe_id,
+    release_command_settings_for_gpu,
     validate_release_command_gpu_settings,
 )
 from storage import (
@@ -260,6 +263,7 @@ _AGENT_PROXY_STATIC_PATHS = {
         'release-commands/pause',
         'release-commands/edit',
         'release-commands/reorder',
+        'release-commands/start-now',
         'log/clear',
         'notify/test',
         'settings',
@@ -1822,7 +1826,9 @@ def create_app(
             if target.get('status') == 'running':
                 raise _ConfigMutationError('任务正在运行，不能重新排队', 409)
             target.update({
-                'status': 'pending', 'paused': False, 'started_at': '', 'finished_at': '',
+                'status': 'pending', 'paused': False, 'start_now': False, 'start_now_gpu': None,
+                'start_now_error': '',
+                'started_at': '', 'finished_at': '',
                 'pid': None, 'pgid': None, 'terminal_session': '', 'terminal_pane': '',
                 'tmux_session': '', 'tmux_pane': '', 'zellij_session': '', 'zellij_pane': '',
                 'exit_code': None, 'exit_code_file': '', 'trigger_gpu': None, 'trigger_mem_mib': None,
@@ -1857,7 +1863,7 @@ def create_app(
                 raise _ConfigMutationError('只有运行中的任务可以终止', 409)
             signalled = _terminate_release_command(target)
             target.update({
-                'status': 'failed', 'cancelled': True,
+                'status': 'failed', 'cancelled': True, 'start_now': False, 'start_now_gpu': None,
                 'finished_at': now_text(), 'exit_code': None,
             })
             cfg['release_commands'] = queue
@@ -1893,6 +1899,9 @@ def create_app(
             if target.get('status') != 'pending':
                 raise _ConfigMutationError('只有待执行任务可以暂停或恢复', 409)
             target['paused'] = (not target.get('paused', False)) if requested is None else requested
+            if target['paused']:
+                target['start_now'] = False
+                target['start_now_gpu'] = None
             cfg['release_commands'] = queue
             return target['paused']
         try:
@@ -1908,6 +1917,102 @@ def create_app(
         )
         payload['paused'] = paused
         return jsonify(payload), status
+
+    @app.route('/api/release-commands/start-now', methods=['POST'])
+    @require_auth
+    def api_release_commands_start_now():
+        data = request.get_json(silent=True) or {}
+        command_id = str(data.get('id', '')).strip()
+        if not command_id:
+            return jsonify({'error': 'id required'}), 400
+        raw_gpu = data.get('gpu')
+        requested_gpu = None
+        if raw_gpu is not None and raw_gpu != '':
+            if isinstance(raw_gpu, bool):
+                return jsonify({'error': 'gpu must be a non-negative integer'}), 400
+            try:
+                requested_gpu = int(raw_gpu)
+            except (TypeError, ValueError):
+                return jsonify({'error': 'gpu must be a non-negative integer'}), 400
+            if requested_gpu < 0:
+                return jsonify({'error': 'gpu must be a non-negative integer'}), 400
+
+        gpu_mem_used = _query_gpu_memory_used()
+        if gpu_mem_used is None:
+            return jsonify({'error': '无法读取当前 GPU 显存，请确认 nvidia-smi 可用'}), 503
+
+        def mutate(cfg):
+            queue = normalize_release_commands(cfg.get('release_commands', []))
+            target = next((item for item in queue if item.get('id') == command_id), None)
+            if not target:
+                raise _ConfigMutationError('command not found', 404)
+            if target.get('status') != 'pending':
+                raise _ConfigMutationError('只有待执行任务可以立即开始', 409)
+
+            target_gpus = normalize_gpu_list(target.get('target_gpus', []))
+            if target_gpus:
+                launch_gpus = target_gpus
+                trigger_gpu = requested_gpu if requested_gpu in target_gpus else target_gpus[0]
+            elif requested_gpu is not None:
+                launch_gpus = [requested_gpu]
+                trigger_gpu = requested_gpu
+            else:
+                configured = normalize_gpu_list(cfg.get('gpus', []))
+                if not configured:
+                    raise _ConfigMutationError('未指定目标 GPU，无法立即开始', 400)
+                launch_gpus = [configured[0]]
+                trigger_gpu = configured[0]
+
+            running = [item for item in queue if item.get('status') == 'running']
+            for g in launch_gpus:
+                if any(release_command_occupies_gpu(item, g) for item in running):
+                    raise _ConfigMutationError(f'GPU {g} 上已有任务正在运行，无法立即开始', 409)
+
+            for g in launch_gpus:
+                if g not in gpu_mem_used:
+                    raise _ConfigMutationError(f'未检测到 GPU {g} 的实时显存信息，无法立即开始', 409)
+                threshold = release_command_settings_for_gpu(cfg, g)['mem_threshold_mib']
+                if gpu_mem_used[g] >= threshold:
+                    raise _ConfigMutationError(
+                        f'GPU {g} 当前显存 {gpu_mem_used[g]} MiB，未低于阈值 {threshold} MiB，无法立即开始',
+                        409,
+                    )
+
+            target['paused'] = False
+            target['start_now'] = True
+            target['start_now_gpu'] = trigger_gpu
+            target['start_now_error'] = ''
+            cfg['release_commands'] = queue
+            return launch_gpus
+
+        try:
+            launch_gpus = mutate_config_file(_config_path(script_dir), mutate)
+        except _ConfigMutationError as e:
+            return jsonify({'error': str(e)}), e.status
+
+        signal_result = _signal_vioran(script_dir, signal.SIGUSR2)
+        if not signal_result.get('sent'):
+            def revert(cfg):
+                queue = normalize_release_commands(cfg.get('release_commands', []))
+                for item in queue:
+                    if item.get('id') == command_id:
+                        item['start_now'] = False
+                        item['start_now_gpu'] = None
+                        break
+                cfg['release_commands'] = queue
+            try:
+                mutate_config_file(_config_path(script_dir), revert)
+            except Exception:
+                pass
+            return jsonify({'error': '监控服务未运行，无法立即启动任务'}), 409
+
+        gpu_text = ', '.join(f'GPU {g}' for g in launch_gpus)
+        return jsonify({
+            'ok': True,
+            'applied': True,
+            'launch_gpus': launch_gpus,
+            'message': f'已确认 {gpu_text} 空闲，任务正在立即启动',
+        }), 200
 
     @app.route('/api/release-commands/edit', methods=['POST'])
     @require_auth
@@ -3457,6 +3562,29 @@ def _process_cmdline(pid: int) -> str:
 def _is_project_monitor_process(script_dir: str, pid: int) -> bool:
     monitor_path = os.path.join(script_dir, 'monitor.py')
     return monitor_path in _process_cmdline(pid)
+
+
+def _query_gpu_memory_used() -> dict[int, int] | None:
+    """Query live GPU memory usage (MiB) via nvidia-smi. Returns None on failure."""
+    try:
+        result = subprocess.run(
+            ['nvidia-smi', '--query-gpu=index,memory.used', '--format=csv,noheader,nounits'],
+            capture_output=True, text=True, timeout=10,
+        )
+    except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
+        return None
+    if result.returncode != 0:
+        return None
+    mem_used: dict[int, int] = {}
+    for line in result.stdout.splitlines():
+        parts = [p.strip() for p in line.split(',')]
+        if len(parts) < 2 or not parts[0].isdigit():
+            continue
+        try:
+            mem_used[int(parts[0])] = int(parts[1])
+        except ValueError:
+            continue
+    return mem_used
 
 
 def _signal_vioran(script_dir: str, sig) -> dict:

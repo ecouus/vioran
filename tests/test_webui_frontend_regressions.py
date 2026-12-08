@@ -103,11 +103,15 @@ def test_controller_navigation_uses_home_with_nested_server_details():
     assert "{id:'gpu', label:'概览'}" not in tabs_block
     assert "{id:'pids', label:'PIDs'}" not in tabs_block
     assert "{id:'log', label:'日志'}" not in tabs_block
-    assert "[...this.tabs, {id:'servers', label:'服务器'}]" in text
-    assert "['overview', 'gpu', 'pids', 'log'].includes(this.currentTab)" in text
-    assert "openServerSection('pids')" in text
-    assert "openServerSection('log')" in text
-    assert '返回服务器概览' in text
+    # A controller has no top tabs: the brand goes home, the gear menu opens
+    # system settings, and the chosen server's pages live in the server bar.
+    assert '<div v-if="!controllerMode" class="tabs" ref="tabsBar">' in text
+    assert "@click=\"controllerMode && goAllServers()\"" in text
+    assert "switchTab('settings')\">" in text and '系统设置</button>' in text
+    assert "['overview', 'gpu', 'pids', 'log', 'serverSettings'].includes(this.currentTab)" in text
+    bar = text[text.index('class="crumbs server-bar" aria-label="当前服务器"'):text.index('<!-- ── Controller overview pane ── -->')]
+    for target in ("returnToServerOverview()", "openServerSection('pids')", "openServerSection('log')", "switchTab('serverSettings')"):
+        assert target in bar
     assert "await Promise.all([this.loadPids(), this.loadLog()]);" in text
 
 
@@ -179,7 +183,7 @@ def test_agent_confirmation_failure_keeps_pending_actions():
 
 def test_gpu_process_failure_does_not_hide_task_tabs():
     text = _html()
-    assert '<div class="detail-tabs">' in text
+    assert '<div class="detail-tabs" v-pill>' in text
     assert '<template v-else-if="gpuDetail">' not in text
     assert '任务队列和任务配置仍可正常使用' in text
     assert '实时进程刷新失败，当前显示上次成功数据' in text

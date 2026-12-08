@@ -1,20 +1,24 @@
 <!DOCTYPE html>
-<html lang="zh" data-theme="light" data-glass="off">
+<html lang="zh" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Vioran</title>
 <!-- Installable on the phone home screen (see /manifest.webmanifest and /sw.js). -->
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#11161e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e6e9ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16191c" media="(prefers-color-scheme: dark)">
+<script>
+/* Apply the saved light/dark choice before the first paint (Vue re-applies it on mount). */
+try { if (localStorage.getItem('vioran.theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Vioran">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <!-- Same mark as .brand-mark in the header. -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2311161e%27%2F%3E%3Cstop%20offset%3D%27.48%27%20stop-color%3D%27%2300355b%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%230071de%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2717%27%20fill%3D%27url%28%23g%29%27%2F%3E%3Ctext%20x%3D%2732%27%20y%3D%2743.5%27%20text-anchor%3D%27middle%27%20font-family%3D%27JetBrains%20Mono%2Cui-monospace%2CSF%20Mono%2CMenlo%2CConsolas%2Cmonospace%27%20font-size%3D%2732%27%20font-weight%3D%27800%27%20fill%3D%27%23fff%27%3ES%3C%2Ftext%3E%3Ccircle%20cx%3D%2748.0%27%20cy%3D%2748.0%27%20r%3D%277.5%27%20fill%3D%27%23ffffff%27%20fill-opacity%3D%27.72%27%2F%3E%3Ccircle%20cx%3D%2748.0%27%20cy%3D%2748.0%27%20r%3D%275.3%27%20fill%3D%27%23007424%27%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27b%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2333393f%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2317191c%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27m%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f4f6f8%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23cdd3d8%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275.5%27%20fill%3D%27url%28%23b%29%27%2F%3E%3Cg%20transform%3D%27translate%2812%2012%29%20scale%281.0%29%20translate%28-12%20-12%29%27%3E%3Crect%20x%3D%274%27%20y%3D%275%27%20width%3D%2716%27%20height%3D%275.6%27%20rx%3D%271.5%27%20fill%3D%27url%28%23m%29%27%2F%3E%3Crect%20x%3D%274%27%20y%3D%2713.4%27%20width%3D%2716%27%20height%3D%275.6%27%20rx%3D%271.5%27%20fill%3D%27url%28%23m%29%27%2F%3E%3Ccircle%20cx%3D%277.2%27%20cy%3D%277.8%27%20r%3D%271.15%27%20fill%3D%27%2334d17a%27%2F%3E%3Ccircle%20cx%3D%277.2%27%20cy%3D%2716.2%27%20r%3D%271.15%27%20fill%3D%27%2334d17a%27%2F%3E%3Cpath%20d%3D%27M11.6%206.9v1.8M13.4%206.9v1.8M15.2%206.9v1.8M17%206.9v1.8M11.6%2015.3v1.8M13.4%2015.3v1.8M15.2%2015.3v1.8M17%2015.3v1.8%27%20stroke%3D%27%237d868e%27%20stroke-width%3D%27.8%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <script src="/vendor/vue.global.prod.js"></script>
 <script src="/vendor/marked.min.js"></script>
 <script src="/vendor/purify.min.js"></script>
@@ -155,7 +159,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .gpu-chart-ranges { display: flex; gap: 6px; }
 .gpu-chart-ranges button { border: 1px solid var(--border-subtle); background: transparent; color: var(--fg-3); border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .gpu-chart-ranges button:hover, .gpu-chart-ranges button.active { background: var(--bg-3); color: var(--accent); border-color: var(--accent); }
-.gpu-chart-body { position: relative; width: 100%; min-height: 120px; }
+.gpu-chart-body { position: relative; width: 100%; min-height: 96px; }
 .gpu-chart-svg { display: block; width: 100%; touch-action: pan-y; user-select: none; }
 .gpu-chart-grid { stroke: var(--border-subtle); stroke-width: 1; }
 .gpu-chart-axis { fill: var(--fg-3); font-size: 10.5px; font-family: var(--font-mono); }
@@ -166,7 +170,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .gpu-chart-guide { stroke: var(--border-strong); stroke-width: 1; }
 .gpu-chart-tip { position: absolute; top: 4px; z-index: 2; pointer-events: none; background: var(--bg-1); border: 1px solid var(--border-strong); border-radius: 8px; padding: 6px 9px; font-size: 12px; line-height: 1.6; color: var(--fg-1); white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); }
 .gpu-chart-tip b { font-family: var(--font-mono); }
-.gpu-chart-empty { padding: 36px 8px; text-align: center; font-size: 13px; color: var(--fg-3); }
+.gpu-chart-empty { padding: 28px 8px; text-align: center; font-size: 13px; color: var(--fg-3); }
 .gpu-task-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid #f8fafc; }
 .gpu-task-title { font-size: 14px; font-weight: 700; color: #1e293b; }
 .gpu-task-sub { font-size: 12px; color: var(--fg-3); margin-top: 2px; }
@@ -227,6 +231,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .gpu-stuck-minutes { max-width: 160px; }
 .setting-row-toggle { display: flex; justify-content: space-between; align-items: center; }
 .settings-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 14px; align-items: start; }
+.settings-layout.single { grid-template-columns: minmax(0, 1fr); }
 .settings-nav { position: sticky; top: 100px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
 .settings-nav-btn { width: 100%; border: none; background: transparent; color: #64748b; border-radius: 8px; padding: 9px 10px; font-size: 13px; text-align: left; cursor: pointer; }
 .settings-nav-btn:hover, .settings-nav-btn.active { background: #f1f5f9; color: #2563eb; }
@@ -321,6 +326,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .cmd-log-details summary { cursor: pointer; color: var(--accent); }
 .cmd-log-tail { max-height: 260px; margin-top: 6px; padding: 10px; overflow: auto; white-space: pre-wrap; word-break: break-word; background: var(--bg-2); border: 1px solid var(--border-default); border-radius: 8px; font: 11px/1.5 var(--font-mono); }
 .cmd-log-row { margin-top: 8px; }
+.cmd-start-now-error { margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--warn-fg, #a15c00); }
 .log-viewer-mask { position: fixed; inset: 0; z-index: 70; background: rgba(15, 23, 42, .55); display: flex; align-items: center; justify-content: center; padding: 3vh 3vw; }
 .log-viewer { width: 100%; height: 100%; max-width: 1400px; display: flex; flex-direction: column; background: var(--bg-1); border: 1px solid var(--border-default); border-radius: 12px; box-shadow: var(--shadow-lg); overflow: hidden; }
 .log-viewer-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; border-bottom: 1px solid var(--border-default); }
@@ -727,49 +733,6 @@ body, .header, .tabs, .card, .sysinfo-card, .gpu-card, .login-card, .modal-box, 
 .app-footer-card a, .dl-btn { color: var(--accent); }
 .archive-del-btn { color: var(--danger-fg); border-color: color-mix(in oklab, var(--danger-fg) 28%, var(--border-default)); }
 .archive-del-btn:hover { background: var(--danger-bg); }
-[data-glass="on"] {
-  background:
-    radial-gradient(900px 600px at 8% -8%, oklch(82% 0.15 245 / .55), transparent 60%),
-    radial-gradient(800px 600px at 100% 12%, oklch(86% 0.13 200 / .50), transparent 62%),
-    radial-gradient(700px 500px at 30% 110%, oklch(88% 0.13 110 / .45), transparent 60%),
-    radial-gradient(900px 700px at 95% 100%, oklch(86% 0.14 30 / .45), transparent 60%),
-    var(--bg-0);
-  background-attachment: fixed;
-}
-[data-glass="on"][data-theme="dark"] {
-  background:
-    radial-gradient(900px 600px at 8% -8%, oklch(40% 0.18 245 / .65), transparent 60%),
-    radial-gradient(800px 600px at 100% 12%, oklch(38% 0.14 200 / .60), transparent 62%),
-    radial-gradient(700px 500px at 30% 110%, oklch(42% 0.16 110 / .55), transparent 60%),
-    radial-gradient(900px 700px at 95% 100%, oklch(40% 0.16 30 / .55), transparent 60%),
-    var(--bg-0);
-  background-attachment: fixed;
-}
-[data-glass="on"] body { background: transparent; }
-[data-glass="on"] .header, [data-glass="on"] .tabs {
-  background: color-mix(in oklab, var(--bg-0) 38%, transparent);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-}
-[data-glass="on"] .login-card, [data-glass="on"] .card, [data-glass="on"] .sysinfo-card, [data-glass="on"] .gpu-card, [data-glass="on"] .agent-window, [data-glass="on"] .modal-box, [data-glass="on"] .dropdown-menu, [data-glass="on"] .server-switcher-menu {
-  background: color-mix(in oklab, var(--bg-1) 58%, transparent);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-color: color-mix(in oklab, var(--fg-1) 12%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in oklab, white 42%, transparent), 0 8px 32px color-mix(in oklab, black 10%, transparent);
-}
-[data-glass="on"] .settings-nav {
-  background: color-mix(in oklab, var(--bg-1) 58%, transparent);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-color: color-mix(in oklab, var(--fg-1) 12%, transparent);
-}
-[data-glass="on"] .login-input, [data-glass="on"] .modal-input, [data-glass="on"] .add-input, [data-glass="on"] .setting-input, [data-glass="on"] .agent-input, [data-glass="on"] .dropdown-segment-btn {
-  background: color-mix(in oklab, var(--bg-1) 55%, transparent);
-  backdrop-filter: blur(12px) saturate(160%);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-}
-
 /* Controller / multi-server */
 .header > .brand-lockup { flex: 1 1 auto; overflow: hidden; }
 .header-actions { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; }
@@ -858,6 +821,11 @@ body, .header, .tabs, .card, .sysinfo-card, .gpu-card, .login-card, .modal-box, 
 }
 .server-switcher-rename:hover, .server-switcher-rename:focus-visible { background: var(--accent-bg); outline: none; }
 .server-switcher-rename:disabled { color: var(--fg-4); cursor: wait; }
+.server-switcher-header { border-bottom: 1px solid var(--border-subtle); margin-bottom: 6px; padding: 0 0 6px; }
+.server-switcher-home { width: 100%; min-height: 38px; display: flex; align-items: center; gap: 9px; padding: 0 12px; border: 0; border-radius: var(--radius-md);
+  background: transparent; color: var(--fg-1); font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+.server-switcher-home .ui-icon { width: 15px; height: 15px; color: var(--fg-3); }
+.server-switcher-home:hover, .server-switcher-home:focus-visible { background: var(--bg-3); outline: none; }
 .server-switcher-footer { border-top: 1px solid var(--border-subtle); margin-top: 6px; padding: 6px 4px 0; }
 .server-switcher-manage { width: 100%; min-height: 38px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--fg-2); font-size: 12px; cursor: pointer; }
 .server-switcher-manage:hover { background: var(--bg-3); color: var(--fg-1); }
@@ -1163,6 +1131,14 @@ body, .header, .tabs, .card, .sysinfo-card, .gpu-card, .login-card, .modal-box, 
 .crumb-chip b { color: var(--fg-1); font-family: var(--font-mono); margin-left: 2px; }
 .crumb-chip:hover { border-color: var(--border-strong); background: var(--bg-2); }
 .crumb-chip-warn { color: var(--warn-fg); }
+/* the server bar sits above the panes, on the same column */
+.server-bar { max-width: 1180px; margin: 0 auto; padding: 14px 20px 0; box-sizing: border-box; gap: 8px 12px; }
+.server-bar .server-switcher-trigger { font-size: 15px; font-weight: 700; }
+.server-bar .server-switcher-menu { left: 0; right: auto; }
+.server-bar + .pane, .server-bar ~ .pane.active { padding-top: 12px; }
+.card-header-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.brand-home { cursor: pointer; border-radius: 10px; }
+.brand-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .section-head .gpu-sample-status { margin-top: 0; cursor: help; }
 .section-gap { margin-top: 8px; }
@@ -1170,32 +1146,50 @@ body, .header, .tabs, .card, .sysinfo-card, .gpu-card, .login-card, .modal-box, 
 .sysinfo-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .sysinfo-more { color: var(--fg-3); font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 .sysinfo-card-link:hover .sysinfo-more { color: var(--accent); }
-.sysinfo-gauge-card { display: flex; flex-direction: column; align-items: stretch; padding: 10px 14px; }
-.sysinfo-gauge-card .sysinfo-label { margin-bottom: 2px; }
-.sysinfo-gauge { position: relative; width: 66px; max-width: 100%; aspect-ratio: 1; margin: 0 auto -6px; }
-.sysinfo-gauge svg { width: 100%; height: 100%; transform: rotate(135deg); }
-.sysinfo-gauge circle { fill: none; stroke-width: 10; stroke-linecap: round; }
-.gauge-track { stroke: var(--bg-3); stroke-dasharray: 75 100; }
-.gauge-fill { transition: stroke-dasharray .6s ease, stroke .3s; }
-.sysinfo-gauge.is-empty .gauge-fill { stroke-dasharray: 0 100 !important; }
-.gauge-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-.gauge-pct { font-size: 15px; font-weight: 700; color: var(--fg-1); font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
-.gauge-pct small { font-size: 9px; font-weight: 600; color: var(--fg-3); margin-left: 1px; }
+.sysinfo-gauge-card { display: flex; flex-direction: column; align-items: stretch; padding: 14px 16px 16px; }
+.sysinfo-meter-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.sysinfo-meter-v { font-size: 34px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; }
+.sysinfo-meter-v small { font-size: 15px; font-weight: 600; margin-left: 2px; }
+.sysinfo-meter-row .sysinfo-gauge-sub { padding-bottom: 5px; text-align: right; }
+.sysinfo-meter-bar { margin-top: 10px; }
+.dash-bar-fill.is-warm { background: var(--meter-warn); }
+.dash-bar-fill.is-hot { background: var(--meter-bad); }
+
+/* liquid figures: a dark copy of the number, cut off at a moving wave line,
+   sits on a pale copy; the wave stands at the value's level (--liq, 0..1) */
+@property --liq { syntax: '<number>'; inherits: true; initial-value: 0; }
+.liquid { position: relative; display: block; width: max-content; transition: --liq 1.1s cubic-bezier(.34, 1.3, .64, 1); }
+.liquid .liq-base { display: block; color: color-mix(in oklab, var(--fg-3) 62%, transparent); }
+.liquid .liq-fill {
+  position: absolute; inset: 0; color: var(--fg-1); pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' preserveAspectRatio='none'%3E%3Cpath d='M0 20 Q25 8 50 20 T100 20 V200 H0Z'/%3E%3C/svg%3E") repeat-x;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' preserveAspectRatio='none'%3E%3Cpath d='M0 20 Q25 8 50 20 T100 20 V200 H0Z'/%3E%3C/svg%3E") repeat-x;
+  -webkit-mask-size: .9em 2em; mask-size: .9em 2em;
+  /* the wave crest is .2em into the mask: empty sits under the digits, full over them */
+  --level: calc((.74 - var(--liq) * .8) * 1em);
+  -webkit-mask-position: 0 var(--level); mask-position: 0 var(--level);
+  animation: liq-wave 2.6s linear infinite;
+}
+.liquid .liq-fill small { color: inherit; }
+.liquid .liq-base small { color: inherit; }
+@keyframes liq-wave { to { -webkit-mask-position: .9em var(--level); mask-position: .9em var(--level); } }
+.liquid.is-warm .liq-fill { color: var(--meter-warn); }
+.liquid.is-hot .liq-fill { color: var(--meter-bad); }
 .disk-group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 16px; background: var(--bg-2); border-bottom: 1px solid var(--border-subtle); }
 .disk-group-title { font-size: 13px; font-weight: 700; color: var(--fg-1); }
 .disk-group-count { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--fg-3); }
 .disk-group-total { font-size: 12px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
-.sysinfo-gauge-warn { margin-top: 2px; text-align: center; font-size: 11px; font-weight: 600; color: #ef4444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sysinfo-gauge-sub { text-align: center; font-size: 12px; color: var(--fg-3); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sysinfo-gauge-warn { margin-top: 8px; font-size: 11px; font-weight: 600; color: #ef4444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sysinfo-gauge-sub { font-size: 12px; color: var(--fg-3); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 640px) {
   .sysinfo-gauge-card .sysinfo-more { display: none; }
-  .sysinfo-gauge-card .sysinfo-label { justify-content: center; margin-bottom: 2px; }
-  .sysinfo-gauge { width: 60px; margin-bottom: -6px; }
-  .sysinfo-gauge circle { stroke-width: 10; }
-  .gauge-pct { font-size: 13px; }
-  .gauge-pct small { font-size: 8px; }
+  .sysinfo-meter-row { flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 4px; }
+  .sysinfo-meter-v { font-size: 24px; }
+  .sysinfo-meter-v small { font-size: 12px; }
+  .sysinfo-meter-row .sysinfo-gauge-sub { padding-bottom: 0; text-align: left; }
+  .sysinfo-meter-bar { margin-top: 6px; }
   .sysinfo-gauge-sub, .sysinfo-gauge-warn { font-size: 10px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; }
-  .sysinfo-gauge-card { padding: 8px 4px; }
+  .sysinfo-gauge-card { padding: 10px 10px 12px; }
 }
 
 .gpu-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
@@ -1247,6 +1241,11 @@ body, .header, .tabs, .card, .sysinfo-card, .gpu-card, .login-card, .modal-box, 
 @media (max-width: 560px) {
   .crumb-current { font-size: 16px; }
   .crumb-actions { margin-left: 0; width: 100%; }
+  .server-bar { padding: 10px 12px 0; position: relative; }
+  :root:not(:has(.tabs)) { --tabbar-h: env(safe-area-inset-bottom, 0px); }
+  .server-bar .server-switcher { position: static; }
+  .server-bar .server-switcher-menu { left: 12px; right: 12px; top: 54px; width: auto; }
+  .server-sections .crumb-chip { flex: 1; text-align: center; padding: 7px 6px; }
   .overview-summary { gap: 6px 14px; }
   .controller-actions { width: 100%; }
   .controller-actions > button { flex: 1; min-height: 40px; padding: 8px 12px; font-size: 14px; }
@@ -1264,13 +1263,10 @@ body, .header, .tabs, .card, .sysinfo-card, .gpu-card, .login-card, .modal-box, 
 
 /* ── dashboard: sparklines, GPU cards, live indicators ── */
 body { font-variant-numeric: tabular-nums; }
-.gauge-pct, .dash-stat-v, .server-metric-value, .gpu-name { letter-spacing: -.02em; }
-.gauge-fill { transition: stroke-dasharray .8s cubic-bezier(.2,.8,.2,1); }
+.dash-stat-v, .server-metric-value, .gpu-name { letter-spacing: -.02em; }
 .card, .sysinfo-card, .gpu-card { border-radius: 14px; }
 .sysinfo-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--fg-3); }
-.sysinfo-gauge-card { position: relative; overflow: hidden; padding-bottom: 0; }
-.dash-spark.dash-gauge-spark { max-width: none; display: block; margin: 6px -14px 0; width: calc(100% + 28px); height: 28px; opacity: .9; }
-.sysinfo-gauge-card:has(.sysinfo-gauge-warn), .sysinfo-gauge-card:not(:has(.dash-gauge-spark)) { padding-bottom: 10px; }
+.sysinfo-gauge-card { position: relative; overflow: hidden; }
 
 .dash-live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; position: relative; }
 .dash-live::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: currentColor; animation: dash-ping 1.8s cubic-bezier(0,0,.2,1) infinite; }
@@ -1290,12 +1286,6 @@ body { font-variant-numeric: tabular-nums; }
 .dash-stat-abs { font-family: var(--font-mono); font-weight: 500; color: var(--fg-4); }
 .dash-stat-v { font-family: var(--font-mono); font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--fg-1); margin-top: 2px; }
 .dash-stat-v small { font-size: 14px; font-weight: 600; color: var(--fg-3); margin-left: 1px; }
-.dash-spark { display: block; width: 100%; height: 32px; margin-top: 6px; overflow: visible; }
-.dash-spark { background: linear-gradient(90deg, var(--border-strong) 50%, transparent 0) left bottom / 6px 1px repeat-x; }
-.dash-spark-line { fill: none; stroke: var(--accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.dash-spark-area { fill: color-mix(in oklab, var(--accent) 14%, transparent); stroke: none; }
-.dash-spark.is-mem .dash-spark-line { stroke: var(--ok-fg); }
-.dash-spark.is-mem .dash-spark-area { fill: color-mix(in oklab, var(--ok-fg) 14%, transparent); }
 .dash-bar { height: 4px; border-radius: 999px; background: var(--bg-3); margin-top: 12px; overflow: hidden; }
 .dash-bar-fill { height: 100%; border-radius: inherit; background: var(--ok-fg); transition: width .8s cubic-bezier(.2,.8,.2,1); }
 .dash-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 11.5px; color: var(--fg-3); }
@@ -1346,9 +1336,6 @@ body { font-variant-numeric: tabular-nums; }
 }
 [data-theme="dark"] .gpu-card:hover, [data-theme="dark"] .sysinfo-card-link:hover { background: linear-gradient(180deg, oklch(23.5% 0.028 255), oklch(19.5% 0.022 255)); }
 [data-theme="dark"] .dash-gpu.is-busy { box-shadow: inset 0 1px 0 oklch(100% 0 0 / .05), 0 0 0 1px color-mix(in oklab, var(--accent) 25%, transparent), 0 12px 40px -14px color-mix(in oklab, var(--accent) 55%, transparent); }
-[data-theme="dark"] .dash-spark-line { filter: drop-shadow(0 0 4px color-mix(in oklab, var(--accent) 60%, transparent)); }
-[data-theme="dark"] .dash-spark.is-mem .dash-spark-line { filter: drop-shadow(0 0 4px color-mix(in oklab, var(--ok-fg) 60%, transparent)); }
-[data-theme="dark"] .gauge-fill { filter: drop-shadow(0 0 4px oklch(100% 0 0 / .18)); }
 [data-theme="dark"] .dash-cmd, [data-theme="dark"] .server-metric { background: oklch(14% 0.02 255 / .7); }
 [data-theme="dark"] #app { position: relative; z-index: 1; }
 
@@ -1429,9 +1416,498 @@ body { font-variant-numeric: tabular-nums; }
 [data-theme="light"] .overview-summary .ok b { color: var(--ok-fg); text-shadow: none; }
 [data-theme="light"] .overview-summary .danger b { color: var(--danger-fg); text-shadow: none; }
 [data-theme="light"] .overview-summary .accent b { color: var(--accent); text-shadow: none; }
+
+/* ── Panel finish ──────────────────────────────────────────────────────
+   The whole UI drawn as rack hardware: a graphite finish with the lights
+   off (dark) and brushed silver with the lights on (light). Brushed-metal
+   header, recessed wells for inputs, raised keys for buttons, LED lamps,
+   LCD readouts. The project tokens below are remapped first so every older
+   rule follows. The pull cord is the only light/dark switch. */
+:root, [data-theme="light"] {
+  --bg-0: #e6e9ec; --bg-1: #f6f7f9; --bg-2: #eceff2; --bg-3: #dfe3e7; --bg-4: #d3d9de;
+  --fg-1: #14181c; --fg-2: #3b444c; --fg-3: #5f6a73; --fg-4: #9aa3ab;
+  --border-subtle: #e2e6ea; --border-default: #d3d9de; --border-strong: #b5bdc4;
+  --accent: #2a6a8e; --accent-fg: #ffffff; --accent-bg: rgba(42, 106, 142, .10); --accent-ring: rgba(42, 106, 142, .28);
+  --ok-fg: #178a42; --ok-bg: rgba(31, 180, 85, .13);
+  --warn-fg: #a86c06; --warn-bg: rgba(227, 163, 59, .16);
+  --danger-fg: #c8352a; --danger-bg: rgba(255, 90, 78, .12);
+  --info-fg: #2a6a8e; --info-bg: rgba(42, 106, 142, .10);
+  --shadow-sm: 0 1px 2px rgba(20, 30, 40, .08); --shadow-md: 0 2px 10px rgba(20, 30, 40, .10); --shadow-lg: 0 16px 40px rgba(20, 30, 40, .18);
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+
+  --steel: #2b3238; --lamp: #1fb455; --alarm: #d93a2f; --amber: #b7770c;
+  --metal-a: #fbfcfd; --metal-b: #eef1f4; --metal-c: #e3e7eb; --edge: #c9d0d6;
+  --ear-a: #e4e8ec; --ear-b: #d6dce1;
+  --screw-a: #ffffff; --screw-b: #aab3bb; --screw-c: #8d969e;
+  --well: #e4e8ec; --trough: #d9dee3; --led-off: #c3cad0;
+  --btn-a: #ffffff; --btn-b: #edf0f3; --btn-rim: #cdd4da; --btn-rim-hot: #a7b0b8;
+  --key-a: #3a434b; --key-b: #262c32; --key-fg: #f4f6f8; --key-rim: #1c2126;
+  --hi: rgba(255, 255, 255, .95); --hi-soft: rgba(255, 255, 255, .7);
+  --shade: rgba(20, 30, 40, .14); --drop: rgba(20, 30, 40, .12);
+  --lcd-bg: var(--well); --lcd-fg: var(--fg-2); --lcd-dim: var(--fg-3); --lcd-ok: #178a42; --lcd-bad: #a3251a;
+  --room: radial-gradient(ellipse 90% 60% at 50% -10%, #ffffff, #e6e9ec 70%);
+  --lamp-metal: #76736d; --shade-a: #ece9e5; --shade-b: #dcd8d3; --bulb: #ffcd38; --bulb-glow: 0 0 10px 3px rgba(255, 200, 60, .55); --glow-on: 1; --bead: #17191b; --lamp-drop: rgba(20, 30, 40, .2);
+}
+[data-theme="dark"] {
+  --bg-0: #16191c; --bg-1: #1b1f22; --bg-2: #202428; --bg-3: #2a2f34; --bg-4: #343a40;
+  --fg-1: #eef1f3; --fg-2: #c3cad0; --fg-3: #858f97; --fg-4: #66717a;
+  --border-subtle: #23282c; --border-default: #2c3237; --border-strong: #3d454c;
+  --accent: #8fc3de; --accent-fg: #0c1215; --accent-bg: rgba(143, 195, 222, .12); --accent-ring: rgba(143, 195, 222, .30);
+  --ok-fg: #4ade80; --ok-bg: rgba(74, 222, 128, .12);
+  --warn-fg: #e3a33b; --warn-bg: rgba(227, 163, 59, .14);
+  --danger-fg: #ff5a4e; --danger-bg: rgba(255, 90, 78, .14);
+  --info-fg: #9fc9e0; --info-bg: rgba(143, 195, 222, .12);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4); --shadow-md: 0 2px 10px rgba(0, 0, 0, .45); --shadow-lg: 0 16px 40px rgba(0, 0, 0, .6);
+
+  --steel: #d5dbe0; --lamp: #4ade80; --alarm: #ff5a4e; --amber: #f5b041;
+  --metal-a: #2a2f34; --metal-b: #23272b; --metal-c: #1e2226; --edge: #343a40;
+  --ear-a: #262b30; --ear-b: #1f2327;
+  --screw-a: #59626a; --screw-b: #2a2f34; --screw-c: #15181b;
+  --well: #1a1d20; --trough: #121517; --led-off: #3a4046;
+  --btn-a: #2c3237; --btn-b: #23282c; --btn-rim: #3a4148; --btn-rim-hot: #55606a;
+  --key-a: #e9edf0; --key-b: #c9d0d6; --key-fg: #14181c; --key-rim: #9aa3ab;
+  --hi: rgba(255, 255, 255, .08); --hi-soft: rgba(255, 255, 255, .05);
+  --shade: rgba(0, 0, 0, .5); --drop: rgba(0, 0, 0, .35);
+  --lcd-bg: linear-gradient(180deg, #0c1215, #0f171b); --lcd-fg: #9fc9e0; --lcd-dim: #7fa3b6; --lcd-ok: #4ade80; --lcd-bad: #ff5a4e;
+  --room: #16191c;
+  --lamp-metal: #5b646c; --shade-a: #3a4046; --shade-b: #2b3035; --bulb: #484d53; --bulb-glow: inset 0 1px 2px rgba(0, 0, 0, .45); --glow-on: 0; --bead: #c9d0d6; --lamp-drop: rgba(0, 0, 0, .45);
+}
+/* meters: steel when normal, amber and red as they fill (see barColor / meterLevel) */
+:root { --meter-ok: var(--steel); --meter-warn: var(--amber); --meter-bad: var(--alarm); }
+
+/* the room */
+html[data-theme] body { background: var(--room); background-color: var(--bg-0); background-attachment: fixed; }
+html[data-theme] body::before { display: none; }
+body { font-variant-numeric: tabular-nums; }
+
+/* header: the top of the rack, a brushed front panel with ears; a pendant lamp hangs left of the right ear */
+html[data-theme] .header {
+  background:
+    radial-gradient(circle at 12px 50%, var(--screw-a) 0 1.6px, var(--screw-b) 3px, var(--screw-c) 3.6px, transparent 4.2px),
+    radial-gradient(circle at calc(100% - 12px) 50%, var(--screw-a) 0 1.6px, var(--screw-b) 3px, var(--screw-c) 3.6px, transparent 4.2px),
+    linear-gradient(90deg, var(--ear-a), var(--ear-b)) left / 24px 100% no-repeat,
+    linear-gradient(270deg, var(--ear-a), var(--ear-b)) right / 24px 100% no-repeat,
+    linear-gradient(180deg, var(--metal-a) 0%, var(--metal-b) 55%, var(--metal-c) 100%);
+  border-bottom: 1px solid var(--edge);
+  box-shadow: inset 0 1px 0 var(--hi), inset 0 -1px 0 var(--shade), 0 6px 16px -12px var(--drop);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  padding-left: max(38px, env(safe-area-inset-left)); padding-right: max(84px, env(safe-area-inset-right));
+}
+.brand-core .brand-mark { background: linear-gradient(160deg, var(--key-a), var(--key-b)); color: var(--key-fg); box-shadow: inset 0 1px 0 var(--hi), 0 1px 2px var(--shade); }
+.brand-core .brand-mark::after { background: var(--lamp); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--lamp) 60%, transparent); }
+.brand-name-suffix { color: var(--fg-3); letter-spacing: .08em; }
+
+/* the live status reads off a small LCD */
+html[data-theme] .status-badge {
+  background: var(--lcd-bg); color: var(--lcd-ok); border-radius: 5px; padding: 5px 10px; font-weight: 600;
+  box-shadow: inset 0 1px 3px var(--shade), 0 1px 0 var(--hi-soft);
+}
+html[data-theme] .status-badge.offline { color: var(--lcd-bad); }
+.status-badge .dash-live { color: var(--lamp); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--lamp) 55%, transparent); }
+.status-badge.offline .dash-live { color: var(--alarm); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--alarm) 55%, transparent); }
+
+/* tabs: a row of keys; the pressed one is raised with a lamp beside its label */
+html[data-theme] .tabs { background: transparent; border-bottom: 0; height: auto; padding: 12px 24px 4px; gap: 8px; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-theme] .tab { border-bottom: 0; border-radius: 6px; padding: 7px 18px; min-width: 0; color: var(--fg-3); display: inline-flex; align-items: center; gap: 8px; transition: background-color .2s, color .2s, box-shadow .2s; }
+html[data-theme] .tab::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--led-off); box-shadow: inset 0 1px 1px var(--shade); flex: none; }
+html[data-theme] .tab:hover { color: var(--fg-1); }
+html[data-theme] .tab.active {
+  color: var(--fg-1); font-weight: 600;
+  background: linear-gradient(180deg, var(--btn-a), var(--btn-b));
+  box-shadow: inset 0 1px 0 var(--hi), 0 0 0 1px var(--btn-rim), 0 2px 6px var(--drop);
+}
+html[data-theme] .tab.active::before { background: var(--lamp); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--lamp) 55%, transparent); }
+
+/* panels: every card is a flat module with a fine highlight; headers are faceplates */
+html[data-theme] :is(.card, .sysinfo-card, .gpu-card, .login-card, .settings-nav, .agent-window) {
+  background: var(--bg-1); border: 1px solid var(--border-default); border-radius: 10px;
+  box-shadow: inset 0 1px 0 var(--hi-soft), 0 1px 2px var(--drop);
+}
+html[data-theme] :is(.gpu-card, .sysinfo-card-link, .server-overview-card):hover { background: var(--bg-1); border-color: var(--border-strong); box-shadow: inset 0 1px 0 var(--hi-soft), 0 6px 18px -8px var(--drop); }
+html[data-theme] :is(.card-header, .detail-header, .agent-window-header) {
+  background: linear-gradient(180deg, var(--metal-a), var(--metal-b) 60%, var(--metal-c));
+  border-bottom: 1px solid var(--edge);
+  box-shadow: inset 0 1px 0 var(--hi);
+}
+/* corner screws on the instrument modules */
+html[data-theme] :is(.dash-gpu, .sysinfo-gauge-card) {
+  --s: var(--screw-a) 0 1px, var(--screw-b) 2px, var(--screw-c) 2.6px, transparent 3px;
+  background:
+    radial-gradient(circle at 8px 8px, var(--s)), radial-gradient(circle at calc(100% - 8px) 8px, var(--s)),
+    radial-gradient(circle at 8px calc(100% - 8px), var(--s)), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), var(--s)),
+    var(--bg-1);
+}
+html[data-theme] .dropdown-menu, html[data-theme] .server-switcher-menu, html[data-theme] .modal-box {
+  background: var(--bg-1); border: 1px solid var(--border-default); box-shadow: inset 0 1px 0 var(--hi-soft), var(--shadow-lg);
+}
+
+/* figures: the platform face with tabular figures instead of the mono face */
+.dash-stat-v, .sysinfo-meter-v, .server-metric-value, .overview-stat b, .server-summary-value, .gpu-stat-value, .sysinfo-value {
+  font-family: var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+}
+.dash-stat-v { font-size: 34px; font-weight: 600; }
+
+/* meters sit in recessed troughs */
+html[data-theme] :is(.dash-bar, .bar-bg, .server-gpu-bar) { background: var(--trough); box-shadow: inset 0 1px 1px var(--shade); }
+.dash-bar { height: 6px; border-radius: 3px; }
+.dash-bar-fill, .server-gpu-fill { background: var(--steel); }
+
+/* readouts that are really little screens */
+html[data-theme] :is(.dash-cmd, .server-metric) { background: var(--well); border: 0; box-shadow: inset 0 1px 2px var(--shade), 0 1px 0 var(--hi-soft); }
+html[data-theme] .dash-temp { background: var(--lcd-bg); color: var(--lcd-fg); border-radius: 4px; box-shadow: inset 0 1px 2px var(--shade); }
+html[data-theme] .dash-temp.is-warm { color: var(--warn-fg); }
+html[data-theme] .dash-temp.is-hot { color: var(--lcd-bad); }
+.gpu-task-badge .dash-live { color: var(--lamp); }
+html[data-theme] .dash-gpu.is-busy { border-color: color-mix(in oklab, var(--lamp) 45%, var(--border-default)); }
+.dash-gpu.is-busy::before { background: linear-gradient(90deg, transparent, var(--lamp), transparent); }
+
+/* summary strip and rack faceplates use the same parts as the header */
+html[data-theme] .overview-summary {
+  background: var(--lcd-bg); border: 1px solid var(--edge); color: var(--lcd-dim);
+  box-shadow: inset 0 1px 3px var(--shade), 0 1px 0 var(--hi-soft);
+}
+html[data-theme] .overview-summary b { color: var(--lcd-fg); text-shadow: none; }
+html[data-theme] .overview-summary .ok b { color: var(--lcd-ok); }
+html[data-theme] .overview-summary .danger b { color: var(--lcd-bad); }
+html[data-theme] .overview-summary .accent b { color: var(--accent); }
+html[data-theme] .rack-unit {
+  background: linear-gradient(180deg, var(--metal-a), var(--metal-b) 55%, var(--metal-c));
+  box-shadow: inset 0 1px 0 var(--hi), inset 0 -1px 0 var(--shade), 0 0 0 1px var(--edge), 0 6px 14px -8px var(--drop);
+  color: var(--fg-2);
+}
+html[data-theme] .rack-ear { background: linear-gradient(90deg, var(--ear-a), var(--ear-b)); border-color: var(--edge); }
+html[data-theme] .rack-ear:last-child { background: linear-gradient(270deg, var(--ear-a), var(--ear-b)); }
+html[data-theme] .rack-ear i { background: radial-gradient(circle at 35% 30%, var(--screw-a), var(--screw-b) 70%); box-shadow: inset 0 0 0 1px var(--screw-c); }
+html[data-theme] .rack-plate { background: var(--lcd-bg); box-shadow: inset 0 1px 3px var(--shade), 0 1px 0 var(--hi-soft); }
+html[data-theme] .rack-plate b { color: var(--lcd-fg); }
+html[data-theme] .rack-plate small { color: var(--lcd-dim); }
+html[data-theme] .rack-vent { background: radial-gradient(circle, var(--screw-c) 1.3px, transparent 1.6px) 0 0 / 6px 6px; opacity: .8; }
+html[data-theme] .rack-bays { background: var(--trough); box-shadow: inset 0 1px 2px var(--shade); }
+html[data-theme] .rack-bay { background: var(--well); box-shadow: inset 0 1px 2px var(--shade); }
+html[data-theme] .rack-bay i { background: linear-gradient(0deg, color-mix(in oklab, var(--lamp) 75%, #000), var(--lamp)); box-shadow: 0 0 5px color-mix(in oklab, var(--lamp) 50%, transparent); }
+html[data-theme] .rack-bay.busy i { background: linear-gradient(0deg, color-mix(in oklab, var(--amber) 75%, #000), var(--amber)); box-shadow: 0 0 6px color-mix(in oklab, var(--amber) 55%, transparent); }
+html[data-theme] .rack-led { background: var(--led-off); }
+html[data-theme] .rack-led.pwr { background: var(--lamp); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--lamp) 55%, transparent); }
+html[data-theme] .rack-led.act { background: var(--amber); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--amber) 55%, transparent); }
+html[data-theme] .rack-unit.is-off .rack-led.pwr { background: var(--alarm); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--alarm) 60%, transparent); }
+html[data-theme] .rack-unit.is-off .rack-led.act, html[data-theme] .rack-unit.is-disabled .rack-led { background: var(--led-off); box-shadow: none; }
+html[data-theme] .rack-unit.is-off .rack-plate b, html[data-theme] .rack-unit.is-disabled .rack-plate b { color: var(--lcd-dim); }
+
+/* keys: secondary buttons are raised metal, the main action is a dark (or, lights off, pale) key */
+html[data-theme] :is(.back-btn, .pwd-btn, .logout-btn, .menu-btn, .agent-tool-btn, .dl-btn, .modal-cancel, .crumb-chip, .server-switcher-trigger, .agent-window-close, .channel-add, .add-channel-btn, .secret-toggle, .server-switcher-rename, .server-switcher-manage) {
+  background: linear-gradient(180deg, var(--btn-a), var(--btn-b)); border: 1px solid var(--btn-rim); color: var(--fg-1);
+  box-shadow: inset 0 1px 0 var(--hi), 0 1px 3px var(--drop);
+  transition: border-color .2s, box-shadow .2s, transform .12s;
+}
+html[data-theme] :is(.back-btn, .pwd-btn, .logout-btn, .menu-btn, .agent-tool-btn, .dl-btn, .modal-cancel, .crumb-chip, .server-switcher-trigger, .agent-window-close, .channel-add, .add-channel-btn, .secret-toggle, .server-switcher-rename, .server-switcher-manage):hover:not(:disabled) {
+  border-color: var(--btn-rim-hot); background: linear-gradient(180deg, var(--btn-a), var(--btn-b));
+}
+html[data-theme] :is(.login-btn, .add-btn, .save-btn, .modal-submit, .agent-send-btn, .proc-add-btn, .confirm-btn) {
+  background: linear-gradient(180deg, var(--key-a), var(--key-b)); color: var(--key-fg); border: 1px solid var(--key-rim);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 2px 6px var(--drop);
+  transition: filter .2s, transform .12s;
+}
+html[data-theme] :is(.login-btn, .add-btn, .save-btn, .modal-submit, .agent-send-btn, .proc-add-btn, .confirm-btn):hover:not(:disabled) { filter: brightness(1.08); }
+html[data-theme] :is(.back-btn, .pwd-btn, .logout-btn, .menu-btn, .dl-btn, .modal-cancel, .crumb-chip, .login-btn, .add-btn, .save-btn, .modal-submit, .agent-send-btn, .proc-add-btn, .confirm-btn):active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 1px 2px var(--shade); }
+
+/* inner tabs: keys in a well */
+html[data-theme] .detail-tab-btn { background: transparent; border-color: transparent; color: var(--fg-3); }
+html[data-theme] :is(.detail-tab-btn.active, .settings-nav-btn.active) { background: linear-gradient(180deg, var(--btn-a), var(--btn-b)); color: var(--fg-1); box-shadow: inset 0 1px 0 var(--hi), 0 0 0 1px var(--btn-rim), 0 1px 3px var(--drop); }
+html[data-theme] .settings-nav-btn:hover:not(.active), html[data-theme] .detail-tab-btn:hover:not(.active) { background: var(--bg-2); color: var(--fg-1); }
+
+/* fields are recessed wells */
+html[data-theme] :is(.login-input, .modal-input, .add-input, .setting-input, .agent-input, .log-search) {
+  background: var(--well); border: 1px solid var(--border-default); color: var(--fg-1);
+  box-shadow: inset 0 1px 2px var(--shade), 0 1px 0 var(--hi-soft);
+}
+html[data-theme] :is(.login-input, .modal-input, .add-input, .setting-input, .agent-input, .log-search):focus { border-color: var(--accent); box-shadow: inset 0 1px 2px var(--shade), 0 0 0 3px var(--accent-ring); }
+
+/* switches: a trough with a metal bead; on lights the trough */
+.toggle-slider { background: var(--trough); box-shadow: inset 0 1px 2px var(--shade), 0 1px 0 var(--hi-soft); }
+.toggle-slider::before { background: radial-gradient(circle at 38% 30%, #ffffff, #d4dadf 55%, #9aa4ad); box-shadow: 0 1px 3px var(--drop); }
+.toggle-switch input:checked + .toggle-slider { background: var(--lamp); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .25), 0 0 8px -1px color-mix(in oklab, var(--lamp) 60%, transparent); }
+
+/* badges and notices use the lamp colours */
+.server-presence-dot.online, .overview-stat.ok .overview-dot { background: var(--lamp); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--lamp) 50%, transparent); }
+.overview-stat.danger .overview-dot { background: var(--alarm); box-shadow: 0 0 6px 1px color-mix(in oklab, var(--alarm) 50%, transparent); }
+
+/* phone: the bottom key bar is a metal panel */
+@media (max-width: 560px) {
+  html[data-theme] .header { padding-left: max(30px, env(safe-area-inset-left)); padding-right: max(64px, env(safe-area-inset-right)); }
+  html[data-theme] .tabs, html[data-theme] .tabs.controller-tabs {
+    background: linear-gradient(180deg, var(--metal-a), var(--metal-b) 55%, var(--metal-c));
+    border-top: 1px solid var(--edge); box-shadow: inset 0 1px 0 var(--hi), 0 -6px 16px -12px var(--drop);
+    padding-top: 6px;
+  }
+  html[data-theme] .tabs .tab { padding: 5px 4px; gap: 2px; flex-direction: column; }
+  html[data-theme] .tabs .tab::before { display: none; }
+  html[data-theme] .tabs .tab.active { color: var(--fg-1); }
+  html[data-theme] .tabs .tab.active .tab-icon { color: var(--fg-1); filter: drop-shadow(0 0 0 transparent); }
+  html[data-theme] .tabs .tab.active .tab-label::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 14px; height: 3px; margin-left: -7px; border-radius: 2px; background: var(--lamp); box-shadow: 0 0 6px color-mix(in oklab, var(--lamp) 60%, transparent); }
+}
+
+/* early rules that still carried fixed light colours: follow the theme instead */
+.detail-tabs, .gpu-chart, .gpu-task-toolbar, .proc-table th, .tool-trace { border-color: var(--border-subtle); }
+.tool-step { border-left-color: var(--border-default); color: var(--fg-3); }
+.proc-table tr { border-color: var(--border-subtle); }
+.gpu-pct, .tag-found, .pending-action-badge { background: var(--accent-bg); color: var(--accent); }
+.tag-info { background: var(--bg-2); color: var(--fg-3); }
+.launcher-option { background: var(--bg-1); border-color: var(--border-default); color: var(--fg-3); }
+.launcher-option.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+.env-channel-item { background: var(--bg-2); border-color: var(--border-default); color: var(--fg-2); }
+.add-channel-btn { border-color: var(--border-strong); color: var(--fg-3); }
+.proc-add-btn:disabled { background: var(--bg-2); color: var(--fg-4); border-color: var(--border-default); box-shadow: none; }
+.pending-action-label code { background: var(--bg-2); }
+.agent-input-resize:hover { background: var(--bg-2); }
+.thinking-dots span { background: var(--fg-4); }
+.md-body th, .md-body td { border-color: var(--border-default); }
+.md-body th { background: var(--bg-2); }
+.md-body hr { border-top-color: var(--border-default); }
+.agent-launcher-activity, .agent-launcher-unread { border-color: var(--bg-1); }
+
+/* login: the console becomes a screen set in a metal bezel, the form a panel module */
+html[data-theme] .login-console-wrap { background: var(--room); background-color: var(--bg-0); color: var(--fg-1); }
+html[data-theme] .login-console-window {
+  border: 1px solid var(--edge); border-radius: 10px; background: linear-gradient(180deg, #0c1215, #0f171b);
+  box-shadow: 0 0 0 6px var(--metal-b), 0 0 0 7px var(--edge), 0 18px 40px -12px var(--drop);
+}
+html[data-theme] .login-console-bar { border-bottom: 1px solid #1d2a30; background: linear-gradient(180deg, #141c20, #0f1619); }
+html[data-theme] .login-console-dot { width: 7px; height: 7px; background: #4ade80; box-shadow: 0 0 6px 1px rgba(74, 222, 128, .55); }
+html[data-theme] .login-console-dot:nth-child(2) { background: #f5b041; box-shadow: 0 0 6px 1px rgba(245, 176, 65, .5); animation: rack-blink .9s steps(2, jump-none) infinite; }
+html[data-theme] .login-console-dot:nth-child(3) { background: #3a4046; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .5); }
+html[data-theme] .login-console-body { color: #7fa3b6; }
+html[data-theme] .login-console-row { border-bottom-color: rgba(127, 163, 182, .14); }
+html[data-theme] .login-console-row:first-child, html[data-theme] .login-console-row:last-child { color: #9fc9e0; }
+html[data-theme] .login-console-row strong { color: #e6f1f7; }
+html[data-theme] .login-console-row span:last-child { color: #4ade80; }
+html[data-theme] .login-console-card.login-card { background: var(--bg-1); color: var(--fg-1); border: 1px solid var(--border-default); border-radius: 10px; box-shadow: inset 0 1px 0 var(--hi-soft), 0 10px 30px -14px var(--drop); }
+html[data-theme] .login-console-card .brand-name { color: var(--fg-1); }
+html[data-theme] .login-console-card .brand-name-suffix { color: var(--fg-3); }
+html[data-theme] .login-console-card .login-sub { color: var(--fg-3); }
+html[data-theme] .login-console-title { color: var(--fg-1); font-weight: 650; }
+html[data-theme] .login-console-card .login-input { background: var(--well); border-color: var(--border-default); color: var(--fg-1); }
+html[data-theme] .login-console-card .login-input::placeholder { color: var(--fg-4); }
+html[data-theme] .login-console-card .login-input:focus { border-color: var(--accent); box-shadow: inset 0 1px 2px var(--shade), 0 0 0 3px var(--accent-ring); }
+html[data-theme] .login-console-card .login-btn { background: linear-gradient(180deg, var(--key-a), var(--key-b)); color: var(--key-fg); border: 1px solid var(--key-rim); font-weight: 650; }
+html[data-theme] .login-console-card .login-error { color: var(--danger-fg); }
+@media (max-width: 820px) { html[data-theme] .login-console-wrap { background: var(--room); background-color: var(--bg-0); } }
+
+/* the server bar's section keys: the current one stays pressed in, with its lamp lit */
+html[data-theme] .crumb-chip.active {
+  background: var(--well); color: var(--fg-1); border-color: var(--edge);
+  box-shadow: inset 0 1px 3px var(--shade), 0 1px 0 var(--hi-soft); transform: none;
+}
+html[data-theme] .crumb-chip.active::before {
+  content: ''; display: inline-block; width: 5px; height: 5px; margin-right: 6px; border-radius: 50%; vertical-align: 1px;
+  background: var(--lamp); box-shadow: 0 0 5px 1px color-mix(in oklab, var(--lamp) 55%, transparent);
+}
+.server-bar .status-badge { font-size: 12px; }
+
+/* icons: one line style everywhere (gear, menu, brand) */
+.ui-icon { width: 16px; height: 16px; flex: none; }
+html[data-theme] .menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 32px; padding: 0; }
+html[data-theme] .menu-btn .ui-icon { width: 17px; height: 17px; }
+html[data-theme] .dropdown-item { display: flex; align-items: center; gap: 10px; }
+html[data-theme] .dropdown-item .ui-icon { color: var(--fg-3); }
+html[data-theme] .dropdown-item.danger .ui-icon { color: currentColor; }
+html[data-theme] .brand-core .brand-mark { background: linear-gradient(180deg, #33393f, #17191c); border-color: rgba(0, 0, 0, .35); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 1px 3px var(--shade); }
+.brand-core .brand-mark::after { display: none; }
+.brand-glyph { width: 100%; height: 100%; }
+.brand-glyph .bg-unit { fill: #e6eaed; }
+.brand-glyph .bg-led { fill: #34d17a; }
+.brand-glyph .bg-vent { stroke: #7d868e; stroke-width: .8; stroke-linecap: round; fill: none; }
+.setting-row-save { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.setting-row-save > .notice-msg { align-self: stretch; }
+html[data-theme] .setting-row-save .save-btn { width: auto; margin: 0; padding: 9px 20px; font-size: 14px; border-radius: 10px; }
+
+/* ── motion ─────────────────────────────────────────────────────────────── */
+/* rolling numbers */
+.roll { display: inline-flex; height: 1em; line-height: 1; overflow: hidden; vertical-align: -.1em; font-variant-numeric: tabular-nums; }
+.roll-col { display: inline-block; height: 1em; }
+.roll-strip { display: flex; flex-direction: column; transition: transform .7s cubic-bezier(.2, .9, .25, 1); }
+.roll-strip > span { display: block; height: 1em; text-align: center; }
+
+/* hold to confirm: the button fills while held */
+.hold-able { position: relative; overflow: hidden; isolation: isolate; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.hold-able::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: color-mix(in oklab, var(--danger-fg) 26%, transparent);
+  transform: scaleX(0); transform-origin: left; transition: transform .22s ease-out;
+}
+.hold-able.holding::after { transform: scaleX(1); transition: transform var(--hold-ms, .9s) linear; }
+.hold-able.hold-done { animation: hold-pop .36s ease-out; }
+.hold-able.hold-nudge { animation: hold-nudge .42s ease-in-out; }
+@keyframes hold-pop { 40% { transform: scale(.95); } }
+@keyframes hold-nudge { 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(1px); } }
+
+/* save / copy: spinner, then a check in place of the label */
+.btn-state { position: relative; }
+.btn-state.is-busy, .btn-state.is-done { color: transparent !important; pointer-events: none; }
+.btn-state.is-busy::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border-radius: 50%; border: 2px solid var(--key-fg); border-right-color: transparent; animation: btn-spin .7s linear infinite;
+}
+.btn-state.is-done::after {
+  content: '✓ ' attr(data-done); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--key-fg); animation: done-pop .4s cubic-bezier(.2, 1.6, .4, 1);
+}
+@keyframes btn-spin { to { transform: rotate(1turn); } }
+@keyframes done-pop { from { opacity: 0; transform: scale(.6); } }
+.settings-savebar.saved .settings-savebar-dot { background: var(--ok-fg); }
+
+/* sliding pill: one raised key slides along a recessed track */
+.pill-track { position: relative; isolation: isolate; }
+.pill-track::before {
+  content: ''; position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none;
+  width: var(--pill-w, 0); height: var(--pill-h, 0); transform: translate(var(--pill-x, 0), var(--pill-y, 0)); opacity: var(--pill-o, 0);
+  border-radius: 8px; background: linear-gradient(180deg, var(--btn-a), var(--btn-b)); box-shadow: inset 0 1px 0 var(--hi), 0 0 0 1px var(--btn-rim), 0 1px 3px var(--drop);
+  transition: transform .4s cubic-bezier(.3, 1.25, .4, 1), width .4s cubic-bezier(.3, 1.25, .4, 1), height .3s, opacity .2s;
+}
+.pill-track.pill-instant::before { transition: none; }
+/* the server section switch glides more slowly, with a softer settle */
+.server-sections.pill-track::before { transition: transform .62s cubic-bezier(.25, 1.15, .35, 1), width .62s cubic-bezier(.25, 1.15, .35, 1), height .4s, opacity .3s; }
+/* the settings nav sticks to the top; keep that instead of the plain relative position */
+.settings-nav.pill-track { position: sticky; }
+html[data-theme] .pill-track > .active { background: transparent; box-shadow: none; border-color: transparent; }
+html[data-theme] .server-sections.pill-track { padding: 3px; gap: 2px; border-radius: 999px; background: var(--well); box-shadow: inset 0 1px 3px var(--shade), 0 1px 0 var(--hi-soft); }
+html[data-theme] .server-sections.pill-track::before { border-radius: 999px; }
+html[data-theme] .server-sections > .crumb-chip { background: transparent; border-color: transparent; box-shadow: none; }
+html[data-theme] .server-sections > .crumb-chip:hover:not(:disabled) { background: transparent; border-color: transparent; color: var(--fg-1); }
+html[data-theme] .launcher-options.pill-track { padding: 3px; gap: 3px; border-radius: 10px; background: var(--well); box-shadow: inset 0 1px 3px var(--shade); }
+html[data-theme] .launcher-options > .launcher-option { background: transparent; border-color: transparent; }
+html[data-theme] .launcher-options > .launcher-option.active { color: var(--fg-1); }
+
+/* menus grow out of the button that opened them */
+html[data-theme] .dropdown-menu.open { animation: pop-in .28s cubic-bezier(.2, 1.3, .4, 1); transform-origin: top right; }
+html[data-theme] .server-switcher-menu { animation: pop-in .28s cubic-bezier(.2, 1.3, .4, 1); transform-origin: top left; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-6px) scale(.94); } }
+
+/* a card opens into its page: only the frame grows; neither snapshot is
+   scaled. Short, and the two contents cross-fade right away so the frame is
+   never seen empty; the frame itself fades away at the end. */
+::view-transition-group(card-open) { animation-duration: .3s; animation-timing-function: cubic-bezier(.3, 0, .1, 1); }
+::view-transition-image-pair(card-open) {
+  overflow: hidden; border-radius: 14px; background: var(--bg-1);
+  box-shadow: 0 0 0 1px var(--border-default), 0 18px 48px -18px var(--drop);
+  animation: open-frame .3s cubic-bezier(.3, 0, .1, 1) both;
+}
+::view-transition-old(card-open), ::view-transition-new(card-open) {
+  inset: 0 auto auto 0; width: auto; height: auto; mix-blend-mode: normal;
+}
+::view-transition-old(card-open) { animation: open-out .15s ease-out both; }
+::view-transition-new(card-open) { animation: open-in .2s cubic-bezier(.2, .8, .2, 1) .04s both; }
+html.vt-open::view-transition-old(root) { animation: open-out .18s ease-out both; }
+html.vt-open::view-transition-new(root) { animation: open-root-in .18s ease-out both; }
+@keyframes open-root-in { from { opacity: 0; } }
+/* closing runs the other way and quicker; the frame only takes shape as it
+   leaves the page, and the card's content fades in while it shrinks */
+html.vt-close::view-transition-group(card-open) { animation-duration: .25s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+html.vt-close::view-transition-image-pair(card-open) { animation: close-frame .25s cubic-bezier(.4, 0, .2, 1) both; }
+html.vt-close::view-transition-old(card-open) { animation: open-out .12s ease-out both; }
+html.vt-close::view-transition-new(card-open) { animation: open-out .15s ease-in .06s reverse both; }
+@keyframes close-frame {
+  0% { border-radius: 0; background: transparent; box-shadow: 0 0 0 1px transparent; }
+  35%, 100% { border-radius: 14px; }
+}
+@keyframes open-frame { 0%, 70% { border-radius: 14px; } 100% { border-radius: 0; background: transparent; box-shadow: 0 0 0 1px transparent; } }
+@keyframes open-out { to { opacity: 0; } }
+@keyframes open-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* AI assistant */
+.agent-messages > :is(.msg-user, .msg-assistant, .msg-error):last-child,
+.agent-messages > :is(.msg-user, .msg-assistant, .msg-error):nth-last-child(2) { animation: msg-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes msg-in { from { opacity: 0; transform: translateY(8px); } }
+.thinking-label {
+  background: linear-gradient(90deg, var(--fg-3) 30%, var(--fg-1) 50%, var(--fg-3) 70%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+html[data-theme] .streaming-cursor { background: var(--accent); border-radius: 1px; animation: caret-pulse 1s ease-in-out infinite; }
+@keyframes caret-pulse { 50% { opacity: .15; } }
+.pending-card { animation: card-in .42s cubic-bezier(.2, 1.2, .4, 1) both, card-call 1.4s .45s ease-out 2; }
+@keyframes card-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+html[data-theme] .pending-card { background: color-mix(in oklab, var(--warn-fg) 9%, var(--bg-1)); border-color: color-mix(in oklab, var(--warn-fg) 42%, transparent); }
+html[data-theme] .pending-card-title { color: var(--warn-fg); }
+html[data-theme] .pending-card code { background: var(--bg-3); color: var(--fg-1); border: 1px solid var(--border-subtle); }
+html[data-theme] .pending-action-badge { background: var(--bg-3); color: var(--fg-2); }
+html[data-theme] .pending-action-item { border-bottom-color: color-mix(in oklab, var(--warn-fg) 18%, transparent); }
+@keyframes card-call { from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--warn-fg) 45%, transparent); } to { box-shadow: 0 0 0 10px transparent; } }
+.tool-step { animation: msg-in .26s cubic-bezier(.2, .8, .2, 1) both; }
+.tool-step:nth-child(2) { animation-delay: .04s; } .tool-step:nth-child(3) { animation-delay: .08s; } .tool-step:nth-child(4) { animation-delay: .12s; } .tool-step:nth-child(n+5) { animation-delay: .16s; }
+
+/* pull to refresh */
+.ptr {
+  position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 48px); z-index: 70; width: 36px; height: 36px; margin-left: -18px;
+  display: flex; align-items: center; justify-content: center; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(180deg, var(--btn-a), var(--btn-b)); box-shadow: 0 0 0 1px var(--btn-rim), 0 4px 12px var(--drop); color: var(--fg-3);
+  transform: translateY(calc(var(--ptr, 0px) - 44px)); opacity: var(--ptr-o, 0);
+  transition: transform .45s cubic-bezier(.3, 1.4, .4, 1), opacity .25s, color .2s;
+}
+.ptr svg { width: 18px; height: 18px; transform: rotate(var(--ptr-turn, 0deg)); }
+.ptr.pulling { transition: none; }
+.ptr.ready, .ptr.busy { color: var(--accent); }
+.ptr.busy svg { animation: btn-spin .7s linear infinite; }
+html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .roll-strip, .pill-track::before, .hold-able::after, .ptr { transition: none !important; }
+  .liquid { transition: none !important; }
+  .liquid .liq-fill { animation: none !important; }
+  .hold-able, .btn-state::after, .dropdown-menu.open, .server-switcher-menu, .agent-messages > *, .thinking-label,
+  .streaming-cursor, .pending-card, .tool-step, .ptr svg { animation: none !important; }
+  .thinking-label { color: var(--fg-3); background: none; }
+}
+
+/* ── pendant lamp: pull its cord and let go to switch the room light ── */
+@property --pull { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.lamp {
+  --w: 44px; --h: 21px; --wire: 11px; --b: 14px; --cx: 13px; --len: 44px; --bead-w: 10px; --bead-h: 22px;
+  position: fixed; top: env(safe-area-inset-top, 0px); right: 32px; z-index: 60;
+  width: var(--w); height: calc(var(--wire) + var(--h)); pointer-events: none; transform-origin: 50% 0;
+}
+.lamp.sway { animation: lamp-sway 1.4s cubic-bezier(.3, .2, .3, 1); }
+@keyframes lamp-sway { 20% { transform: rotate(-2.5deg); } 45% { transform: rotate(1.6deg); } 70% { transform: rotate(-.8deg); } }
+.lamp-glow {
+  position: absolute; left: 50%; top: calc(var(--wire) + var(--h) - var(--b) * 1.4); width: calc(var(--w) * 5); height: calc(var(--w) * 4.5); transform: translateX(-50%);
+  background: radial-gradient(ellipse 46% 52% at 50% 28%, rgba(255, 210, 90, .24), transparent 72%); opacity: var(--glow-on); transition: opacity .4s;
+}
+.lamp-wire { position: absolute; left: 50%; top: 0; width: 2px; height: var(--wire); margin-left: -1px; background: var(--lamp-metal); }
+.lamp-bulb {
+  position: absolute; left: 50%; top: calc(var(--wire) + var(--h) - var(--b) / 2); width: var(--b); height: var(--b); margin-left: calc(var(--b) / -2);
+  border-radius: 50%; background: var(--bulb); box-shadow: var(--bulb-glow); transition: background-color .35s, box-shadow .35s;
+}
+.lamp-shade {
+  position: absolute; left: 0; top: var(--wire); width: 100%; height: var(--h);
+  border-radius: 50% 50% 5px 5px / 100% 100% 5px 5px; background: linear-gradient(180deg, var(--shade-a), var(--shade-b));
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .06), 0 2px 4px var(--lamp-drop);
+}
+.lamp-shade::before { content: ''; position: absolute; left: 50%; top: -3px; width: 8px; height: 5px; margin-left: -4px; border-radius: 2px 2px 0 0; background: var(--lamp-metal); }
+.cord {
+  position: absolute; left: calc(50% + var(--cx) - 12px); top: calc(var(--wire) + var(--h) - 3px);
+  width: 24px; height: calc(var(--len) + var(--pull) + var(--bead-h) + 4px); padding: 0; border: 0; background: none;
+  pointer-events: auto; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; transform-origin: 50% 0;
+  transition: --pull .7s cubic-bezier(.3, 1.9, .45, .8);
+}
+.cord.held { cursor: grabbing; transition: none; }
+.cord-line { position: absolute; left: 50%; top: 0; width: 2px; height: calc(var(--len) + var(--pull)); margin-left: -1px; border-radius: 1px; background: var(--lamp-metal); }
+.cord-bead {
+  position: absolute; left: 50%; top: calc(var(--len) + var(--pull) - 1px); width: var(--bead-w); height: var(--bead-h); margin-left: calc(var(--bead-w) / -2);
+  border-radius: 999px; background: var(--bead); box-shadow: 0 2px 4px var(--lamp-drop), inset 0 1px 0 rgba(255, 255, 255, .18);
+  transition: transform .2s;
+}
+.cord:hover .cord-bead, .cord.held .cord-bead { transform: scale(1.08); }
+.cord:focus-visible { outline: none; }
+.cord:focus-visible .cord-bead { outline: 2px solid var(--accent); outline-offset: 3px; }
+.cord.swing { animation: cord-swing 1.1s cubic-bezier(.3, .2, .3, 1); }
+@keyframes cord-swing { 15% { transform: rotate(5deg); } 35% { transform: rotate(-3.5deg); } 55% { transform: rotate(2deg); } 75% { transform: rotate(-1deg); } }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+@media (max-width: 560px) { .lamp { --w: 28px; --h: 14px; --wire: 6px; --b: 10px; --cx: 9px; --len: 38px; --bead-w: 8px; --bead-h: 17px; right: 28px; } }
+@media (prefers-reduced-motion: reduce) { .cord, .cord-bead, .lamp-bulb, .lamp-glow { transition: none; } .cord.swing, .lamp.sway { animation: none; } }
 </style>
 </head>
 <body>
+<div id="ptr" class="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
+<div id="lamp" class="lamp"><span class="lamp-glow"></span><span class="lamp-wire"></span><span class="lamp-bulb"></span><span class="lamp-shade"></span><button id="cord" class="cord" type="button" aria-pressed="false" aria-label="开灯" title="拉一下开关灯"><span class="cord-line"></span><span class="cord-bead"></span></button></div>
 <div id="app">
 
 <!-- ── Login ─────────────────────────────────────── -->
@@ -1458,7 +1934,7 @@ body { font-variant-numeric: tabular-nums; }
       <div class="login-brand">
         <div class="brand-lockup brand-core">
           <div class="brand-mark" aria-hidden="true">
-            <span class="brand-mark-text">S</span>
+            <svg class="brand-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect class="bg-unit" x="4" y="5" width="16" height="5.6" rx="1.5"/><rect class="bg-unit" x="4" y="13.4" width="16" height="5.6" rx="1.5"/><circle class="bg-led" cx="7.2" cy="7.8" r="1.15"/><circle class="bg-led" cx="7.2" cy="16.2" r="1.15"/><path class="bg-vent" d="M11.6 6.9v1.8M13.4 6.9v1.8M15.2 6.9v1.8M17 6.9v1.8M11.6 15.3v1.8M13.4 15.3v1.8M15.2 15.3v1.8M17 15.3v1.8"/></svg>
           </div>
           <div class="brand-copy">
             <div class="brand-name">
@@ -1489,9 +1965,12 @@ body { font-variant-numeric: tabular-nums; }
   </div>
 
   <div class="header">
-    <div class="brand-lockup brand-core">
+    <div class="brand-lockup brand-core" :class="{'brand-home': controllerMode}"
+         :role="controllerMode ? 'link' : null" :tabindex="controllerMode ? 0 : null"
+         :title="controllerMode ? '回到全部服务器' : null"
+         @click="controllerMode && goAllServers()" @keydown.enter="controllerMode && goAllServers()">
       <div class="brand-mark" aria-hidden="true">
-        <span class="brand-mark-text">S</span>
+        <svg class="brand-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect class="bg-unit" x="4" y="5" width="16" height="5.6" rx="1.5"/><rect class="bg-unit" x="4" y="13.4" width="16" height="5.6" rx="1.5"/><circle class="bg-led" cx="7.2" cy="7.8" r="1.15"/><circle class="bg-led" cx="7.2" cy="16.2" r="1.15"/><path class="bg-vent" d="M11.6 6.9v1.8M13.4 6.9v1.8M15.2 6.9v1.8M17 6.9v1.8M11.6 15.3v1.8M13.4 15.3v1.8M15.2 15.3v1.8M17 15.3v1.8"/></svg>
       </div>
       <div class="brand-copy">
         <div class="brand-name">
@@ -1500,77 +1979,21 @@ body { font-variant-numeric: tabular-nums; }
         <div class="header-host brand-host-line">
           <span class="brand-edition">{{ controllerMode ? 'Control Plane' : 'Local Control' }}</span>
           <span class="brand-host-sep">·</span>
-          <span class="brand-host-text">机器: {{ controllerMode ? selectedServerName : hostname }}</span>
+          <span class="brand-host-text">{{ controllerMode ? '主控: ' + controllerHostname : '机器: ' + hostname }}</span>
         </div>
       </div>
     </div>
     <div class="header-actions">
-      <div v-if="controllerMode" ref="serverSwitcher" class="server-switcher" :class="{open: serverSwitcherOpen}">
-        <span class="server-switcher-label">目标服务器</span>
-        <button class="server-switcher-trigger" type="button"
-                :disabled="serversLoading && !servers.length"
-                :aria-expanded="serverSwitcherOpen ? 'true' : 'false'"
-                aria-haspopup="listbox"
-                :title="selectedServer ? selectedServer.name : '选择目标服务器'"
-                @click="serverSwitcherOpen = !serverSwitcherOpen">
-          <span class="server-presence-dot"
-                :class="{online: selectedServer?.online, loading: serversLoading}"
-                aria-hidden="true"></span>
-          <span class="server-switcher-name">{{ serversLoading && !selectedServer ? '正在加载服务器…' : selectedServerName }}</span>
-          <span class="server-switcher-caret" aria-hidden="true">▼</span>
-        </button>
-        <div v-if="serverSwitcherOpen" class="server-switcher-menu" role="listbox" aria-label="目标服务器">
-          <div v-if="serversLoading" class="server-switcher-message" role="status">正在刷新服务器状态…</div>
-          <div v-else-if="!servers.length" class="server-switcher-message">暂无可用服务器</div>
-          <div v-for="server in servers" :key="server.server_id"
-               class="server-switcher-option-row"
-               :class="{selected: server.server_id === selectedServerId}">
-            <button type="button" class="server-switcher-option" role="option"
-                    :aria-selected="server.server_id === selectedServerId ? 'true' : 'false'"
-                    :disabled="!server.enabled"
-                    :title="server.name"
-                    @click="selectServerFromSwitcher(server)">
-              <span class="server-presence-dot" :class="{online: server.online}" aria-hidden="true"></span>
-              <span class="server-switcher-option-copy">
-                <span class="server-switcher-option-name">{{ server.name }}</span>
-                <span class="server-switcher-option-meta">{{ server.local ? '本机' : (server.url || server.server_id) }} · {{ !server.enabled ? '已禁用' : (server.online ? '在线' : '离线') }}</span>
-              </span>
-            </button>
-            <button type="button" class="server-switcher-rename"
-                    :disabled="serverActionBusy[server.server_id] === 'rename'"
-                    :aria-label="`重命名 ${server.name}`"
-                    @click="renameServer(server)">
-              {{ serverActionBusy[server.server_id] === 'rename' ? '保存中' : '重命名' }}
-            </button>
-          </div>
-          <div class="server-switcher-footer">
-            <button type="button" class="server-switcher-manage" @click="openServerManagement()">管理服务器…</button>
-          </div>
-        </div>
-      </div>
-      <span class="status-badge" :class="{offline: !targetRunning}" :title="lastRefreshTitle">
+      <span v-if="!controllerMode" class="status-badge" :class="{offline: !targetRunning}" :title="lastRefreshTitle">
         <i class="dash-live"></i>{{ targetStatusText.replace(/^[●○]\s*/, '') }}
       </span>
       <div class="dropdown" ref="headerDropdown">
-        <button class="menu-btn" @click="dropdownOpen = !dropdownOpen" title="操作菜单">⚙</button>
+        <button class="menu-btn" @click="dropdownOpen = !dropdownOpen" title="操作菜单" aria-label="操作菜单"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <div class="dropdown-menu" :class="{open: dropdownOpen}">
-          <div class="dropdown-section">
-            <div class="dropdown-section-label">明暗</div>
-            <div class="dropdown-segment">
-              <button class="dropdown-segment-btn" :class="{active: uiTheme === 'light'}" @click="setUiTheme('light')">Light</button>
-              <button class="dropdown-segment-btn" :class="{active: uiTheme === 'dark'}" @click="setUiTheme('dark')">Dark</button>
-            </div>
-          </div>
-          <div class="dropdown-section">
-            <div class="dropdown-section-label">风格</div>
-            <div class="dropdown-segment">
-              <button class="dropdown-segment-btn" :class="{active: uiSurface === 'solid'}" @click="setUiSurface('solid')">Solid</button>
-              <button class="dropdown-segment-btn" :class="{active: uiSurface === 'glass'}" @click="setUiSurface('glass')">Glass</button>
-            </div>
-          </div>
-          <button class="dropdown-item" @click="dropdownOpen=false; pwdModalOpen=true">🔑 修改密码</button>
-          <button class="dropdown-item" @click="dropdownOpen=false; sendTestNotify()">🔔 测试通知</button>
-          <button class="dropdown-item danger" @click="dropdownOpen=false; doLogout()">退出登录</button>
+          <button v-if="controllerMode" class="dropdown-item" @click="dropdownOpen=false; switchTab('settings')"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></svg>系统设置</button>
+          <button class="dropdown-item" @click="dropdownOpen=false; pwdModalOpen=true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 19 4"/><path d="m15.5 7.5 2.5 2.5"/><path d="m18 5 2 2"/></svg>修改密码</button>
+          <button v-if="!controllerMode" class="dropdown-item" @click="dropdownOpen=false; sendTestNotify()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>测试通知</button>
+          <button class="dropdown-item danger" @click="dropdownOpen=false; doLogout()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>退出登录</button>
         </div>
       </div>
     </div>
@@ -1587,7 +2010,7 @@ body { font-variant-numeric: tabular-nums; }
     <button type="button" class="health-banner-close" @click="dismissHealth()">知道了</button>
   </div>
 
-  <div class="tabs" ref="tabsBar" :class="{'controller-tabs': controllerMode}">
+  <div v-if="!controllerMode" class="tabs" ref="tabsBar">
     <div v-for="t in visibleTabs" :key="t.id" class="tab" :class="{active: isPrimaryTabActive(t.id)}"
          @click="switchTab(t.id)">
       <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1599,6 +2022,76 @@ body { font-variant-numeric: tabular-nums; }
       <span class="tab-label">{{ t.label }}<span v-if="t.id === 'agent' && agentUnread" class="tab-unread" aria-label="有新回复"></span></span>
     </div>
   </div>
+
+  <!-- ── Server bar: everything below it belongs to the chosen server ── -->
+  <nav v-if="controllerMode && inServerContext" class="crumbs server-bar" aria-label="当前服务器">
+          <div ref="serverSwitcher" class="server-switcher" :class="{open: serverSwitcherOpen}">
+            <button class="server-switcher-trigger" type="button"
+                    :disabled="serversLoading && !servers.length"
+                    :aria-expanded="serverSwitcherOpen ? 'true' : 'false'"
+                    aria-haspopup="listbox"
+                    :title="selectedServer ? selectedServer.name : '选择目标服务器'"
+                    @click="serverSwitcherOpen = !serverSwitcherOpen">
+              <span class="server-presence-dot"
+                    :class="{online: selectedServer?.online, loading: serversLoading}"
+                    aria-hidden="true"></span>
+              <span class="server-switcher-name">{{ serversLoading && !selectedServer ? '正在加载服务器…' : selectedServerName }}</span>
+              <span class="server-switcher-caret" aria-hidden="true">▼</span>
+            </button>
+            <div v-if="serverSwitcherOpen" class="server-switcher-menu" role="listbox" aria-label="目标服务器">
+              <div class="server-switcher-header">
+                <button type="button" class="server-switcher-home" @click="serverSwitcherOpen = false; goAllServers()">
+                  <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                  <span>全部服务器</span>
+                </button>
+              </div>
+              <div v-if="serversLoading" class="server-switcher-message" role="status">正在刷新服务器状态…</div>
+              <div v-else-if="!servers.length" class="server-switcher-message">暂无可用服务器</div>
+              <div v-for="server in servers" :key="server.server_id"
+                   class="server-switcher-option-row"
+                   :class="{selected: server.server_id === selectedServerId}">
+                <button type="button" class="server-switcher-option" role="option"
+                        :aria-selected="server.server_id === selectedServerId ? 'true' : 'false'"
+                        :disabled="!server.enabled"
+                        :title="server.name"
+                        @click="selectServerFromSwitcher(server)">
+                  <span class="server-presence-dot" :class="{online: server.online}" aria-hidden="true"></span>
+                  <span class="server-switcher-option-copy">
+                    <span class="server-switcher-option-name">{{ server.name }}</span>
+                    <span class="server-switcher-option-meta">{{ server.local ? '本机' : (server.url || server.server_id) }} · {{ !server.enabled ? '已禁用' : (server.online ? '在线' : '离线') }}</span>
+                  </span>
+                </button>
+                <button type="button" class="server-switcher-rename"
+                        :disabled="serverActionBusy[server.server_id] === 'rename'"
+                        :aria-label="`重命名 ${server.name}`"
+                        @click="renameServer(server)">
+                  {{ serverActionBusy[server.server_id] === 'rename' ? '保存中' : '重命名' }}
+                </button>
+              </div>
+              <div class="server-switcher-footer">
+                <button type="button" class="server-switcher-manage" @click="openServerManagement()">管理服务器…</button>
+              </div>
+            </div>
+          </div>
+    <span class="status-badge" :class="{offline: !targetRunning}" :title="lastRefreshTitle">
+      <i class="dash-live"></i>{{ targetStatusText.replace(/^[●○]\s*/, '') }}
+    </span>
+    <span class="crumb-actions server-sections" v-pill role="tablist" aria-label="这台服务器">
+      <button type="button" class="crumb-chip" role="tab" :class="{active: currentTab === 'gpu'}" :aria-selected="currentTab === 'gpu'" @click="returnToServerOverview()">概览</button>
+      <button type="button" class="crumb-chip" role="tab" :class="{active: currentTab === 'pids'}" :aria-selected="currentTab === 'pids'" @click="openServerSection('pids')">
+        PIDs <b>{{ pidData.length }}</b><span v-if="deadPidCount" class="crumb-chip-warn"> · {{ deadPidCount }} 已消失</span>
+      </button>
+      <button type="button" class="crumb-chip" role="tab" :class="{active: currentTab === 'log'}" :aria-selected="currentTab === 'log'" @click="openServerSection('log')">日志 <b>{{ logEntries.length }}</b></button>
+      <button type="button" class="crumb-chip" role="tab" :class="{active: currentTab === 'serverSettings'}" :aria-selected="currentTab === 'serverSettings'" @click="switchTab('serverSettings')">设置</button>
+      <button v-if="isMobileAgent && agentEnabled" type="button" class="crumb-chip" role="tab" :class="{active: currentTab === 'agent'}" :aria-selected="currentTab === 'agent'" @click="switchTab('agent')">AI<span v-if="agentUnread && currentTab !== 'agent'" class="crumb-chip-warn"> · 新</span></button>
+    </span>
+  </nav>
+
+  <nav v-if="controllerMode && (currentTab === 'servers' || currentTab === 'settings')" class="crumbs server-bar" aria-label="当前位置">
+    <button type="button" class="crumb-link" @click="switchTab('home')">全部服务器</button>
+    <span class="crumb-sep" aria-hidden="true">›</span>
+    <span class="crumb-current">{{ currentTab === 'servers' ? '服务器管理' : '系统设置' }}</span>
+  </nav>
 
   <!-- ── Controller overview pane ── -->
   <div v-if="controllerMode" class="pane" :class="{active: currentTab === 'overview'}" id="paneOverview">
@@ -1628,9 +2121,9 @@ body { font-variant-numeric: tabular-nums; }
     </div>
     <div v-else class="server-overview-grid">
       <article v-for="server in servers" :key="server.server_id"
-               class="card server-overview-card"
+               class="card server-overview-card" :data-server-id="server.server_id"
                :class="{'is-offline': server.enabled && !server.online, 'is-disabled': !server.enabled}"
-               @click="server.enabled ? selectServerAndOpen(server.server_id) : editServer(server)">
+               @click="server.enabled ? selectServerAndOpen(server.server_id, $event.currentTarget) : editServer(server)">
         <div class="rack-unit" :class="{'is-off': server.enabled && !server.online, 'is-disabled': !server.enabled}" aria-hidden="true">
           <span class="rack-ear"><i></i><i></i></span>
           <div class="rack-face">
@@ -1670,15 +2163,15 @@ body { font-variant-numeric: tabular-nums; }
         <div v-else class="server-metrics">
           <div class="server-metric">
             <div class="server-metric-label">CPU</div>
-            <div class="server-metric-value">{{ serverMetricText(server, 'cpu') }}</div>
+            <div class="server-metric-value"><roll-num :value="serverMetricText(server, 'cpu')"></roll-num></div>
           </div>
           <div class="server-metric">
             <div class="server-metric-label">内存</div>
-            <div class="server-metric-value">{{ serverMetricText(server, 'mem') }}</div>
+            <div class="server-metric-value"><roll-num :value="serverMetricText(server, 'mem')"></roll-num></div>
           </div>
           <div class="server-metric">
             <div class="server-metric-label">磁盘</div>
-            <div class="server-metric-value">{{ serverMetricText(server, 'disk') }}</div>
+            <div class="server-metric-value"><roll-num :value="serverMetricText(server, 'disk')"></roll-num></div>
           </div>
         </div>
         <div v-if="server.online && serverGpus(server).length" class="server-gpu-list">
@@ -1707,37 +2200,20 @@ body { font-variant-numeric: tabular-nums; }
   <div class="pane" :class="{active: currentTab === 'gpu'}" id="paneGpu">
     <!-- GPU list -->
     <template v-if="gpuView === 'list'">
-      <nav v-if="controllerMode" class="crumbs" aria-label="当前位置">
-        <button type="button" class="crumb-link" @click="switchTab('home')">全部服务器</button>
-        <span class="crumb-sep" aria-hidden="true">›</span>
-        <span class="crumb-current">{{ selectedServerName }}</span>
-        <span class="crumb-actions">
-          <button type="button" class="crumb-chip" @click="openServerSection('pids')">
-            PIDs <b>{{ pidData.length }}</b><span v-if="deadPidCount" class="crumb-chip-warn"> · {{ deadPidCount }} 已消失</span>
-          </button>
-          <button type="button" class="crumb-chip" @click="openServerSection('log')">日志 <b>{{ logEntries.length }}</b></button>
-        </span>
-      </nav>
       <div class="sysinfo-section-title">系统</div>
       <div class="sysinfo-grid" :style="{'--gauge-count': systemGauges.length}">
-        <div v-for="g in systemGauges" :key="g.key" class="sysinfo-card sysinfo-card-link sysinfo-gauge-card"
-             :title="g.label + ' 详情'" @click="g.open()">
+        <div v-for="g in systemGauges" :key="g.key" class="sysinfo-card sysinfo-card-link sysinfo-gauge-card" :data-gauge="g.key"
+             :title="g.label + ' 详情'" @click="openFromCard($event.currentTarget, () => g.open())">
           <div class="sysinfo-label">{{ g.label }}<span class="sysinfo-more" aria-hidden="true">详情 ›</span></div>
-          <div class="sysinfo-gauge" :class="{'is-empty': g.pct == null}">
-            <svg viewBox="0 0 100 100" aria-hidden="true">
-              <circle class="gauge-track" cx="50" cy="50" r="40" pathLength="100" />
-              <circle class="gauge-fill" cx="50" cy="50" r="40" pathLength="100"
-                      :style="{strokeDasharray: gaugeDash(g.pct), stroke: gaugeColor(g.pct)}" />
-            </svg>
-            <div class="gauge-center">
-              <div class="gauge-pct">{{ g.pct == null ? '—' : g.pct.toFixed(g.pct >= 99.95 ? 0 : 1) }}<small v-if="g.pct != null">%</small></div>
+          <div class="sysinfo-meter-row">
+            <div class="sysinfo-meter-v liquid" :class="meterLevel(g.pct)"
+                 :style="{'--liq': g.pct == null ? 0 : Math.max(0, Math.min(100, g.pct)) / 100}">
+              <span class="liq-base"><roll-num :value="g.pct == null ? '—' : g.pct.toFixed(g.pct >= 99.95 ? 0 : 1)"></roll-num><small v-if="g.pct != null">%</small></span>
+              <span class="liq-fill" aria-hidden="true"><roll-num :value="g.pct == null ? '—' : g.pct.toFixed(g.pct >= 99.95 ? 0 : 1)"></roll-num><small v-if="g.pct != null">%</small></span>
             </div>
+            <div class="sysinfo-gauge-sub">{{ g.sub }}</div>
           </div>
-          <div class="sysinfo-gauge-sub">{{ g.sub }}</div>
-          <svg v-if="g.key !== 'disk'" class="dash-spark dash-gauge-spark" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true">
-            <path class="dash-spark-area" :d="sparkPath(g.key, true)" />
-            <path class="dash-spark-line" :d="sparkPath(g.key)" />
-          </svg>
+          <div class="dash-bar sysinfo-meter-bar"><div class="dash-bar-fill" :class="meterLevel(g.pct)" :style="{width: (g.pct == null ? 0 : Math.max(0, Math.min(100, g.pct))) + '%'}"></div></div>
           <div v-if="g.warn" class="sysinfo-gauge-warn" :title="g.warn">{{ g.warn }}</div>
         </div>
       </div>
@@ -1747,8 +2223,8 @@ body { font-variant-numeric: tabular-nums; }
               title="系统与任务每 5 秒同步；GPU 概览由 monitor 每 5 秒采样；点击卡片查看实时进程详情">{{ gpuSampleStatusText }}</span>
       </div>
       <div class="gpu-grid" v-if="gpus.length">
-        <div v-for="gpu in gpus" :key="gpu.index" class="gpu-card dash-gpu"
-             :class="{'is-busy': gpuRunningTaskCount(gpu.index)}" @click="showGpuDetail(gpu.index)">
+        <div v-for="gpu in gpus" :key="gpu.index" class="gpu-card dash-gpu" :data-gpu="gpu.index"
+             :class="{'is-busy': gpuRunningTaskCount(gpu.index)}" @click="openFromCard($event.currentTarget, () => showGpuDetail(gpu.index))">
           <div class="gpu-top">
             <div class="gpu-title">
               <span class="gpu-name">GPU {{ gpu.index }}</span>
@@ -1762,19 +2238,17 @@ body { font-variant-numeric: tabular-nums; }
           <div class="dash-stats">
             <div class="dash-stat">
               <div class="dash-stat-k">利用率</div>
-              <div class="dash-stat-v">{{ gpu.util_pct != null ? gpu.util_pct : '—' }}<small v-if="gpu.util_pct != null">%</small></div>
-              <svg class="dash-spark" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true">
-                <path class="dash-spark-area" :d="sparkPath('gpu' + gpu.index + '.util', true)" />
-                <path class="dash-spark-line" :d="sparkPath('gpu' + gpu.index + '.util')" />
-              </svg>
+              <div class="dash-stat-v liquid" :style="{'--liq': gpu.util_pct != null ? Math.max(0, Math.min(100, gpu.util_pct)) / 100 : 0}">
+                <span class="liq-base"><roll-num :value="gpu.util_pct != null ? gpu.util_pct : '—'"></roll-num><small v-if="gpu.util_pct != null">%</small></span>
+                <span class="liq-fill" aria-hidden="true"><roll-num :value="gpu.util_pct != null ? gpu.util_pct : '—'"></roll-num><small v-if="gpu.util_pct != null">%</small></span>
+              </div>
             </div>
             <div class="dash-stat">
               <div class="dash-stat-k">显存 <span class="dash-stat-abs">{{ (gpu.mem_used / 1024).toFixed(1) }} / {{ (gpu.mem_total / 1024).toFixed(0) }} GB</span></div>
-              <div class="dash-stat-v">{{ gpuMemPct(gpu) }}<small>%</small></div>
-              <svg class="dash-spark is-mem" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true">
-                <path class="dash-spark-area" :d="sparkPath('gpu' + gpu.index + '.mem', true)" />
-                <path class="dash-spark-line" :d="sparkPath('gpu' + gpu.index + '.mem')" />
-              </svg>
+              <div class="dash-stat-v liquid" :style="{'--liq': gpuMemPct(gpu) / 100}">
+                <span class="liq-base"><roll-num :value="gpuMemPct(gpu)"></roll-num><small>%</small></span>
+                <span class="liq-fill" aria-hidden="true"><roll-num :value="gpuMemPct(gpu)"></roll-num><small>%</small></span>
+              </div>
             </div>
           </div>
           <div class="dash-bar"><div class="dash-bar-fill" :style="{width: gpuMemPct(gpu) + '%'}"></div></div>
@@ -1790,9 +2264,9 @@ body { font-variant-numeric: tabular-nums; }
 
     <!-- GPU detail -->
     <template v-else-if="gpuView === 'detail'">
-      <div class="card">
+      <div class="card view-card">
         <div class="detail-header">
-          <button class="back-btn" @click="gpuView='list'">返回</button>
+          <button class="back-btn" @click="backToList()">返回</button>
           <span class="detail-title-text" id="gpuDetailTitle">
             GPU {{ currentGpuIndex }}{{ gpuDetail && gpuDetail.gpu_name ? ' — ' + gpuDetail.gpu_name : '' }}
           </span>
@@ -1851,7 +2325,7 @@ body { font-variant-numeric: tabular-nums; }
               </div>
             </div>
           </div>
-          <div class="detail-tabs">
+          <div class="detail-tabs" v-pill>
             <button class="detail-tab-btn" :class="{active: gpuDetailTab === 'processes'}"
                     @click="switchGpuDetailTab('processes')">进程</button>
             <button class="detail-tab-btn" :class="{active: gpuDetailTab === 'tasks'}"
@@ -1911,7 +2385,7 @@ body { font-variant-numeric: tabular-nums; }
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button v-if="releaseCommands.some(c => c.status === 'success' || c.status === 'failed')"
-                        class="back-btn" :disabled="isReleaseCommandBusy('clear:finished')" @click="clearReleaseCommands('finished')">清理已完成</button>
+                        class="back-btn" :disabled="isReleaseCommandBusy('clear:finished')" v-hold="() => clearReleaseCommands('finished')">清理已完成</button>
                 <button class="back-btn" :disabled="isReleaseCommandBusy('refresh')" @click="refreshReleaseCommands()">刷新任务</button>
               </div>
             </div>
@@ -1925,10 +2399,10 @@ body { font-variant-numeric: tabular-nums; }
               <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
                 <button class="add-btn" :disabled="isReleaseCommandBusy('add')" @click="addReleaseCommand()">{{ isReleaseCommandBusy('add') ? '添加中…' : '添加任务' }}</button>
                 <button v-if="releaseCommands.some(c => c.status === 'pending')"
-                        class="back-btn" :disabled="isReleaseCommandBusy('clear:pending')" @click="clearReleaseCommands('pending')">清空待执行</button>
+                        class="back-btn" :disabled="isReleaseCommandBusy('clear:pending')" v-hold="() => clearReleaseCommands('pending')">清空待执行</button>
                 <button v-if="releaseCommands.length"
                         class="back-btn" :disabled="isReleaseCommandBusy('clear:all')" style="color:#ef4444;border-color:#fecaca"
-                        @click="clearReleaseCommands('all')">清空队列</button>
+                        v-hold="() => clearReleaseCommands('all')">清空队列</button>
               </div>
               <div v-if="releaseCommandMsg.text" class="notice-msg" :class="releaseCommandMsg.kind" style="text-align:left">
                 {{ releaseCommandMsg.text }}
@@ -1991,6 +2465,9 @@ body { font-variant-numeric: tabular-nums; }
                       <span>{{ cmd.started_at || cmd.created_at || '未启动' }}</span>
                       <span v-if="cmd.log_file"> · 日志 {{ cmd.log_file }}</span>
                     </div>
+                    <div v-if="cmd.status === 'pending' && cmd.start_now_error" class="cmd-start-now-error">
+                      {{ cmd.start_now_error }}
+                    </div>
                     <div v-if="cmd.log_file" class="cmd-log-row">
                       <button class="back-btn" @click="openTaskLog(cmd)">查看日志</button>
                     </div>
@@ -2004,6 +2481,10 @@ body { font-variant-numeric: tabular-nums; }
                             title="向上移动任务" @click="moveReleaseCommand(cmd, -1)">↑ 上移</button>
                     <button class="back-btn" :disabled="releaseCommandMoveBlocked(group, i, 1) || isReleaseCommandBusy(cmd.id)"
                             title="向下移动任务" @click="moveReleaseCommand(cmd, 1)">↓ 下移</button>
+                    <button v-if="cmd.status === 'pending'" class="add-btn"
+                            :disabled="isReleaseCommandBusy(cmd.id) || releaseCommandStartNowBlocked(cmd)"
+                            :title="releaseCommandStartNowTitle(cmd)"
+                            @click="startReleaseCommandNow(cmd)">立即开始</button>
                     <button v-if="cmd.status === 'pending'" class="back-btn"
                             :disabled="isReleaseCommandBusy(cmd.id)" @click="toggleReleaseCommandPaused(cmd)">{{ cmd.paused ? '恢复' : '暂停' }}</button>
                     <button v-if="cmd.status === 'pending' && cmd.paused && releaseCommandHasChanges(cmd)"
@@ -2011,10 +2492,10 @@ body { font-variant-numeric: tabular-nums; }
                     <button v-if="cmd.status === 'success' || cmd.status === 'failed'"
                             class="back-btn" :disabled="isReleaseCommandBusy(cmd.id)" @click="requeueReleaseCommand(cmd.id)">重新排队</button>
                     <button v-if="cmd.status === 'running'" class="back-btn"
-                            :disabled="isReleaseCommandBusy(cmd.id)" @click="cancelReleaseCommand(cmd.id)">终止</button>
+                            :disabled="isReleaseCommandBusy(cmd.id)" v-hold="() => cancelReleaseCommand(cmd.id)">终止</button>
                     <button class="back-btn" :disabled="cmd.status === 'running' || isReleaseCommandBusy(cmd.id)"
                             :style="cmd.status === 'running' ? 'opacity:.35;cursor:not-allowed' : ''"
-                            @click="removeReleaseCommand(cmd.id)">删除</button>
+                            v-hold="() => removeReleaseCommand(cmd.id)">删除</button>
                   </div>
                 </div>
               </div>
@@ -2051,7 +2532,7 @@ body { font-variant-numeric: tabular-nums; }
 	            </div>
 	            <div class="setting-row">
 	              <div class="setting-label" style="margin-bottom:2px">启动器</div>
-                <div class="launcher-options">
+                <div class="launcher-options" v-pill>
                   <button class="launcher-option" :class="{active: currentGpuReleasePreset.launcher === 'detached'}"
                           @click="setCurrentGpuReleaseLauncher('detached')">后台日志</button>
                   <button class="launcher-option" :class="{active: currentGpuReleasePreset.launcher === 'tmux'}"
@@ -2088,8 +2569,8 @@ body { font-variant-numeric: tabular-nums; }
                 </div>
               </div>
             </div>
-            <div class="setting-row">
-              <button class="save-btn" @click="saveReleaseSettings()" style="margin-top:0">保存 GPU {{ currentGpuIndex }} 任务配置</button>
+            <div class="setting-row setting-row-save">
+              <button class="save-btn" :class="btnClass('release')" data-done="已保存" @click="runButton('release', () => saveReleaseSettings(), () => consumeSuccess('releaseSaveMsg'))">保存 GPU {{ currentGpuIndex }} 任务配置</button>
               <div v-if="releaseSaveMsg.text" class="notice-msg" :class="releaseSaveMsg.kind" style="display:block">{{ releaseSaveMsg.text }}</div>
             </div>
             </template>
@@ -2114,8 +2595,8 @@ body { font-variant-numeric: tabular-nums; }
               <div class="setting-label">持续多久算卡住（分钟）</div>
               <input class="setting-input gpu-stuck-minutes" v-model.number="currentGpuStuck.minutes" type="number" min="1">
             </div>
-            <div class="setting-row">
-              <button class="save-btn" @click="saveGpuStuckSettings()" style="margin-top:0">保存 GPU {{ currentGpuIndex }} 卡住提醒</button>
+            <div class="setting-row setting-row-save">
+              <button class="save-btn" :class="btnClass('stuck')" data-done="已保存" @click="runButton('stuck', () => saveGpuStuckSettings(), () => consumeSuccess('gpuStuckSaveMsg'))">保存 GPU {{ currentGpuIndex }} 卡住提醒</button>
               <div v-if="gpuStuckSaveMsg.text" class="notice-msg" :class="gpuStuckSaveMsg.kind" style="display:block">{{ gpuStuckSaveMsg.text }}</div>
             </div>
             </template>
@@ -2125,9 +2606,9 @@ body { font-variant-numeric: tabular-nums; }
 
     <!-- CPU detail -->
     <template v-else-if="gpuView === 'cpu'">
-      <div class="card">
+      <div class="card view-card">
         <div class="detail-header">
-          <button class="back-btn" @click="gpuView='list'">返回</button>
+          <button class="back-btn" @click="backToList()">返回</button>
           <span class="detail-title-text">CPU 详情</span>
           <button class="back-btn" @click="fetchCpuDetail()" style="margin-left:auto">刷新</button>
         </div>
@@ -2177,9 +2658,9 @@ body { font-variant-numeric: tabular-nums; }
 
     <!-- Memory detail -->
     <template v-else-if="gpuView === 'memory'">
-      <div class="card">
+      <div class="card view-card">
         <div class="detail-header">
-          <button class="back-btn" @click="gpuView='list'">返回</button>
+          <button class="back-btn" @click="backToList()">返回</button>
           <span class="detail-title-text">内存详情</span>
           <button class="back-btn" @click="fetchMemoryDetail()" style="margin-left:auto">刷新</button>
         </div>
@@ -2237,9 +2718,9 @@ body { font-variant-numeric: tabular-nums; }
 
     <!-- Disk detail -->
     <template v-else-if="gpuView === 'disk'">
-      <div class="card">
+      <div class="card view-card">
         <div class="detail-header">
-          <button class="back-btn" @click="gpuView='list'">返回</button>
+          <button class="back-btn" @click="backToList()">返回</button>
           <span class="detail-title-text">磁盘分区详情</span>
         </div>
         <div v-if="!diskData.length" style="padding:16px;color:var(--fg-3);font-size:14px">无磁盘数据</div>
@@ -2277,13 +2758,6 @@ body { font-variant-numeric: tabular-nums; }
 
   <!-- ── PIDs pane ── -->
   <div class="pane" :class="{active: currentTab === 'pids'}" id="panePids">
-    <nav v-if="controllerMode" class="crumbs" aria-label="当前位置">
-      <button type="button" class="crumb-link" @click="switchTab('home')">全部服务器</button>
-      <span class="crumb-sep" aria-hidden="true">›</span>
-      <button type="button" class="crumb-link" title="返回服务器概览" @click="returnToServerOverview()">{{ selectedServerName }}</button>
-      <span class="crumb-sep" aria-hidden="true">›</span>
-      <span class="crumb-current">PIDs</span>
-    </nav>
     <div class="card settings-section">
       <div class="card-header">
         <span>监控 PID 列表<span v-if="controllerMode" class="target-context"> · {{ selectedServerName }}</span></span>
@@ -2291,7 +2765,7 @@ body { font-variant-numeric: tabular-nums; }
           <span style="font-size:13px;color:var(--fg-3);font-weight:400">{{ pidData.length }} 个</span>
           <button v-if="deadPidCount > 0" class="back-btn"
                   style="color:#ef4444;border-color:#fecaca"
-                  @click="clearDeadPids()">清除已死 ({{ deadPidCount }})</button>
+                  v-hold="() => clearDeadPids()">清除已死 ({{ deadPidCount }})</button>
         </div>
       </div>
       <div v-if="!pidData.length" style="padding:16px;color:var(--fg-3);font-size:14px">暂无监控 PID</div>
@@ -2325,7 +2799,6 @@ body { font-variant-numeric: tabular-nums; }
   <div v-if="controllerMode" class="pane" :class="{active: currentTab === 'servers'}" id="paneServers">
     <div class="controller-toolbar">
       <div class="controller-toolbar-copy">
-        <div class="controller-title">服务器管理</div>
         <div class="controller-subtitle">点「添加服务器」生成一条命令，到要添加的服务器上运行即可</div>
       </div>
       <div class="controller-actions">
@@ -2366,7 +2839,7 @@ body { font-variant-numeric: tabular-nums; }
           <div class="enrollment-meta">
             <span>到期时间：{{ formatEnrollmentExpiry(enrollmentExpiresAt, enrollmentExpiresIn) }}</span>
             <div class="server-manage-actions">
-              <button class="add-btn" @click="copyEnrollmentCommand()">复制命令</button>
+              <button class="add-btn" :class="btnClass('copyEnroll')" data-done="已复制" @click="runButton('copyEnroll', () => copyEnrollmentCommand())">复制命令</button>
               <button v-if="enrollmentId" class="back-btn button-danger"
                       @click="revokeEnrollment()" :disabled="enrollmentRevoking">
                 {{ enrollmentRevoking ? '撤销中…' : '撤销命令' }}
@@ -2484,7 +2957,7 @@ body { font-variant-numeric: tabular-nums; }
             <button v-if="!server.local" class="back-btn" @click="toggleServerEnabled(server)" :disabled="serverActionBusy[server.server_id]">
               {{ server.enabled ? '禁用' : '启用' }}
             </button>
-            <button v-if="!server.local" class="back-btn button-danger" @click="deleteServer(server)" :disabled="serverActionBusy[server.server_id]">删除</button>
+            <button v-if="!server.local" class="back-btn button-danger" v-hold="() => deleteServer(server)" :disabled="serverActionBusy[server.server_id]">删除</button>
           </div>
         </article>
       </div>
@@ -2492,10 +2965,10 @@ body { font-variant-numeric: tabular-nums; }
   </div>
 
   <!-- ── Settings pane ── -->
-  <div class="pane" :class="{active: currentTab === 'settings'}" id="paneSettings">
-    <div class="settings-layout">
-      <nav class="settings-nav" aria-label="设置导航">
-        <button v-for="s in settingsSections" :key="s.id"
+  <div class="pane" :class="{active: currentTab === 'settings' || currentTab === 'serverSettings'}" id="paneSettings">
+    <div class="settings-layout" :class="{single: visibleSettingsSections.length < 2}">
+      <nav v-if="visibleSettingsSections.length > 1" class="settings-nav" v-pill aria-label="设置导航">
+        <button v-for="s in visibleSettingsSections" :key="s.id"
                 class="settings-nav-btn"
                 :class="{active: activeSettingsSection === s.id}"
                 :aria-current="activeSettingsSection === s.id ? 'page' : null"
@@ -2588,8 +3061,11 @@ body { font-variant-numeric: tabular-nums; }
     <div v-show="activeSettingsSection === 'notify'" class="card settings-section" ref="settingsNotify">
       <div class="card-header">
         <span>通知渠道<span v-if="controllerMode" class="target-context">{{ selectedServerName }}</span></span>
-        <button v-if="notifyEntryCount" type="button" class="secret-toggle"
-                @click="secretsRevealed = !secretsRevealed">{{ secretsRevealed ? '隐藏密钥' : '显示密钥' }}</button>
+        <span class="card-header-actions">
+          <button v-if="controllerMode" type="button" class="secret-toggle" @click="sendTestNotify()">发送测试通知</button>
+          <button v-if="notifyEntryCount" type="button" class="secret-toggle"
+                  @click="secretsRevealed = !secretsRevealed">{{ secretsRevealed ? '隐藏密钥' : '显示密钥' }}</button>
+        </span>
       </div>
       <div v-for="ch in notifyChannelDefs" :key="ch.id" class="setting-row channel-block"
            :class="{'is-off': !channelEnabled[ch.id]}">
@@ -2688,6 +3164,25 @@ body { font-variant-numeric: tabular-nums; }
     </div>
     <div v-if="agentSaveMsg.text && activeSettingsSection === 'agent'" class="notice-msg" :class="agentSaveMsg.kind" style="display:block">{{ agentSaveMsg.text }}</div>
 
+    <!-- Account (controller system settings) -->
+    <div v-show="activeSettingsSection === 'account'" class="card settings-section">
+      <div class="card-header">账户</div>
+      <div class="setting-row setting-row-toggle">
+        <div>
+          <div class="setting-label">登录密码</div>
+          <div class="setting-help">所有服务器共用这一个控制台密码</div>
+        </div>
+        <button type="button" class="back-btn" @click="pwdModalOpen = true">修改密码</button>
+      </div>
+      <div class="setting-row setting-row-toggle">
+        <div>
+          <div class="setting-label">退出登录</div>
+          <div class="setting-help">退出后需要重新输入密码</div>
+        </div>
+        <button type="button" class="back-btn" @click="doLogout()">退出登录</button>
+      </div>
+    </div>
+
     <!-- Backup & restore -->
     <div v-show="activeSettingsSection === 'backup'" class="card settings-section">
       <div class="card-header">备份与恢复<span v-if="controllerMode" class="target-context">{{ selectedServerName }}</span></div>
@@ -2712,21 +3207,21 @@ body { font-variant-numeric: tabular-nums; }
             <li v-for="change in backupPreview.changes" :key="change.key"><b>{{ change.label }}</b><span>{{ change.before }} → {{ change.after }}</span></li>
           </ul>
           <div class="backup-actions" style="margin-top:10px">
-            <button v-if="backupPreview.changes.length" type="button" class="add-btn" :disabled="backupBusy" @click="applyBackupImport()">{{ backupBusy ? '导入中…' : '确认导入' }}</button>
+            <button v-if="backupPreview.changes.length" type="button" class="add-btn" :disabled="backupBusy" v-hold="() => applyBackupImport()">{{ backupBusy ? '导入中…' : '按住导入' }}</button>
             <button type="button" class="back-btn" :disabled="backupBusy" @click="cancelBackupImport()">取消</button>
           </div>
         </div>
         <div v-if="backupMsg.text" class="notice-msg" :class="backupMsg.kind" style="display:block;text-align:left">{{ backupMsg.text }}</div>
       </div>
     </div>
-    <div v-if="settingsDirtySections.length" class="settings-savebar" role="region" aria-label="未保存的修改">
+    <div v-if="pageSettingsDirtySections.length || btnState.settingsBar === 'done'" class="settings-savebar" :class="{saved: !pageSettingsDirtySections.length}" role="region" aria-label="未保存的修改">
       <span class="settings-savebar-text">
         <i class="settings-savebar-dot" aria-hidden="true"></i>
-        有未保存的修改：{{ settingsDirtySections.map(section => section.label).join('、') }}
+        {{ pageSettingsDirtySections.length ? '有未保存的修改：' + pageSettingsDirtySections.map(section => section.label).join('、') : '修改已全部保存' }}
       </span>
       <span class="settings-savebar-actions">
-        <button type="button" class="back-btn" :disabled="settingsSaving" @click="discardSettingsChanges()">放弃修改</button>
-        <button type="button" class="add-btn" :disabled="settingsSaving" @click="saveDirtySettings()">{{ settingsSaving ? '保存中…' : '保存修改' }}</button>
+        <button v-if="pageSettingsDirtySections.length" type="button" class="back-btn" :disabled="settingsSaving" @click="discardSettingsChanges()">放弃修改</button>
+        <button type="button" class="add-btn" :class="btnClass('settingsBar')" data-done="已保存" :disabled="settingsSaving && btnState.settingsBar !== 'busy'" @click="runButton('settingsBar', () => saveDirtySettings(), () => !pageSettingsDirtySections.length)">保存修改</button>
       </span>
     </div>
       </div>
@@ -2735,13 +3230,6 @@ body { font-variant-numeric: tabular-nums; }
 
   <!-- ── Log pane ── -->
   <div class="pane" :class="{active: currentTab === 'log'}" id="paneLog">
-    <nav v-if="controllerMode" class="crumbs" aria-label="当前位置">
-      <button type="button" class="crumb-link" @click="switchTab('home')">全部服务器</button>
-      <span class="crumb-sep" aria-hidden="true">›</span>
-      <button type="button" class="crumb-link" title="返回服务器概览" @click="returnToServerOverview()">{{ selectedServerName }}</button>
-      <span class="crumb-sep" aria-hidden="true">›</span>
-      <span class="crumb-current">日志</span>
-    </nav>
     <template v-if="logView === 'list'">
       <div class="card">
         <div class="card-header">
@@ -2749,7 +3237,7 @@ body { font-variant-numeric: tabular-nums; }
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
             <span style="font-size:13px;color:var(--fg-3);font-weight:400">最近 200 条</span>
             <button v-if="logEntries.length" class="back-btn log-clear-btn"
-                    @click="clearEventLog()">清空日志</button>
+                    v-hold="() => clearEventLog()">清空日志</button>
           </div>
         </div>
         <div v-if="!logEntries.length" style="padding:16px;color:var(--fg-3);font-size:14px">暂无日志</div>
@@ -2782,7 +3270,7 @@ body { font-variant-numeric: tabular-nums; }
             <a :href="archiveDownloadUrl(a.filename)" download>
               <button class="dl-btn">下载</button>
             </a>
-            <button class="archive-del-btn" @click="deleteArchive(a.filename)">删除</button>
+            <button class="archive-del-btn" v-hold="() => deleteArchive(a.filename)">删除</button>
           </div>
         </div>
       </div>
@@ -2830,7 +3318,7 @@ body { font-variant-numeric: tabular-nums; }
   </div>
 
   <!-- ── Responsive Agent: desktop floating / mobile tab pane ── -->
-  <div v-show="agentEnabled" class="agent-floating" :class="{open: agentChatOpen}">
+  <div v-show="agentEnabled && (!controllerMode || inServerContext)" class="agent-floating" :class="{open: agentChatOpen}">
     <section v-show="agentPanelVisible" id="agentChatPanel" ref="agentWindow"
              class="agent-window" role="dialog" aria-modal="false"
              aria-labelledby="agentChatTitle"
@@ -2861,7 +3349,7 @@ body { font-variant-numeric: tabular-nums; }
             <div v-else-if="msg.role === 'error'" class="msg-error">⚠ {{ msg.content }}</div>
             <div v-else class="msg-assistant">
               <div v-if="msg.streaming && !msg.content && !msg.toolTrace.length" class="msg-thinking">
-                思考中 <div class="thinking-dots"><span></span><span></span><span></span></div>
+                <span class="thinking-label">思考中</span> <div class="thinking-dots"><span></span><span></span><span></span></div>
               </div>
               <div v-if="msg.toolTrace && msg.toolTrace.length" class="tool-trace">
                 <div class="tool-trace-toggle" @click="msg.traceOpen = !msg.traceOpen">
@@ -2995,7 +3483,97 @@ const TAG_CLASSES = {
 
 const { createApp } = Vue;
 
-createApp({
+// ── Motion helpers ──────────────────────────────────────────────────────
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+// <roll-num :value="..."> : digits roll like an odometer when the value changes.
+// Columns are keyed from the right, so the ones digit keeps its column as the
+// number grows or shrinks.
+const RollNum = {
+  props: { value: { type: [String, Number], default: '' } },
+  computed: {
+    text() { return this.value == null ? '' : String(this.value); },
+    cols() {
+      const chars = [...this.text];
+      return chars.map((c, i) => ({ key: chars.length - i, c, digit: c >= '0' && c <= '9' }));
+    },
+  },
+  template: `<span class="roll" :aria-label="text"><span v-for="col in cols" :key="col.key" class="roll-col" :class="{digit: col.digit}" aria-hidden="true"><span v-if="col.digit" class="roll-strip" :style="{transform: 'translateY(' + (-Number(col.c)) + 'em)'}"><span v-for="d in 10" :key="d">{{ d - 1 }}</span></span><template v-else>{{ col.c }}</template></span></span>`,
+};
+
+// v-hold="() => doSomething()" : the button fills while held and runs the action
+// once full. A quick tap only says how to use it. The action's own confirm()
+// is skipped for that one call (see askConfirm), so keyboard and other callers
+// still get asked.
+const HOLD_MS = 900;
+const holdDirective = {
+  mounted(el, binding) {
+    el._holdRun = binding.value;
+    el.classList.add('hold-able');
+    if (!el.title) el.title = '按住确认';
+    el.style.setProperty('--hold-ms', HOLD_MS + 'ms');
+    let timer = null, startedAt = 0;
+    const cancel = () => {
+      if (!timer) return;
+      clearTimeout(timer); timer = null;
+      el.classList.remove('holding');
+      if (performance.now() - startedAt < 250) {
+        el.classList.remove('hold-nudge'); void el.offsetWidth; el.classList.add('hold-nudge');
+        binding.instance.showToast('按住按钮约 1 秒来确认', true);
+      }
+    };
+    const start = () => {
+      if (el.disabled || timer) return;
+      startedAt = performance.now();
+      el.classList.add('holding');
+      timer = setTimeout(() => {
+        timer = null;
+        el.classList.remove('holding');
+        el.classList.remove('hold-done'); void el.offsetWidth; el.classList.add('hold-done');
+        binding.instance._heldConfirm = true;
+        try { el._holdRun?.(); } finally { setTimeout(() => { binding.instance._heldConfirm = false; }, 0); }
+      }, calmMotion.matches ? 600 : HOLD_MS);
+    };
+    el._holdCleanup = () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      el.classList.remove('holding');
+    };
+    el.addEventListener('pointerdown', e => { if (e.button === 0) { el.setPointerCapture?.(e.pointerId); start(); } });
+    el.addEventListener('pointerup', cancel);
+    el.addEventListener('pointercancel', cancel);
+    el.addEventListener('lostpointercapture', cancel);
+    el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); start(); } });
+    el.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') cancel(); });
+    el.addEventListener('contextmenu', e => e.preventDefault());
+  },
+  updated(el, binding) { el._holdRun = binding.value; },
+  unmounted(el) { el._holdCleanup?.(); },
+};
+
+// v-pill on a row of buttons: one highlight slides to whichever child is .active.
+function placePill(el, animate) {
+  const active = el.querySelector(':scope > .active');
+  if (!active || !active.offsetWidth) { el.style.setProperty('--pill-o', '0'); return; }
+  el.classList.toggle('pill-instant', !animate || el.style.getPropertyValue('--pill-o') !== '1');
+  el.style.setProperty('--pill-x', active.offsetLeft + 'px');
+  el.style.setProperty('--pill-y', active.offsetTop + 'px');
+  el.style.setProperty('--pill-w', active.offsetWidth + 'px');
+  el.style.setProperty('--pill-h', active.offsetHeight + 'px');
+  el.style.setProperty('--pill-o', '1');
+  if (el.classList.contains('pill-instant')) requestAnimationFrame(() => el.classList.remove('pill-instant'));
+}
+const pillDirective = {
+  mounted(el) {
+    el.classList.add('pill-track');
+    el._pillRO = new ResizeObserver(() => placePill(el, false));
+    el._pillRO.observe(el);
+    placePill(el, false);
+  },
+  updated(el) { requestAnimationFrame(() => placePill(el, true)); },
+  unmounted(el) { el._pillRO?.disconnect(); },
+};
+
+const vioranVm = createApp({
   data() {
     return {
       // Settings page: dirty tracking, unified save bar and secret masking
@@ -3049,13 +3627,13 @@ createApp({
       lastSuccessfulRefreshAt: null,
       // Toast
       toast: {text:'', ok:true, visible:false},
+      btnState: {},
       _toastTimer: null,
       // Dropdown
       dropdownOpen: false,
       serverSwitcherOpen: false,
       // UI appearance
       uiTheme: 'light',
-      uiSurface: 'solid',
       // Password modal
       pwdModalOpen: false,
       curPwd: '', newPwd: '', confirmPwd: '',
@@ -3066,7 +3644,6 @@ createApp({
       gpuView: 'list',
 	      currentGpuIndex: null,
 	      gpuDetail: null,
-      metricHistory: {},
       // GPU detail history chart (server-side history, see /api/metrics/history)
       gpuHistory: null,
       gpuHistoryRange: '30m',
@@ -3082,7 +3659,7 @@ createApp({
       gpuLivePoints: [],
       gpuChartWidth: 640,
       gpuChartHover: null,
-      gpuDetailTab: 'processes',
+      gpuDetailTab: 'tasks',
       gpuDetailLoading: false,
       gpuDetailError: '',
       gpuSampledAt: '',
@@ -3177,6 +3754,7 @@ createApp({
 	        {id:'notify', label:'通知渠道'},
 	        {id:'agent', label:'Agent'},
 	        {id:'backup', label:'备份与恢复'},
+	        {id:'account', label:'账户'},
       ],
       activeSettingsSection: 'monitor',
       cfgAgentEnabled: false,
@@ -3228,6 +3806,10 @@ createApp({
         .filter(id => this.settingsBaseline[id] !== null && this.settingsSnapshot(id) !== this.settingsBaseline[id])
         .map(id => ({id, label: labels[id]}));
     },
+    pageSettingsDirtySections() {
+      const visible = new Set(this.visibleSettingsSections.map(s => s.id));
+      return this.settingsDirtySections.filter(s => visible.has(s.id));
+    },
     notifyChannelDefs() {
       const signed = e => ['feishu', 'dingtalk'].includes(this.webhookKind(e.url).id);
       return [
@@ -3262,6 +3844,12 @@ createApp({
     },
     selectedServerName() {
       return this.selectedServer?.name || this.hostname || '未选择';
+    },
+    controllerHostname() {
+      const configured = String(this.controllerConfig?.display_hostname || '').trim();
+      if (configured) return configured;
+      const localServer = this.servers.find(server => server.local);
+      return localServer?.name || location.hostname;
     },
     targetRunning() {
       if (!this.controllerMode) return this.monitorRunning;
@@ -3309,11 +3897,20 @@ createApp({
         .reduce((count, server) => count + this.serverGpus(server).length, 0);
     },
     visibleTabs() {
-      const tabs = this.controllerMode
-        ? [...this.tabs, {id:'servers', label:'服务器'}]
-        : [...this.tabs];
+      // Only a single-machine install has top tabs. A controller moves around by
+      // the brand (home), the gear menu (system settings) and the server bar.
+      const tabs = [...this.tabs];
       if (!this.controllerMode && this.isMobileAgent && this.agentEnabled) tabs.push({id:'agent', label:'Agent'});
       return tabs;
+    },
+    inServerContext() {
+      return ['gpu', 'pids', 'log', 'serverSettings', 'agent'].includes(this.currentTab);
+    },
+    visibleSettingsSections() {
+      if (!this.controllerMode) return this.settingsSections.filter(s => s.id !== 'account');
+      // Monitor, notify and backup belong to one server; the LLM config is the controller's own.
+      const serverScoped = ['monitor', 'notify', 'backup'];
+      return this.settingsSections.filter(s => (this.currentTab === 'serverSettings') === serverScoped.includes(s.id));
     },
     agentPanelVisible() {
       if (!this.agentEnabled) return false;
@@ -3426,7 +4023,7 @@ createApp({
     gpuChartModel() {
       const rows = this.gpuChartRows;
       if (rows.length < 2) return null;
-      const w = Math.max(260, this.gpuChartWidth), h = w < 480 ? 190 : 250;
+      const w = Math.max(260, this.gpuChartWidth), h = w < 480 ? 130 : 150;
       const l = 38, r = 34, t = 10, b = 22;
       const win = (this.gpuHistoryRanges.find(x => x.key === this.gpuHistoryRange) || {seconds: 1800}).seconds;
       const tEnd = Math.max(rows[rows.length - 1].t, Math.floor(this.gpuHistoryAt / 1000));
@@ -3625,6 +4222,7 @@ createApp({
         return '#/gpu';
       }
       if (tab === 'settings') return `#/settings/${this.activeSettingsSection}`;
+      if (tab === 'serverSettings') return `#/server-settings/${this.activeSettingsSection}`;
       if (['overview', 'servers', 'pids', 'log'].includes(tab)) return `#/${tab}`;
       return '';
     },
@@ -3808,16 +4406,19 @@ createApp({
 
     async restoreRouteFromHash() {
       try {
-        const [tab, sub, sub2] = location.hash.replace(/^#\/?/, '').split('/');
-        const tabs = ['overview', 'servers', 'gpu', 'pids', 'log', 'settings'];
+        let [tab, sub, sub2] = location.hash.replace(/^#\/?/, '').split('/');
+        if (tab === 'server-settings') tab = 'serverSettings';
+        // Older links put a server's own settings under #/settings.
+        if (this.controllerMode && tab === 'settings' && ['monitor', 'notify', 'backup'].includes(sub)) tab = 'serverSettings';
+        const tabs = ['overview', 'servers', 'gpu', 'pids', 'log', 'settings', 'serverSettings'];
         if (!tabs.includes(tab)) return;
         this.switchTab(tab);
         if (this.currentTab !== tab) return;
-        if (tab === 'settings' && ['monitor', 'notify', 'agent', 'backup'].includes(sub)) {
+        if ((tab === 'settings' || tab === 'serverSettings') && this.visibleSettingsSections.some(s => s.id === sub)) {
           this.activeSettingsSection = sub;
         } else if (tab === 'gpu' && /^\d+$/.test(sub || '')) {
           await this.showGpuDetail(Number(sub));
-          if (['tasks', 'taskSettings'].includes(sub2)) await this.switchGpuDetailTab(sub2);
+          if (['processes', 'tasks', 'taskSettings'].includes(sub2)) await this.switchGpuDetailTab(sub2);
         } else if (tab === 'gpu' && sub === 'cpu') {
           this.showCpuDetail();
         } else if (tab === 'gpu' && sub === 'memory') {
@@ -4013,6 +4614,10 @@ createApp({
         return true;
       }
       if (!force && this.hasUnsavedReleaseCommandEdits() && !this.confirmTargetChange(this._activeServerId)) return false;
+      const dirtyServerSettings = this.settingsDirtySections.filter(section => section.id !== 'agent');
+      if (!force && dirtyServerSettings.length && !confirm(
+        `“${this.selectedServerName}”的${dirtyServerSettings.map(section => section.label).join('、')}还没保存，切换服务器会丢掉这些修改。\n\n确定切换吗？`
+      )) return false;
 
       const oldSessionId = this.agentSessionId;
       const oldServerId = this._activeServerId;
@@ -4032,12 +4637,13 @@ createApp({
       this.agentMessages = [];
       this.agentUnread = false;
 
-      await Promise.all([this.fetchState(), this.fetchSysinfo(), this.loadMetricHistory()]);
+      await Promise.all([this.fetchState(), this.fetchSysinfo()]);
       if (this.currentTab === 'gpu' && this.controllerMode) {
         await Promise.all([this.loadPids(), this.loadLog()]);
       }
       if (this.currentTab === 'pids') await this.loadPids();
-      if (this.currentTab === 'settings') await Promise.all([this.loadSettings(), this.loadAgentConfig()]);
+      if (this.currentTab === 'settings' && !this.controllerMode) await Promise.all([this.loadSettings(), this.loadAgentConfig()]);
+      if (this.currentTab === 'serverSettings') await this.loadSettings();
       if (this.currentTab === 'log') await Promise.all([this.loadLog(), this.loadArchives()]);
       return true;
     },
@@ -4054,7 +4660,6 @@ createApp({
       this.gpuView = 'list';
       this.currentGpuIndex = null;
       this.gpuDetail = null;
-      this.metricHistory = {};
       this.gpuHistory = null;
       this.gpuHistoryAt = 0;
       this.gpuHistoryError = '';
@@ -4096,14 +4701,68 @@ createApp({
       this.notifySaveMsg = {text:'', kind:''};
     },
 
-    async selectServerAndOpen(serverId) {
+    async selectServerAndOpen(serverId, fromCard = null) {
       const changed = await this.switchSelectedServer(serverId);
       if (!changed) return;
-      this.currentTab = 'gpu';
-      this.gpuView = 'list';
+      await this.morphView(fromCard, () => { this.currentTab = 'gpu'; this.gpuView = 'list'; },
+                           () => document.getElementById('paneGpu'));
       // Fetch state right away so task counts don't wait for the next 5s poll.
       await Promise.all([this.fetchState(), this.loadPids(), this.loadLog()]);
       window.scrollTo({top:0, left:0, behavior:'auto'});
+    },
+
+    // A card opens into its page, and the page closes back into the card: the
+    // two share one transition name, so only a frame morphs between them while
+    // their contents cross-fade (see ::view-transition-image-pair(card-open)).
+    // change() must switch the view synchronously; whatever it returns (e.g. a
+    // loading promise) is awaited after the transition has started.
+    async morphView(fromEl, change, findTarget, closing = false) {
+      const scrollTop = () => window.scrollTo({top:0, left:0, behavior:'auto'});
+      if (!fromEl || !document.startViewTransition || calmMotion.matches) {
+        const result = change(); scrollTop(); return result;
+      }
+      const root = document.documentElement;
+      root.classList.add('vt-open');
+      root.classList.toggle('vt-close', closing);
+      fromEl.style.viewTransitionName = 'card-open';
+      let toEl = null, result;
+      const vt = document.startViewTransition(async () => {
+        fromEl.style.viewTransitionName = '';
+        result = change();
+        await this.$nextTick();
+        scrollTop();
+        toEl = findTarget();
+        if (toEl) toEl.style.viewTransitionName = 'card-open';
+      });
+      vt.finished.finally(() => {
+        if (toEl) toEl.style.viewTransitionName = '';
+        root.classList.remove('vt-open', 'vt-close');
+      });
+      await vt.updateCallbackDone.catch(() => {});
+      return result;
+    },
+
+    openFromCard(card, change) {
+      return this.morphView(card, change, () => document.querySelector('#paneGpu .view-card'));
+    },
+
+    backToList() {
+      const view = this.gpuView;
+      const target = view === 'detail'
+        ? `.dash-gpu[data-gpu="${this.currentGpuIndex}"]`
+        : `.sysinfo-gauge-card[data-gauge="${view === 'memory' ? 'ram' : view}"]`;
+      return this.morphView(document.querySelector('#paneGpu .view-card'),
+                            () => { this.gpuView = 'list'; },
+                            () => document.querySelector(target), true);
+    },
+
+    goAllServers() {
+      // Settings may ask about unsaved changes, so leave them without a transition.
+      const from = this.inServerContext && this.currentTab !== 'serverSettings'
+        ? document.querySelector('.pane.active') : null;
+      const id = this.selectedServerId;
+      return this.morphView(from, () => this.switchTab('home'),
+                            () => document.querySelector(`.server-overview-card[data-server-id="${CSS.escape(String(id))}"]`), true);
     },
 
     serverState(server) {
@@ -4295,7 +4954,7 @@ createApp({
     },
 
     async copyEnrollmentCommand() {
-      if (!this.enrollmentCommand) return;
+      if (!this.enrollmentCommand) return false;
       try {
         if (navigator.clipboard?.writeText) {
           await navigator.clipboard.writeText(this.enrollmentCommand);
@@ -4309,9 +4968,10 @@ createApp({
           document.execCommand('copy');
           input.remove();
         }
-        this.showToast('接入命令已复制', true);
+        return true;
       } catch(e) {
         this.showToast('复制失败，请手动选择命令', false);
+        return false;
       }
     },
 
@@ -4486,7 +5146,7 @@ createApp({
 
     async deleteServer(server) {
       if (!server?.server_id || server.local || this.serverActionBusy[server.server_id]) return;
-      if (!confirm(`确认从主控删除服务器“${server.name}”？该操作不会卸载远端 Agent。`)) return;
+      if (!this.askConfirm(`确认从主控删除服务器“${server.name}”？该操作不会卸载远端 Agent。`)) return;
       this.setServerBusy(server.server_id, 'delete');
       try {
         const r = await this.api(`/api/servers/${encodeURIComponent(server.server_id)}`, {method:'DELETE'});
@@ -4524,6 +5184,48 @@ createApp({
     },
 
     // ── Toast ─────────────────────────────────────────
+    // A held button already asked; anything else still gets the browser dialog.
+    askConfirm(message, mustAsk = false) {
+      const held = this._heldConfirm;
+      this._heldConfirm = false;
+      return (held && !mustAsk) || confirm(message);
+    },
+
+    // Save/copy buttons: spinner while working, then a check in place of the label.
+    async runButton(key, work, succeeded) {
+      if (this.btnState[key] === 'busy') return;
+      this.btnState[key] = 'busy';
+      const pause = new Promise(resolve => setTimeout(resolve, calmMotion.matches ? 0 : 350));
+      let ok = false;
+      try {
+        const [result] = await Promise.all([work(), pause]);
+        ok = succeeded ? succeeded(result) : result !== false;
+      } catch (e) { ok = false; }
+      this.btnState[key] = ok ? 'done' : '';
+      if (ok) setTimeout(() => { if (this.btnState[key] === 'done') this.btnState[key] = ''; }, 1600);
+      return ok;
+    },
+    // Saved (with or without a warning) shows a check on the button. A plain
+    // "saved" line below would only repeat it; a warning stays visible.
+    consumeSuccess(msgKey) {
+      const kind = this[msgKey]?.kind;
+      if (kind === 'success') this[msgKey] = {text:'', kind:''};
+      return kind === 'success' || kind === 'warn';
+    },
+    btnClass(key) {
+      return {'btn-state': true, 'is-busy': this.btnState[key] === 'busy', 'is-done': this.btnState[key] === 'done'};
+    },
+
+    // Pull to refresh: reload whatever the current page shows.
+    async refreshCurrentView() {
+      const jobs = [];
+      if (this.controllerMode) jobs.push(this.loadServers(true));
+      if (!this.controllerMode || this.inServerContext) jobs.push(this.fetchState(), this.fetchSysinfo());
+      if (this.currentTab === 'pids') jobs.push(this.loadPids());
+      if (this.currentTab === 'log') jobs.push(this.loadLog());
+      await Promise.allSettled(jobs);
+    },
+
     showToast(msg, ok = true) {
       this.toast = {text: msg, ok, visible: true};
       if (this._toastTimer) clearTimeout(this._toastTimer);
@@ -4532,7 +5234,7 @@ createApp({
 
     // ── Tab ───────────────────────────────────────────
     isPrimaryTabActive(name) {
-      if (name === 'home') return ['overview', 'gpu', 'pids', 'log'].includes(this.currentTab);
+      if (name === 'home') return ['overview', 'gpu', 'pids', 'log', 'serverSettings'].includes(this.currentTab);
       return this.currentTab === name;
     },
 
@@ -4555,7 +5257,7 @@ createApp({
     switchTab(name) {
       if (name === 'agent' && (!this.isMobileAgent || !this.agentEnabled)) return;
       if (name === 'home') name = this.controllerMode ? 'overview' : 'gpu';
-      if (this.controllerMode && !this.selectedServerId && ['gpu','pids','settings','log','agent'].includes(name)) {
+      if (this.controllerMode && !this.selectedServerId && ['gpu','pids','serverSettings','log','agent'].includes(name)) {
         this.currentTab = 'servers';
         this.showToast('请先添加并启用一台服务器', false);
         return;
@@ -4564,7 +5266,14 @@ createApp({
       if (name === 'overview' || name === 'servers') this.loadServers();
       if (name === 'gpu' || name === 'pids') this.fetchState();
       if (name === 'pids') this.loadPids();
-      if (name === 'settings') { this.loadSettings(); this.loadAgentConfig(); }
+      if (name === 'settings' || name === 'serverSettings') {
+        if (!this.visibleSettingsSections.some(s => s.id === this.activeSettingsSection)) {
+          this.activeSettingsSection = this.visibleSettingsSections[0]?.id || 'monitor';
+        }
+        if (name === 'serverSettings' || !this.controllerMode) this.loadSettings();
+        this.loadAgentConfig();
+        window.scrollTo({top:0, left:0, behavior:'auto'});
+      }
       if (name === 'log') { this.loadLog(); this.loadArchives(); }
       if (name === 'agent') {
         this.agentUnread = false;
@@ -4581,30 +5290,23 @@ createApp({
 
     initUiAppearance() {
       const theme = localStorage.getItem('vioran.theme');
-      const surface = localStorage.getItem('vioran.surface');
       this.uiTheme = theme === 'dark' ? 'dark' : 'light';
-      this.uiSurface = surface === 'glass' ? 'glass' : 'solid';
+      // The Glass surface is gone; drop the choice older versions stored.
+      localStorage.removeItem('vioran.surface');
       this.applyUiAppearance();
     },
 
     applyUiAppearance() {
       document.documentElement.dataset.theme = this.uiTheme;
-      document.documentElement.dataset.glass = this.uiSurface === 'glass' ? 'on' : 'off';
       // Keep the phone status bar colour in step with the chosen theme.
       document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
-        meta.content = this.uiTheme === 'dark' ? '#11161e' : '#fcfcfd';
+        meta.content = this.uiTheme === 'dark' ? '#16191c' : '#e6e9ec';
       });
     },
 
     setUiTheme(theme) {
       this.uiTheme = theme === 'dark' ? 'dark' : 'light';
       localStorage.setItem('vioran.theme', this.uiTheme);
-      this.applyUiAppearance();
-    },
-
-    setUiSurface(surface) {
-      this.uiSurface = surface === 'glass' ? 'glass' : 'solid';
-      localStorage.setItem('vioran.surface', this.uiSurface);
       this.applyUiAppearance();
     },
 
@@ -4646,7 +5348,6 @@ createApp({
       if (!this.controllerMode || this.selectedServerId) {
         this.fetchState();
         this.fetchSysinfo();
-        this.loadMetricHistory();
       }
       if (!document.hidden) this._refreshTimer = setInterval(() => this.refreshStateTick(), 5000);
       else this._refreshTimer = 0;
@@ -4688,13 +5389,6 @@ createApp({
         const data = await r.json();
 	        if (!this.isRequestTargetCurrent(requestTarget)) return;
 	        this.gpus = data.gpus || [];
-	        // One curve point per monitor sample, not per poll.
-	        if (data.sampled_at && data.sampled_at !== this.gpuSampledAt) {
-	          for (const g of this.gpus) {
-	            this.pushMetric(`gpu${g.index}.util`, g.util_pct);
-	            this.pushMetric(`gpu${g.index}.mem`, this.gpuMemPct(g));
-	          }
-	        }
 	        this.gpuSampledAt = data.sampled_at || '';
 	        this.gpuSampleAgeAtFetch = data.sample_age_seconds !== null
 	          && data.sample_age_seconds !== undefined
@@ -4717,7 +5411,7 @@ createApp({
 	        const editingTaskSettings = (
 	          this.currentTab === 'gpu' && this.gpuView === 'detail' && this.gpuDetailTab === 'taskSettings'
 	        );
-	        if (this.currentTab !== 'settings' && !editingTaskSettings) {
+	        if (this.currentTab !== 'settings' && this.currentTab !== 'serverSettings' && !editingTaskSettings) {
 	          this.cfgReleaseCommandEnabled = data.release_command_enabled !== false;
 	          this.cfgReleaseCommandNotify = data.release_command_notify_enabled !== false;
 	          this.cfgReleaseCommandLauncher = data.release_command_launcher || (data.release_command_tmux_enabled === true ? 'tmux' : 'detached');
@@ -4755,8 +5449,6 @@ createApp({
         this.diskUsedGb = d.disk_used_gb ?? null;
         this.diskTotalGb = d.disk_total_gb ?? null;
         this.diskData = d.disks || [];
-        this.pushMetric('cpu', this.cpuPct);
-        if (this.ramTotalMib) this.pushMetric('ram', this.ramPct);
         this.updateSelectedServerCache({sysinfo: d});
         this.recordRefreshSuccess('sysinfo');
       } catch(e) {
@@ -4829,13 +5521,14 @@ createApp({
 	    async showGpuDetail(idx) {
 	      this.currentGpuIndex = idx;
 	      this.gpuView = 'detail';
-      this.gpuDetailTab = 'processes';
+      // The task queue is what people come here for; processes are one tab away.
+      this.gpuDetailTab = 'tasks';
       this.gpuDetail = null;
       this.gpuDetailError = '';
       this.gpuLivePoints = [];
       this.gpuChartHover = null;
 	      this.loadGpuHistory();
-	      await Promise.all([this.loadGpuDetail(idx), this.loadPids(), this.loadSettings()]);
+	      await Promise.all([this.loadGpuDetail(idx), this.loadPids(), this.loadSettings(), this.refreshReleaseCommands()]);
 	    },
 
 	    async refreshGpuDetailView() {
@@ -5062,7 +5755,7 @@ createApp({
     async clearDeadPids() {
       const dead = this.pidData.filter(p => !p.alive);
       if (!dead.length) return;
-      if (!confirm(`确认从${this.controllerMode ? `服务器“${this.selectedServerName}”` : '当前服务器'}移除全部 ${dead.length} 个已消失的 PID？`)) return;
+      if (!this.askConfirm(`确认从${this.controllerMode ? `服务器“${this.selectedServerName}”` : '当前服务器'}移除全部 ${dead.length} 个已消失的 PID？`)) return;
       const r = await this.api('/api/pids/clear-dead', {method:'POST'});
       const payload = await r.json().catch(() => ({}));
       if (r.ok) {
@@ -5226,7 +5919,7 @@ createApp({
       if (this.settingsSaving) return;
       this.settingsSaving = true;
       try {
-        const dirty = this.settingsDirtySections.map(section => section.id);
+        const dirty = this.pageSettingsDirtySections.map(section => section.id);
         if (dirty.includes('monitor')) await this.saveMonitorSettings();
         if (dirty.includes('notify')) await this.saveNotifySettings();
         if (dirty.includes('agent')) await this.saveAgentConfig();
@@ -5237,8 +5930,8 @@ createApp({
 
     discardSettingsChanges() {
       this.secretsRevealed = false;
-      this.loadSettings();
-      this.loadAgentConfig();
+      if (!this.controllerMode || this.currentTab === 'serverSettings') this.loadSettings();
+      if (!this.controllerMode || this.currentTab === 'settings') this.loadAgentConfig();
     },
 
     async loadAutostart() {
@@ -6114,7 +6807,7 @@ createApp({
       if (!id) return;
       const cmd = this.releaseCommands.find(item => item.id === id);
       const label = cmd?.note || id;
-      if (!confirm(`确认从${this.controllerMode ? `服务器“${this.selectedServerName}”` : '当前服务器'}删除任务“${label}”？`)) return;
+      if (!this.askConfirm(`确认从${this.controllerMode ? `服务器“${this.selectedServerName}”` : '当前服务器'}删除任务“${label}”？`)) return;
       await this.runReleaseCommandMutation(id, async () => {
         const r = await this.api('/api/release-commands/remove', {
           method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}),
@@ -6126,6 +6819,89 @@ createApp({
         };
         await this.refreshReleaseCommands();
       });
+    },
+
+    releaseCommandLaunchGpus(cmd) {
+      const target = this.releaseCommandTargetGpus(cmd?.target_gpus);
+      if (target.length) return target;
+      const idx = Number(this.currentGpuIndex);
+      return Number.isInteger(idx) && idx >= 0 ? [idx] : [];
+    },
+
+    releaseCommandRunningConflictGpu(cmd) {
+      const launchGpus = this.releaseCommandLaunchGpus(cmd);
+      if (!launchGpus.length) return null;
+      const running = this.releaseCommands.filter(item => item.status === 'running');
+      for (const g of launchGpus) {
+        const occupied = running.some(item => {
+          const assigned = this.releaseCommandTargetGpus(item.assigned_gpus);
+          if (assigned.length) return assigned.includes(g);
+          if (Number.isInteger(item.trigger_gpu)) return item.trigger_gpu === g;
+          const t = this.releaseCommandTargetGpus(item.target_gpus);
+          return !t.length || t.includes(g);
+        });
+        if (occupied) return g;
+      }
+      return null;
+    },
+
+    releaseCommandStartNowBlocked(cmd) {
+      if (!cmd || cmd.status !== 'pending') return true;
+      if (cmd.paused && this.releaseCommandHasChanges(cmd)) return true;
+      return this.releaseCommandRunningConflictGpu(cmd) !== null;
+    },
+
+    releaseCommandStartNowTitle(cmd) {
+      if (!cmd || cmd.status !== 'pending') return '';
+      if (cmd.paused && this.releaseCommandHasChanges(cmd)) return '请先保存或放弃对这条任务的修改';
+      const conflict = this.releaseCommandRunningConflictGpu(cmd);
+      if (conflict !== null) return `GPU ${conflict} 上已有任务正在运行`;
+      return '跳过空闲等待，立即检查显卡显存低于阈值后启动';
+    },
+
+    async startReleaseCommandNow(cmd) {
+      if (!cmd?.id || cmd.status !== 'pending') return;
+      if (this.releaseCommandStartNowBlocked(cmd)) return;
+      await this.runReleaseCommandMutation(cmd.id, async () => {
+        const body = {id: cmd.id};
+        if (Number.isInteger(this.currentGpuIndex)) body.gpu = this.currentGpuIndex;
+        const r = await this.api('/api/release-commands/start-now', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(body),
+        });
+        const payload = await r.json().catch(() => ({}));
+        const fallbackErr = r.status === 404
+          ? '这台服务器的 vioran 版本较旧，升级后才能使用立即开始'
+          : '立即开始失败';
+        this.releaseCommandMsg = {
+          text: payload.warning || payload.message || (r.ok ? '任务正在立即启动' : (payload.error || fallbackErr)),
+          kind: r.ok ? (payload.warning ? 'warn' : 'success') : 'error',
+        };
+        await this.refreshReleaseCommands();
+        if (r.ok) this.followStartNow(cmd.id);
+      });
+    },
+
+    // The monitor picks the request up within a second or two and may still
+    // refuse it (the GPU got busy meanwhile); report what actually happened.
+    async followStartNow(id, tries = 6) {
+      for (let i = 0; i < tries; i++) {
+        await new Promise(resolve => setTimeout(resolve, 1200));
+        if (this.currentTab !== 'gpu' || this.gpuView !== 'detail') return;
+        await this.refreshReleaseCommands();
+        const cmd = (this.releaseCommands || []).find(item => item.id === id);
+        if (!cmd) return;
+        if (cmd.status !== 'pending') {
+          this.releaseCommandMsg = cmd.status === 'running'
+            ? {text: '任务已启动', kind: 'success'}
+            : {text: '任务已结束，请查看任务状态和日志', kind: 'warn'};
+          return;
+        }
+        if (!cmd.start_now) {
+          this.releaseCommandMsg = {text: cmd.start_now_error || '立即开始未执行，任务继续排队', kind: 'error'};
+          return;
+        }
+      }
     },
 
     async toggleReleaseCommandPaused(cmd) {
@@ -6175,7 +6951,7 @@ createApp({
 
     async clearReleaseCommands(scope) {
       const label = scope === 'pending' ? '待执行任务' : (scope === 'all' ? '全部非运行任务' : '已完成任务');
-      if (!confirm(`确认清理${this.controllerMode ? `服务器“${this.selectedServerName}”的` : ''}${label}？`)) return;
+      if (!this.askConfirm(`确认清理${this.controllerMode ? `服务器“${this.selectedServerName}”的` : ''}${label}？`)) return;
       await this.runReleaseCommandMutation('clear:' + scope, async () => {
         const r = await this.api('/api/release-commands/clear', {
           method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({scope}),
@@ -6193,7 +6969,7 @@ createApp({
       if (!id) return;
       const cmd = this.releaseCommands.find(item => item.id === id);
       const label = cmd?.note || id;
-      if (!confirm(`确认终止${this.controllerMode ? `服务器“${this.selectedServerName}”` : '当前服务器'}上的任务“${label}”？\n将向该任务的进程组发送 SIGTERM；若进程已不存在，则只把任务标记为已结束。`)) return;
+      if (!this.askConfirm(`确认终止${this.controllerMode ? `服务器“${this.selectedServerName}”` : '当前服务器'}上的任务“${label}”？\n将向该任务的进程组发送 SIGTERM；若进程已不存在，则只把任务标记为已结束。`)) return;
       await this.runReleaseCommandMutation(id, async () => {
         const r = await this.api('/api/release-commands/cancel', {
           method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}),
@@ -6318,7 +7094,7 @@ createApp({
     },
 
     async clearEventLog() {
-      if (!confirm(`确认清空${this.controllerMode ? `服务器“${this.selectedServerName}”的` : '当前'}事件日志？历史存档不会被删除。`)) return;
+      if (!this.askConfirm(`确认清空${this.controllerMode ? `服务器“${this.selectedServerName}”的` : '当前'}事件日志？历史存档不会被删除。`)) return;
       const r = await this.api('/api/log/clear', {method:'POST'});
       const payload = await r.json().catch(() => ({}));
       if (r.ok) {
@@ -6333,7 +7109,7 @@ createApp({
 
     async deleteArchive(filename) {
       if (!filename) return;
-      if (!confirm(`确认删除${this.controllerMode ? `服务器“${this.selectedServerName}”的` : ''}历史存档 ${filename}？`)) return;
+      if (!this.askConfirm(`确认删除${this.controllerMode ? `服务器“${this.selectedServerName}”的` : ''}历史存档 ${filename}？`)) return;
       const r = await this.api('/api/log/archives/' + encodeURIComponent(filename), {method:'DELETE'});
       const payload = await r.json().catch(() => ({}));
       if (r.ok) {
@@ -6442,10 +7218,10 @@ createApp({
 
     async applyBackupImport() {
       if (this.backupBusy || !this.backupPreview) return;
-      const dirty = this.settingsDirtySections.length
+      const dirty = this.settingsDirtySections.some(section => section.id !== 'agent')
         ? '当前页面有未保存的修改，导入后这些修改会被覆盖。\n\n' : '';
       const target = this.controllerMode ? `服务器“${this.selectedServerName}”` : '这台服务器';
-      if (!confirm(`${dirty}确认把这个文件里的设置导入到${target}吗？`)) return;
+      if (!this.askConfirm(`${dirty}确认把这个文件里的设置导入到${target}吗？`, !!dirty)) return;
       this.backupBusy = true;
       try {
         const r = await this.api('/api/settings/import', {
@@ -6470,7 +7246,6 @@ createApp({
 
     // ── Notify ────────────────────────────────────────
     async sendTestNotify() {
-      if (this.controllerMode && !confirm(`确认由服务器“${this.selectedServerName}”发送测试通知？`)) return;
       try {
         const r = await this.api('/api/notify/test', {method:'POST'});
         const payload = await r.json().catch(() => ({}));
@@ -6722,7 +7497,7 @@ createApp({
         }
         if (d.executed?.some(e => e.ok)) {
           this.fetchState();
-          if (this.currentTab === 'settings') this.loadSettings();
+          if (this.currentTab === 'settings' || this.currentTab === 'serverSettings') this.loadSettings();
         }
         if (!this.agentPanelVisible) this.agentUnread = true;
       } catch(e) {
@@ -6838,9 +7613,9 @@ createApp({
 
     // ── Util ──────────────────────────────────────────
     barColor(pct) {
-      if (pct >= 80) return 'linear-gradient(90deg,#ef4444,#f87171)';
-      if (pct >= 60) return 'linear-gradient(90deg,#f59e0b,#fbbf24)';
-      return 'linear-gradient(90deg,#22c55e,#4ade80)';
+      if (pct >= 80) return 'var(--meter-bad)';
+      if (pct >= 60) return 'var(--meter-warn)';
+      return 'var(--meter-ok)';
     },
 
     diskSizeText(usedGb, totalGb) {
@@ -6851,91 +7626,21 @@ createApp({
       return (used / 1024).toFixed(1) + ' / ' + (total / 1024).toFixed(1) + ' TB';
     },
 
-    pushMetric(key, value) {
-      const v = Number(value);
-      if (value == null || !Number.isFinite(v)) return;
-      const list = (this.metricHistory[key] || []).concat(v).slice(-360);
-      this.metricHistory = {...this.metricHistory, [key]: list};
-    },
-
-    async loadMetricHistory() {
-      // Pre-fill the dashboard sparklines from the server so a refresh keeps the last 30 minutes.
-      if (this.controllerMode && !this.selectedServerId) return;
-      const requestTarget = this.captureRequestTarget();
-      try {
-        const r = await this.api('/api/metrics/history?range=30m');
-        if (!r.ok) return;
-        const data = await r.json();
-        if (!this.isRequestTargetCurrent(requestTarget)) return;
-        this.prefillMetricHistory(data);
-      } catch(e) {
-        // Optional enhancement: sparklines simply start empty and fill up live.
-      }
-    },
-
-    prefillMetricHistory(data) {
-      const step = Number(data.step_seconds) || 30;
-      const perPoint = Math.max(1, Math.round(step / 5));
-      const rows = {};
-      const add = (key, t, v) => { (rows[key] = rows[key] || []).push([t, v]); };
-      for (const p of data.points || []) {
-        add('cpu', p.t, p.cpu);
-        add('ram', p.t, p.ram);
-        for (const [i, g] of Object.entries(p.gpus || {})) {
-          add(`gpu${i}.util`, p.t, g.util);
-          add(`gpu${i}.mem`, p.t, g.mem_pct);
-        }
-      }
-      const next = {...this.metricHistory};
-      for (const [key, list] of Object.entries(rows)) {
-        // Sparklines expect one value per 5 s: interpolate between stored points and
-        // keep only the latest gap-free stretch so holes are not drawn as fake data.
-        let out = [], prev = null;
-        for (const [t, raw] of list) {
-          const v = Number(raw);
-          if (raw == null || !Number.isFinite(v)) { out = []; prev = null; continue; }
-          if (prev && t - prev[0] > step * 2.5) out = [];
-          else if (prev) for (let k = 1; k < perPoint; k++) out.push(prev[1] + (v - prev[1]) * k / perPoint);
-          out.push(v);
-          prev = [t, v];
-        }
-        if (out.length) next[key] = out.concat(next[key] || []).slice(-360);
-      }
-      this.metricHistory = next;
-    },
-
-    sparkPath(key, area = false) {
-      const pts = this.metricHistory[key] || [];
-      if (pts.length < 2) return '';
-      // Fixed 30-minute window (360 samples × 5 s): new points enter on the right.
-      const step = 120 / 359;
-      const x0 = 120 - (pts.length - 1) * step;
-      const xy = pts.map((v, i) => `${(x0 + i * step).toFixed(1)},${(31 - Math.max(0, Math.min(100, v)) * 0.29).toFixed(1)}`);
-      const line = 'M' + xy.join(' L');
-      return area ? `${line} L120,32 L${x0.toFixed(1)},32 Z` : line;
-    },
-
-    gaugeDash(pct) {
-      // The gauge is a 270° arc of a circle whose length is normalised to 100.
-      const value = Math.max(0, Math.min(100, Number(pct) || 0));
-      return `${value * 0.75} 100`;
-    },
-
-    gaugeColor(pct) {
+    meterLevel(pct) {
       const value = Number(pct) || 0;
-      return value >= 80 ? '#ef4444' : (value >= 60 ? '#f59e0b' : '#22c55e');
+      return {'is-hot': value >= 80, 'is-warm': value >= 60 && value < 80};
     },
 
     gpuBadgeStyle(pct) {
-      if (pct >= 80) return 'background:#fee2e2;color:#ef4444';
-      if (pct >= 60) return 'background:#fef3c7;color:#d97706';
-      return 'background:#dbeafe;color:#2563eb';
+      if (pct >= 80) return 'background:var(--danger-bg);color:var(--danger-fg)';
+      if (pct >= 60) return 'background:var(--warn-bg);color:var(--warn-fg)';
+      return 'background:var(--accent-bg);color:var(--accent)';
     },
 
     diskTypeStyle(type) {
-      if (type === 'SSD') return 'background:#dbeafe;color:#2563eb';
-      if (type === 'HDD') return 'background:#fef3c7;color:#d97706';
-      return 'background:#f1f5f9;color:#64748b';
+      if (type === 'SSD') return 'background:var(--accent-bg);color:var(--accent)';
+      if (type === 'HDD') return 'background:var(--warn-bg);color:var(--warn-fg)';
+      return 'background:var(--bg-2);color:var(--fg-3)';
     },
 
     formatMib(value) {
@@ -6982,7 +7687,127 @@ createApp({
     document.removeEventListener('visibilitychange', this.handleStateVisibilityChange);
     window.removeEventListener('beforeunload', this.handleSettingsBeforeUnload);
   },
-}).mount('#app');
+}).component('roll-num', RollNum).directive('hold', holdDirective).directive('pill', pillDirective).mount('#app');
+
+// ── pull to refresh: in the installed phone app, pull the page down from the top ──
+(() => {
+  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (!installed && !new URLSearchParams(location.search).has('pull')) return;
+  document.documentElement.classList.add('can-pull');
+  const ptr = document.getElementById('ptr');
+  const MAX = 92, TRIP = 56;
+  let startY = null, pull = 0, busy = false;
+  const set = px => {
+    pull = px;
+    ptr.style.setProperty('--ptr', px + 'px');
+    ptr.style.setProperty('--ptr-o', Math.min(1, px / 36));
+    ptr.style.setProperty('--ptr-turn', (px * 3.2) + 'deg');
+    ptr.classList.toggle('ready', px >= TRIP);
+  };
+  addEventListener('touchstart', event => {
+    startY = null;
+    if (busy || scrollY > 0 || event.touches.length !== 1 || !vioranVm.isLoggedIn) return;
+    if (event.target.closest('.agent-window, .modal-box, .enroll-mask, input, textarea, select, #cord')) return;
+    startY = event.touches[0].clientY;
+  }, {passive: true});
+  addEventListener('touchmove', event => {
+    if (startY == null) return;
+    const d = event.touches[0].clientY - startY;
+    if (d <= 0 || scrollY > 0) { if (pull) set(0); return; }
+    event.preventDefault();
+    ptr.classList.add('pulling');
+    // Rubber band: easy at first, then harder the further it goes.
+    set(MAX * (1 - Math.exp(-d / (MAX * 1.6))));
+  }, {passive: false});
+  const end = async () => {
+    if (startY == null) return;
+    startY = null;
+    ptr.classList.remove('pulling');
+    if (pull >= TRIP) {
+      busy = true;
+      ptr.classList.add('busy');
+      set(TRIP * .85);
+      await Promise.all([vioranVm.refreshCurrentView(), new Promise(r => setTimeout(r, 600))]);
+      ptr.classList.remove('busy');
+      busy = false;
+    }
+    set(0);
+  };
+  addEventListener('touchend', end);
+  addEventListener('touchcancel', end);
+})();
+
+// ── pendant lamp: pull its cord and let go to switch the room light ──────
+(() => {
+  const root = document.documentElement;
+  const cord = document.getElementById('cord');
+  if (!cord) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const label = () => {
+    const light = root.dataset.theme !== 'dark';
+    cord.setAttribute('aria-pressed', String(light));
+    cord.setAttribute('aria-label', light ? '关灯（切换到深色）' : '开灯（切换到浅色）');
+  };
+  label();
+  new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // The new look spreads out as a circle from the bulb, like light filling the room.
+  function flip() {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    const apply = () => vioranVm.setUiTheme(next);
+    if (!document.startViewTransition || calm.matches) { apply(); return; }
+    const bulb = document.querySelector('#lamp .lamp-bulb').getBoundingClientRect();
+    const x = bulb.left + bulb.width / 2, y = bulb.top + bulb.height / 2;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const change = document.startViewTransition(apply);
+    change.ready.then(() => root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: 700, easing: 'cubic-bezier(.2, .8, .2, 1)', pseudoElement: '::view-transition-new(root)' },
+    )).catch(() => {});
+  }
+
+  const MAX = 60, TRIP = 24;
+  let startY = null, pull = 0;
+  const setPull = px => { pull = px; cord.style.setProperty('--pull', px + 'px'); };
+  const lamp = document.getElementById('lamp');
+  const replay = (el, name) => { el.classList.remove(name); void el.offsetWidth; el.classList.add(name); };
+  const swing = () => { replay(cord, 'swing'); replay(lamp, 'sway'); };
+  function release(trip) {
+    cord.classList.remove('held');
+    setPull(0);
+    swing();
+    if (trip) flip();
+  }
+  cord.addEventListener('pointerdown', event => {
+    startY = event.clientY;
+    cord.setPointerCapture(event.pointerId);
+    cord.classList.add('held');
+  });
+  cord.addEventListener('pointermove', event => {
+    if (startY === null) return;
+    const d = Math.max(0, event.clientY - startY);
+    setPull(Math.round(MAX * (1 - Math.exp(-d / MAX))));   // stretches less the further it goes
+  });
+  const end = event => {
+    if (startY === null) return;
+    startY = null;
+    if (event.type === 'pointercancel') { release(false); return; }
+    if (pull >= TRIP) { release(true); return; }
+    if (pull > 4) { release(false); return; }
+    // a plain tap: give it a short tug of its own
+    cord.classList.remove('held');
+    setPull(TRIP + 6);
+    setTimeout(() => release(true), 160);
+  };
+  cord.addEventListener('pointerup', end);
+  cord.addEventListener('pointercancel', end);
+  // Keyboard (Enter / Space) arrives as a click with no pointer behind it.
+  cord.addEventListener('click', event => {
+    if (event.detail !== 0) return;
+    setPull(TRIP + 6);
+    setTimeout(() => release(true), 160);
+  });
+})();
 
 // Lets Android Chrome offer "install"; the worker never caches /api/ data.
 if ('serviceWorker' in navigator) {

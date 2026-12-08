@@ -128,12 +128,13 @@ def test_index_contains_v1_ui_theme_controls(client):
     text = r.get_data(as_text=True)
     assert r.status_code == 200
     assert 'data-theme="light"' in text
-    assert 'data-glass="off"' in text
     assert '--gradient-mem' in text
     assert "localStorage.getItem('vioran.theme')" in text
-    assert "localStorage.getItem('vioran.surface')" in text
-    assert "setUiTheme('dark')" in text
-    assert "setUiSurface('glass')" in text
+    # Light/dark is switched only by the pull cord; the Glass surface is gone.
+    assert 'id="cord"' in text
+    assert 'vioranVm.setUiTheme(next)' in text
+    assert 'data-glass' not in text
+    assert 'setUiSurface' not in text
 
 
 def test_index_uses_core_brand_only(client):
@@ -180,8 +181,15 @@ def test_index_contains_system_gauges(client):
     text = r.get_data(as_text=True)
     assert r.status_code == 200
     assert 'v-for="g in systemGauges"' in text
-    assert 'class="sysinfo-gauge"' in text
-    assert 'gaugeDash(pct)' in text
+    # A big figure that fills with a moving wave to its level, plus a bar.
+    assert 'class="sysinfo-meter-v liquid"' in text
+    assert 'class="liq-fill" aria-hidden="true"' in text
+    assert '@property --liq' in text and 'animation: liq-wave' in text
+    assert 'meterLevel(pct)' in text
+    # GPU utilisation and memory figures fill the same way.
+    assert '<div class="dash-stat-v liquid" :style="{\'--liq\': gpuMemPct(gpu) / 100}">' in text
+    assert text.count('class="dash-stat-v liquid"') == 2
+    assert 'class="sysinfo-gauge"' not in text and 'gaugeDash' not in text
     assert "label: '内存'" in text and "label: '磁盘'" in text
     assert 'v-for="g in diskGroups"' in text
     assert "Number(d.pct) >= 90" in text
@@ -193,7 +201,8 @@ def test_index_contains_responsive_agent_chat(client):
     r = client.get('/')
     text = r.get_data(as_text=True)
     assert r.status_code == 200
-    assert 'v-show="agentEnabled" class="agent-floating"' in text
+    # On a controller the assistant works on one server, so it only shows inside one.
+    assert 'v-show="agentEnabled && (!controllerMode || inServerContext)" class="agent-floating"' in text
     assert 'id="agentChatPanel"' in text
     assert 'aria-controls="agentChatPanel"' in text
     assert 'v-for="t in visibleTabs"' in text
@@ -1350,3 +1359,146 @@ def test_create_app_bootstraps_config_from_dotenv(tmp_path, capsys):
     r = client.post('/api/auth/login', json={'password': 'dotenv-pass'},
                     content_type='application/json')
     assert r.status_code == 200
+
+
+def test_release_command_start_now_validates_memory_running_and_monitor(auth_client, tmp_config, monkeypatch):
+    from storage import config_path, load_config_file, mutate_config_file
+    tmp_dir = str(tmp_config)
+
+    r_add = auth_client.post('/api/release-commands/add', json={
+        'command': 'echo immediate', 'note': 'manual-run', 'target_gpus': [0, 1],
+    })
+    assert r_add.status_code in (200, 202)
+    cmd_id = r_add.get_json()['command']['id']
+    # Pause it first to verify start-now also unpauses on success.
+    assert auth_client.post('/api/release-commands/pause', json={'id': cmd_id, 'paused': True}).status_code in (200, 202)
+
+    # 1) Memory above threshold on one of the target GPUs -> 409
+    monkeypatch.setattr('webui._query_gpu_memory_used', lambda: {0: 400, 1: 8000})
+    monkeypatch.setattr('webui._signal_vioran', lambda *_a, **_k: {'sent': True})
+    r = auth_client.post('/api/release-commands/start-now', json={'id': cmd_id, 'gpu': 0})
+    assert r.status_code == 409
+    assert '未低于阈值' in r.get_json()['error']
+
+    # 2) Monitor not running -> 409 and start_now reverted
+    monkeypatch.setattr('webui._query_gpu_memory_used', lambda: {0: 400, 1: 300})
+    monkeypatch.setattr('webui._signal_vioran', lambda *_a, **_k: {'sent': False})
+    r = auth_client.post('/api/release-commands/start-now', json={'id': cmd_id, 'gpu': 0})
+    assert r.status_code == 409
+    assert '监控服务未运行' in r.get_json()['error']
+    cfg = load_config_file(config_path(tmp_dir))
+    item = next(c for c in cfg['release_commands'] if c['id'] == cmd_id)
+    assert item['start_now'] is False
+
+    # 3) Another task running on GPU 1 -> 409
+    def add_running(c):
+        c['release_commands'].append({
+            'id': 'running_on_1', 'command': 'sleep 60', 'target_gpus': [1],
+            'assigned_gpus': [1], 'status': 'running', 'trigger_gpu': 1,
+        })
+    mutate_config_file(config_path(tmp_dir), add_running)
+    monkeypatch.setattr('webui._signal_vioran', lambda *_a, **_k: {'sent': True})
+    r = auth_client.post('/api/release-commands/start-now', json={'id': cmd_id, 'gpu': 0})
+    assert r.status_code == 409
+    assert '已有任务正在运行' in r.get_json()['error']
+
+    # Remove the running conflict -> 200, start_now=True and unpaused
+    def clear_running(c):
+        c['release_commands'] = [x for x in c['release_commands'] if x['id'] != 'running_on_1']
+    mutate_config_file(config_path(tmp_dir), clear_running)
+    r = auth_client.post('/api/release-commands/start-now', json={'id': cmd_id, 'gpu': 0})
+    assert r.status_code == 200
+    assert r.get_json()['launch_gpus'] == [0, 1]
+    cfg = load_config_file(config_path(tmp_dir))
+    item = next(c for c in cfg['release_commands'] if c['id'] == cmd_id)
+    assert item['start_now'] is True
+    assert item['paused'] is False
+    assert item['start_now_gpu'] == 0
+
+
+def test_monitor_start_now_launches_without_waiting_and_rechecks_threshold(tmp_path, monkeypatch):
+    import monitor as monitor_mod
+    from monitor import Monitor
+    from release_commands import make_release_command
+    from storage import config_path, load_config_file, mutate_config_file
+
+    (tmp_path / 'runtime').mkdir()
+    m = Monitor(str(tmp_path))
+    m.gpus = [0]
+
+    cmd = make_release_command('echo hi', note='now', target_gpus=[0])
+    cmd['start_now'] = True
+    cmd['start_now_gpu'] = 0
+
+    def seed(cfg):
+        cfg['gpus'] = [0]
+        cfg['release_command_enabled'] = False
+        cfg['release_command_mem_threshold_mib'] = 5120
+        cfg['release_command_confirm_times'] = 3
+        cfg['release_commands'] = [cmd]
+    mutate_config_file(config_path(str(tmp_path)), seed)
+    m._do_reload_settings()
+
+    started = []
+    monkeypatch.setattr(m, '_start_next_release_command', lambda *a, **kw: (started.append((a, kw)), 'started')[1])
+
+    # Live memory >= threshold -> skipped and start_now cleared
+    monkeypatch.setattr(m, 'query_gpu_info', lambda gpus=None: ({}, {0: 6000}))
+    m.check_release_commands_once()
+    assert started == []
+    cfg = load_config_file(config_path(str(tmp_path)))
+    assert cfg['release_commands'][0]['start_now'] is False
+    assert '已不低于阈值' in cfg['release_commands'][0]['start_now_error']
+    assert cfg['release_commands'][0]['status'] == 'pending'
+
+    # Re-arm start_now with live memory < threshold -> launched immediately even though enabled=False and confirm_times=3
+    def rearm(c):
+        c['release_commands'][0]['start_now'] = True
+        c['release_commands'][0]['start_now_gpu'] = 0
+    mutate_config_file(config_path(str(tmp_path)), rearm)
+    monkeypatch.setattr(m, 'query_gpu_info', lambda gpus=None: ({}, {0: 200}))
+    m.check_release_commands_once()
+    assert len(started) == 1
+    args, kwargs = started[0]
+    assert args[0] == 0 and args[1] == 200
+    assert kwargs['command_id'] == cmd['id']
+    assert kwargs['bypass_enabled'] is True
+
+
+def test_monitor_start_now_records_reason_when_gpu_taken_meanwhile(tmp_path, monkeypatch):
+    from monitor import Monitor
+    from release_commands import make_release_command
+    from storage import config_path, load_config_file, mutate_config_file
+
+    (tmp_path / 'runtime').mkdir()
+    m = Monitor(str(tmp_path))
+    m.gpus = [0]
+    cmd = make_release_command('echo hi', note='now', target_gpus=[0])
+    cmd['start_now'] = True
+    cmd['start_now_gpu'] = 0
+    other = make_release_command('sleep 60', note='other', target_gpus=[0])
+    other.update({'status': 'running', 'assigned_gpus': [0], 'trigger_gpu': 0})
+
+    def seed(cfg):
+        cfg['gpus'] = [0]
+        cfg['release_commands'] = [cmd, other]
+    mutate_config_file(config_path(str(tmp_path)), seed)
+    m._do_reload_settings()
+    # Keep the fake running task as is (it has no real process behind it).
+    monkeypatch.setattr(m, '_reconcile_release_commands_locked', lambda *a, **k: None)
+
+    result = m._start_next_release_command(
+        0, 100, '2026-12-08 10:00:00', idle_gpus={0},
+        command_id=cmd['id'], bypass_enabled=True)
+    assert result == 'running'
+    item = next(c for c in load_config_file(config_path(str(tmp_path)))['release_commands']
+                if c['id'] == cmd['id'])
+    assert item['status'] == 'pending'
+    assert item['start_now'] is False
+    assert '已有其他任务先启动' in item['start_now_error']
+
+
+def test_start_now_failure_reason_is_shown_and_followed(client):
+    text = client.get('/').get_data(as_text=True)
+    assert 'class="cmd-start-now-error"' in text
+    assert 'this.followStartNow(cmd.id)' in text

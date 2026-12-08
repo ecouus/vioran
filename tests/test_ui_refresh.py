@@ -41,7 +41,11 @@ def test_overview_uses_compact_summary_and_hides_offline_values():
 def test_server_page_puts_system_before_gpu_and_uses_breadcrumbs():
     pane = HTML[HTML.index('id="paneGpu"'):HTML.index('<!-- GPU detail -->')]
     assert pane.index('class="sysinfo-grid"') < pane.index('class="gpu-grid"')
-    assert 'class="crumbs"' in pane
+    # The breadcrumb now lives in one server bar above the panes, shared by the
+    # server's overview, PIDs, log and settings pages.
+    bar = HTML[HTML.index('class="crumbs server-bar" aria-label="当前服务器"'):HTML.index('<!-- ── Controller overview pane ── -->')]
+    assert 'controllerMode && inServerContext' in HTML
+    assert "switchTab('home')" in bar and 'ref="serverSwitcher"' in bar
     assert 'server-detail-nav' not in pane
     assert '点击查看 CPU 详情' not in HTML
 
@@ -83,7 +87,11 @@ def test_page_has_brand_favicon():
     import urllib.parse
     href = head.split('<link rel="icon" type="image/svg+xml" href="', 1)[1].split('"', 1)[0]
     svg = urllib.parse.unquote(href[len('data:image/svg+xml,'):])
-    assert svg.startswith('<svg') and '>S</text>' in svg and '"' not in svg
+    # Same mark as the header brand: a small rack with two lit servers.
+    assert svg.startswith('<svg') and svg.count('<rect') >= 3 and '"' not in svg
+    # Encoded exactly once: a leftover %23 would leave the fills unreadable and the tab icon blank.
+    assert '%' not in svg and "url(#b)" in svg
+    assert 'class="brand-glyph"' in HTML
 
 
 def test_add_server_opens_the_install_command_dialog():
@@ -112,12 +120,47 @@ def test_only_the_add_button_opens_the_install_dialog():
     assert '@click="switchTab(\'servers\')">管理服务器</button>' in HTML
 
 
-def test_dashboard_sparklines_and_rack_faceplate():
-    pane = HTML[HTML.index('id="paneGpu"'):HTML.index('<!-- GPU detail -->')]
-    assert "sparkPath('gpu' + gpu.index + '.util')" in pane
-    assert 'pushMetric(key, value) {' in HTML and '.slice(-360)' in HTML
-    # Curves belong to one server and are cleared when switching.
-    reset = HTML[HTML.index('    resetTargetData() {'):]
-    assert 'this.metricHistory = {};' in reset[:reset.index('\n    },')]
+def test_dashboard_rack_faceplate():
     assert 'class="rack-unit"' in HTML and 'rackActivitySpeed(server)' in HTML
     assert 'seedMockHistory' not in HTML
+
+
+def test_motion_hold_to_confirm_save_feedback_and_reduced_motion():
+    # Destructive buttons must be held; a held press skips the browser dialog once.
+    for action in ("clearEventLog()", "deleteServer(server)", "clearDeadPids()", "deleteArchive(a.filename)",
+                   "clearReleaseCommands('all')", "cancelReleaseCommand(cmd.id)", "applyBackupImport()"):
+        assert f'v-hold="() => {action}"' in HTML
+    assert "@click=\"clearEventLog()\"" not in HTML
+    assert HTML.count('!this.askConfirm(') >= 8
+    # Save buttons show a spinner, then a check.
+    assert "runButton('release', () => saveReleaseSettings()" in HTML
+    assert "runButton('settingsBar', () => saveDirtySettings()" in HTML
+    # Every new animation stops when the system asks for less motion.
+    calm = HTML[HTML.index('/* ── motion ──'):HTML.index('/* ── pendant lamp')]
+    assert '@media (prefers-reduced-motion: reduce)' in calm
+
+
+def test_all_servers_is_first_item_of_server_switcher():
+    bar = HTML[HTML.index('class="crumbs server-bar"'):]
+    bar = bar[:bar.index('</nav>')]
+    assert 'class="crumb-link"' not in bar
+    menu = bar[bar.index('class="server-switcher-menu"'):]
+    assert menu.index('class="server-switcher-home"') < menu.index('v-for="server in servers"')
+    assert "serverSwitcherOpen = false; goAllServers()" in menu
+    assert '.server-sections.pill-track::before { transition: transform .62s' in HTML
+
+
+def test_server_card_opens_as_a_frame_without_stretching_content():
+    css = HTML[HTML.index('::view-transition-group(card-open)'):HTML.index('@keyframes open-in')]
+    # Only the frame grows: the snapshots keep their own size and fade instead.
+    assert '::view-transition-image-pair(card-open)' in css and 'overflow: hidden' in css
+    assert 'width: auto; height: auto;' in css
+    assert 'object-fit: cover' not in css
+    assert "root.classList.add('vt-open')" in HTML and "root.classList.remove('vt-open', 'vt-close')" in HTML
+    # Every card that opens a page goes through the same helper, and back closes into it.
+    assert "@click=\"openFromCard($event.currentTarget, () => showGpuDetail(gpu.index))\"" in HTML
+    assert "@click=\"openFromCard($event.currentTarget, () => g.open())\"" in HTML
+    assert HTML.count('<div class="card view-card">') == 4
+    assert HTML.count('@click="backToList()">返回</button>') == 4
+    assert "gpuView='list'" not in HTML
+    assert 'html.vt-close::view-transition-image-pair(card-open)' in HTML

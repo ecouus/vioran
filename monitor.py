@@ -31,6 +31,7 @@ from gpu_stuck import (
     stuck_step,
 )
 from release_commands import (
+    normalize_gpu_list,
     normalize_release_command_launcher,
     normalize_release_command_gpu_settings,
     normalize_release_commands,
@@ -1330,10 +1331,11 @@ exit "$code"
         )
 
     def _start_next_release_command(self, gpu: int, used_mib: int, detected_at: str,
-                                    idle_gpus=None):
+                                    idle_gpus=None, command_id: str | None = None,
+                                    bypass_enabled: bool = False):
         idle_gpus = set(idle_gpus or ()) | {gpu}
         settings = self._release_settings_for_gpu(gpu)
-        if not settings['enabled']:
+        if not bypass_enabled and not settings['enabled']:
             return 'disabled'
 
         with self._release_command_lock:
@@ -1350,28 +1352,49 @@ exit "$code"
                 def busy(g):
                     return any(release_command_occupies_gpu(item, g) for item in running)
 
-                if busy(gpu):
-                    claim['result'] = 'running'
-                    cfg['release_commands'] = queue
-                    return
-
                 def launchable(item):
                     # A multi-GPU task waits until every one of its GPUs is idle.
                     launch_gpus = release_command_launch_gpus(item, gpu)
                     return all(g in idle_gpus and not busy(g) for g in launch_gpus)
 
-                item = next((item for item in queue
-                             if item.get('status', 'pending') == 'pending'
-                             and item.get('paused') is not True
-                             and release_command_matches_gpu(item, gpu)
-                             and launchable(item)), None)
-                if item is None:
-                    claim['result'] = 'no_pending'
-                    cfg['release_commands'] = queue
-                    return
+                if command_id is not None:
+                    item = next((item for item in queue if item.get('id') == command_id), None)
+                    if item is not None:
+                        item['start_now'] = False
+                        item['start_now_gpu'] = None
+                    if item is None or item.get('status', 'pending') != 'pending':
+                        claim['result'] = 'no_pending'
+                        cfg['release_commands'] = queue
+                        return
+                    if busy(gpu) or not launchable(item):
+                        item['start_now_error'] = (
+                            f'{detected_at} 立即开始未执行：目标 GPU 上已有其他任务先启动了，'
+                            '任务继续排队'
+                        )
+                        claim['result'] = 'running'
+                        cfg['release_commands'] = queue
+                        return
+                else:
+                    if busy(gpu):
+                        claim['result'] = 'running'
+                        cfg['release_commands'] = queue
+                        return
+                    item = next((item for item in queue
+                                 if item.get('status', 'pending') == 'pending'
+                                 and item.get('paused') is not True
+                                 and release_command_matches_gpu(item, gpu)
+                                 and launchable(item)), None)
+                    if item is None:
+                        claim['result'] = 'no_pending'
+                        cfg['release_commands'] = queue
+                        return
                 # Claim atomically before starting the process. This keeps a second
                 # monitor/config writer from selecting the same pending task.
                 item['status'] = 'running'
+                item['paused'] = False
+                item['start_now'] = False
+                item['start_now_gpu'] = None
+                item['start_now_error'] = ''
                 item['started_at'] = started_at
                 item['finished_at'] = ''
                 # The monitor PID is a short-lived lease during process launch.
@@ -1799,11 +1822,92 @@ exit "$code"
                 flush=True,
             )
 
+    def _clear_start_now_flag(self, command_id: str, error: str = ''):
+        def clear(cfg):
+            queue = normalize_release_commands(cfg.get('release_commands', []))
+            for item in queue:
+                if item.get('id') == command_id:
+                    item['start_now'] = False
+                    item['start_now_gpu'] = None
+                    if error:
+                        item['start_now_error'] = error
+                    break
+            cfg['release_commands'] = queue
+            return queue
+        self.release_commands = mutate_config_file(self.config_file, clear)
+
+    def _process_start_now_release_commands(self):
+        cfg = load_config_file(self.config_file)
+        queue = normalize_release_commands(cfg.get('release_commands', []))
+        requested = [
+            item for item in queue
+            if item.get('status', 'pending') == 'pending' and item.get('start_now') is True
+        ]
+        if not requested:
+            return
+        now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        for item in requested:
+            command_id = item['id']
+            target_gpus = normalize_gpu_list(item.get('target_gpus', []))
+            hint_gpu = item.get('start_now_gpu')
+            if target_gpus:
+                launch_gpus = target_gpus
+                trigger_gpu = hint_gpu if hint_gpu in target_gpus else target_gpus[0]
+            elif isinstance(hint_gpu, int) and hint_gpu >= 0:
+                launch_gpus = [hint_gpu]
+                trigger_gpu = hint_gpu
+            elif self.gpus:
+                launch_gpus = [self.gpus[0]]
+                trigger_gpu = self.gpus[0]
+            else:
+                self._clear_start_now_flag(
+                    command_id, f'{now} 立即开始未执行：没有可用的 GPU，任务继续排队')
+                continue
+
+            _uuid_to_gpu, gpu_mem_used = self.query_gpu_info(launch_gpus)
+            ok = True
+            error = ''
+            for g in launch_gpus:
+                threshold = self._release_settings_for_gpu(g)['mem_threshold_mib']
+                used = gpu_mem_used.get(g)
+                if used is None or used >= threshold:
+                    error = (
+                        f'{now} 立即开始未执行：读取不到 GPU {g} 的显存，任务继续排队'
+                        if used is None else
+                        f'{now} 立即开始未执行：GPU {g} 显存 {used} MiB，'
+                        f'已不低于阈值 {threshold} MiB，任务继续排队'
+                    )
+                    print(
+                        f'[{now}] 立即启动校验未通过，已跳过: id={command_id} '
+                        f'gpu={g} used={used}MiB threshold={threshold}MiB',
+                        flush=True,
+                    )
+                    ok = False
+                    break
+            if not ok:
+                self._clear_start_now_flag(command_id, error)
+                continue
+
+            used = gpu_mem_used[trigger_gpu]
+            result = self._start_next_release_command(
+                trigger_gpu, used, now,
+                idle_gpus=set(launch_gpus),
+                command_id=command_id,
+                bypass_enabled=True,
+            )
+            if result in ('started', 'failed'):
+                print(
+                    f'[{now}] 任务队列立即启动: id={command_id} gpu={trigger_gpu} '
+                    f'used={used}MiB result={result}',
+                    flush=True,
+                )
+
     def check_release_commands_once(self):
         # Reconcile independently of GPU sampling so detached tasks that finish
         # after a monitor restart are reflected on the very next queue tick.
         with self._release_command_lock:
             self._reconcile_release_commands_locked()
+        self._process_start_now_release_commands()
         target_gpus = self._release_target_gpus()
         if not target_gpus:
             return

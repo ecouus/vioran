@@ -176,6 +176,9 @@ def make_release_command(command: str, note: str = '', target_gpus=None) -> dict
         'target_gpus': target_gpus,
         'status': 'pending',
         'paused': False,
+        'start_now': False,
+        'start_now_gpu': None,
+        'start_now_error': '',
         'created_at': now_text(),
         'started_at': '',
         'finished_at': '',
@@ -228,6 +231,14 @@ def normalize_release_command(entry: dict, index: int = 0) -> dict | None:
         'target_gpus': target_gpus,
         'status': status,
         'paused': entry.get('paused') is True,
+        'start_now': entry.get('start_now') is True,
+        'start_now_gpu': (
+            int_or_none(entry.get('start_now_gpu'))
+            if (int_or_none(entry.get('start_now_gpu')) is not None
+                and int_or_none(entry.get('start_now_gpu')) >= 0)
+            else None
+        ),
+        'start_now_error': str(entry.get('start_now_error', '') or '')[:300],
         'created_at': str(entry.get('created_at', '') or ''),
         'started_at': str(entry.get('started_at', '') or ''),
         'finished_at': str(entry.get('finished_at', '') or ''),
