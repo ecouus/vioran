@@ -92,10 +92,6 @@ def _task_detail_link(cfg: dict, command_id: str, gpu: int | None = None) -> str
     return f'\n\n[点击查看详情]({url})' if url else ''
 
 
-def tmux_release_session_name(command_id: str) -> str:
-    return release_terminal_session_name(command_id)
-
-
 def _kdl_string(value: str) -> str:
     return json.dumps(str(value), ensure_ascii=False)
 
@@ -312,7 +308,6 @@ class Monitor:
         self._pending_reload_settings = False
         self._exit_reason = 'unknown'
         self._exit_detail = ''
-        self._received_signal = None
         self._release_command_lock = threading.Lock()
         self._settings_reloaded = False
         self._exit_code = None
@@ -638,7 +633,6 @@ class Monitor:
     def _handle_term(self, signum, frame):
         self._running = False
         self._exit_reason = 'signal'
-        self._received_signal = signum
         self._exit_detail = signal.Signals(signum).name
         self._exit_code = 143 if signum == signal.SIGTERM else 130
 

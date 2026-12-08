@@ -1,7 +1,5 @@
 import copy
-import json
 import os
-import tempfile
 import uuid
 
 from vioran.database import connect_database, database_path, json_dumps, json_loads, transaction
@@ -110,37 +108,6 @@ def ensure_private_file(path: str, mode: int = 0o600):
         os.chmod(path, mode)
     except OSError:
         pass
-
-
-def atomic_write_json(path: str, data, *, mode: int = 0o600):
-    """Atomically replace a JSON file without sharing a fixed ``.tmp`` name."""
-    directory = os.path.dirname(os.path.abspath(path)) or '.'
-    fd, tmp = tempfile.mkstemp(
-        prefix=f'.{os.path.basename(path)}.', suffix='.tmp', dir=directory,
-    )
-    try:
-        with os.fdopen(fd, 'w', encoding='utf-8') as f:
-            json.dump(data, f, indent=2, ensure_ascii=False)
-            f.write('\n')
-            f.flush()
-            os.fsync(f.fileno())
-        os.chmod(tmp, mode)
-        os.replace(tmp, path)
-        ensure_private_file(path, mode)
-        try:
-            directory_fd = os.open(directory, os.O_DIRECTORY)
-        except OSError:
-            directory_fd = None
-        if directory_fd is not None:
-            try:
-                os.fsync(directory_fd)
-            finally:
-                os.close(directory_fd)
-    finally:
-        try:
-            os.unlink(tmp)
-        except FileNotFoundError:
-            pass
 
 
 def mutate_config_file(path: str, mutator):

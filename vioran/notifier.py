@@ -11,7 +11,6 @@ import urllib.request
 from datetime import datetime
 
 from vioran.event_store import record_notification_event
-from vioran.storage import ensure_private_file
 
 
 CHANNELS = ('serverchan', 'bark', 'webhook')
@@ -417,11 +416,6 @@ def _send_webhook(item: dict, title: str, content: str, event_type: str) -> dict
         'send_success': success,
         'http_status': http_status,
     }
-
-
-def sync_env_to_config(config_path: str) -> None:
-    """Backward-compatible no-op: env channels are runtime-only and are not persisted."""
-    ensure_private_file(config_path)
 
 
 def send_all(cfg: dict, title: str, content: str,

@@ -105,27 +105,6 @@ def test_bootstrap_is_public_bearer_authenticated_and_does_not_consume_token(
     assert record['status'] == 'issued'
 
 
-def test_bootstrap_component_download_is_bearer_protected_and_whitelisted(
-        enrollment_app, enrollment_client, enrollment_dir):
-    created = _create_enrollment(enrollment_client)
-    anonymous = enrollment_app.test_client()
-    headers = {'Authorization': f"Bearer {created['token']}"}
-    (enrollment_dir / 'vioran').mkdir(exist_ok=True)
-    (enrollment_dir / 'vioran' / 'enroll_client.py').write_text('def register_with_controller(): pass\n')
-
-    assert anonymous.get('/api/enroll/bootstrap-file/manage.sh').status_code == 401
-    denied = anonymous.get('/api/enroll/bootstrap-file/config.json', headers=headers)
-    assert denied.status_code == 404
-
-    response = anonymous.get('/api/enroll/bootstrap-file/enroll_client.py', headers=headers)
-    assert response.status_code == 200
-    assert response.mimetype == 'text/plain'
-    assert response.headers['Cache-Control'] == 'no-store, max-age=0'
-    assert 'register_with_controller' in response.get_data(as_text=True)
-    record = enrollment_app.extensions['enrollment_store'].validate(created['token'])
-    assert record['status'] == 'issued'
-
-
 def test_successful_registration_consumes_token_and_replay_fails(
         enrollment_app, enrollment_client):
     created = _create_enrollment(enrollment_client)

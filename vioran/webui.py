@@ -33,8 +33,6 @@ from vioran.controller import (
     ServerNotFound,
 )
 from vioran.enrollment import (
-    BOOTSTRAP_AGENT_FILES,
-    BOOTSTRAP_AGENT_FILE_PATHS,
     DEFAULT_ENROLLMENT_TTL,
     EnrollmentStore,
     EnrollmentTokenBusy,
@@ -1373,26 +1371,6 @@ def create_app(
                 'X-Content-Type-Options': 'nosniff',
             },
         )
-
-    @app.route('/api/enroll/bootstrap-file/<filename>', methods=['GET'])
-    def api_enroll_bootstrap_file(filename):
-        if load_config_file(_config_path(script_dir)).get('node_role') != 'controller':
-            return jsonify({'error': '当前节点不是主控端'}), 404
-        if filename not in BOOTSTRAP_AGENT_FILES:
-            return jsonify({'error': 'not found'}), 404
-        token = _request_bearer_token()
-        try:
-            enrollment_store.validate(token)
-        except (InvalidEnrollmentToken, ExpiredEnrollmentToken, EnrollmentTokenBusy) as exc:
-            return _enrollment_token_error(exc)
-        path = os.path.join(script_dir, BOOTSTRAP_AGENT_FILE_PATHS[filename])
-        if not os.path.isfile(path):
-            return jsonify({'error': '主控端缺少接入组件'}), 500
-        response = send_file(path, mimetype='text/plain', conditional=False, max_age=0)
-        response.headers['Cache-Control'] = 'no-store, max-age=0'
-        response.headers['Pragma'] = 'no-cache'
-        response.headers['X-Content-Type-Options'] = 'nosniff'
-        return response
 
     def _bootstrap_bundle_response_error():
         # Do not turn this into a file-existence oracle.  The token holder only

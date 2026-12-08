@@ -22,22 +22,6 @@ class Session:
         self._base_pending_actions: list = []
         self._persisted = False
 
-    def to_dict(self) -> dict:
-        return {
-            'session_id': self.session_id,
-            'messages': self.messages,
-            'pending_actions': self.pending_actions,
-            'updated_at': self.updated_at,
-        }
-
-    @classmethod
-    def from_dict(cls, d: dict) -> 'Session':
-        s = cls(d['session_id'])
-        s.messages = d.get('messages', [])
-        s.pending_actions = d.get('pending_actions', [])
-        s.updated_at = d.get('updated_at', time.time())
-        return s
-
 
 class SessionStore:
     def __init__(self, script_dir: str):
@@ -598,6 +582,3 @@ class AgentRunner:
         self._store.touch(session)
         yield {'type': 'done', 'reply': final_reply,
                'tool_trace': tool_trace, 'pending_actions': pending}
-
-    def clear_session(self, session_id: str):
-        self._store.clear(session_id)

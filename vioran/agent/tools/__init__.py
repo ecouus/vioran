@@ -66,5 +66,3 @@ WRITE_TOOLS = {
 }
 
 TMUX_TOOLS = {'tmux_list_panes', 'tmux_read_pane', 'tmux_run_command', 'tmux_send_keys'}
-
-TOOL_REGISTRY = {**READ_ONLY_TOOLS, **WRITE_TOOLS}

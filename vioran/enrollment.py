@@ -73,16 +73,6 @@ BOOTSTRAP_BUNDLE_FILES = (
     'webui.py',
 )
 
-# Legacy endpoint allowlist.  Keep it deliberately small: new bootstrap
-# scripts exclusively use the signed/checksummed full bundle endpoints, while
-# old controllers may still serve these three top-level compatibility files.
-BOOTSTRAP_AGENT_FILES = ('manage.sh', 'enroll_client.py', 'monitor.py')
-# Where each of those files lives in the project now.
-BOOTSTRAP_AGENT_FILE_PATHS = {
-    'manage.sh': 'manage.sh',
-    'enroll_client.py': 'vioran/enroll_client.py',
-    'monitor.py': 'vioran/monitor.py',
-}
 BUNDLE_FORMAT_VERSION = 'vioran-bootstrap-v1'
 
 
