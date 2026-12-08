@@ -107,7 +107,9 @@ def test_add_server_opens_the_install_command_dialog():
 
 def test_refresh_keeps_the_current_view_via_url_hash():
     assert 'routeHash() {' in HTML
-    assert 'history.replaceState(null, \'\', location.pathname + location.search + hash);' in HTML
+    assert 'history.pushState(null, \'\', location.pathname + location.search + hash);' in HTML
+    assert "window.addEventListener('popstate', this.handlePopState);" in HTML
+    assert "window.removeEventListener('popstate', this.handlePopState);" in HTML
     start = HTML[HTML.index('    async startApp() {'):HTML.index('    async restoreRouteFromHash() {')]
     assert 'await this.restoreRouteFromHash();' in start
     # Notification task links still take priority over the saved view.

@@ -4637,8 +4637,8 @@ const vioranVm = createApp({
       this.loadHealth();
     },
     routeHash(hash) {
-      if (!this._appStarted || !this._routeRestored || !hash || location.hash === hash) return;
-      history.replaceState(null, '', location.pathname + location.search + hash);
+      if (!this._appStarted || !this._routeRestored || this._syncingHistory || !hash || location.hash === hash) return;
+      history.pushState(null, '', location.pathname + location.search + hash);
     },
   },
 
@@ -4866,6 +4866,7 @@ const vioranVm = createApp({
     async restoreRouteFromHash() {
       try {
         let [tab, sub, sub2] = location.hash.replace(/^#\/?/, '').split('/');
+        if (!tab && this._syncingHistory) tab = this.controllerMode ? 'overview' : 'gpu';
         if (tab === 'server-settings') tab = 'serverSettings';
         // Older links put a server's own settings under #/settings.
         if (this.controllerMode && tab === 'settings' && ['monitor', 'notify', 'backup'].includes(sub)) tab = 'serverSettings';
@@ -4876,20 +4877,41 @@ const vioranVm = createApp({
         if ((tab === 'settings' || tab === 'serverSettings') && this.visibleSettingsSections.some(s => s.id === sub)) {
           this.activeSettingsSection = sub;
         } else if (tab === 'gpu' && /^\d+$/.test(sub || '')) {
-          await this.showGpuDetail(Number(sub));
-          if (['processes', 'tasks', 'taskSettings'].includes(sub2)) await this.switchGpuDetailTab(sub2);
+          const gpuIdx = Number(sub);
+          if (this.gpuView === 'detail' && this.currentGpuIndex === gpuIdx) {
+            if (['processes', 'tasks', 'taskSettings'].includes(sub2) && this.gpuDetailTab !== sub2) {
+              await this.switchGpuDetailTab(sub2);
+            }
+          } else {
+            await this.showGpuDetail(gpuIdx);
+            if (['processes', 'tasks', 'taskSettings'].includes(sub2)) await this.switchGpuDetailTab(sub2);
+          }
         } else if (tab === 'gpu' && sub === 'cpu') {
           this.showCpuDetail();
         } else if (tab === 'gpu' && sub === 'memory') {
           this.showMemoryDetail();
         } else if (tab === 'gpu' && sub === 'disk') {
           this.gpuView = 'disk';
+        } else if (tab === 'gpu') {
+          this.gpuView = 'list';
+          this.currentGpuIndex = null;
         }
       } finally {
         this._routeRestored = true;
         if (this.routeHash && location.hash !== this.routeHash) {
           history.replaceState(null, '', location.pathname + location.search + this.routeHash);
         }
+      }
+    },
+
+    async handlePopState() {
+      if (!this._appStarted || !this._routeRestored) return;
+      this._syncingHistory = true;
+      try {
+        await this.restoreRouteFromHash();
+        await this.$nextTick();
+      } finally {
+        this._syncingHistory = false;
       }
     },
 
@@ -8250,6 +8272,7 @@ const vioranVm = createApp({
     document.addEventListener('keydown', this.handleGlobalKeydown);
     document.addEventListener('click', this.handleHeaderDocumentClick);
     window.addEventListener('beforeunload', this.handleSettingsBeforeUnload);
+    window.addEventListener('popstate', this.handlePopState);
   },
 
   beforeUnmount() {
@@ -8262,6 +8285,7 @@ const vioranVm = createApp({
     if (this._healthTimer) clearInterval(this._healthTimer);
     document.removeEventListener('visibilitychange', this.handleStateVisibilityChange);
     window.removeEventListener('beforeunload', this.handleSettingsBeforeUnload);
+    window.removeEventListener('popstate', this.handlePopState);
   },
 }).component('roll-num', RollNum).component('flap-text', FlapText).component('decode-text', DecodeText).component('type-line', TypeLine).directive('hold', holdDirective).directive('pill', pillDirective).mount('#app');
 
