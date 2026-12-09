@@ -177,7 +177,7 @@ zip 的代码 allowlist 不包含数据库、`.env`、任务日志或 PID 文件
 
 | 路径 | 方法 | 函数 | 说明 |
 | --- | --- | --- | --- |
-| `/` | GET | `index()` | 返回 `webui.html` |
+| `/` | GET | `index()` | 返回 `webui.html`（浏览器支持时 gzip 压缩，ETag 标为弱校验以保留 304） |
 | `/api/auth/login` | POST | `login()` | 密码登录 |
 | `/api/auth/logout` | POST | `logout()` | 清 session |
 | `/api/servers` | GET/POST | `api_servers_list()` / `api_servers_add()` | 主控列出或添加服务器；返回不含 token |
@@ -351,6 +351,7 @@ webui.py
 工具分类：
 
 - `READ_ONLY_TOOLS`：立即执行，例如 `gpu_state`、`search_processes`、`service_status`、`disk_usage`。
+- `TMUX_TOOLS`（`agent/tools/tmux.py`）：`tmux_list_panes`、`tmux_read_pane` 只读；`tmux_run_command`、`tmux_send_keys` 先暂存。`classify_tmux_command()` 把命令分为 `readonly`（白名单，自动执行）、`normal`（点一下确认）、`high`（sudo / rm / kill 等，前端点两次确认）。整组工具受 `agent_tmux_enabled` 控制，sudo 另受 `agent_tmux_allow_sudo` 控制，暂存和执行两处都会检查，默认均关闭。
 - `WRITE_TOOLS`：不直接改系统，先生成 pending action，例如 `add_watch_pid`、`set_monitor_settings`、`add_release_command`、`send_notification_message`。
 - 主控端的 pending action 记录 `server_id`；本机目标由 WebUI 直接执行本地实现，远端目标才经 `/agent/api/v1/actions/execute` 执行。
 - 主控会话在存储层使用 `server_id:session_id` 隔离；切换服务器时前端清理旧会话，第一版不支持跨服务器对话或批量操作。
@@ -476,7 +477,7 @@ WebUI 只负责配置和展示，不直接执行命令：
 - `join` 只有在 `enroll_client.py` 成功返回后才能启用 Agent 默认 target 和停止 WebUI；注册失败必须恢复原 role/host/target，并保留 WebUI 供排障。
 - 一次性 enrollment token 不得写入配置或输出日志，成功注册后应由主控消费失效；自动接入应通过受限 token 文件而非后续进程 argv 传递。
 - `monitor.py` signal handler 不做文件 I/O，只设 flag。
-- 结构化配置只能通过 `storage.py` 的 SQLite 接口写入；`atomic_write_json()` 仅用于 `runtime/state.json` 等瞬时文件。
+- 结构化配置只能通过 `storage.py` 的 SQLite 接口写入；`runtime/state.json` 这类瞬时快照由 `monitor.py write_state_json()` 先写临时文件再 `os.replace()` 原子替换。
 - WebUI 保存 PID 或设置时，先提交 SQLite，再发信号；monitor 不运行时不能丢配置。
 - 通知渠道如果由 WebUI 保存，必须设置 `notification_channels_source: "config"`。
 - LLM Agent 写工具必须 pending confirmation，不能在 LLM tool call 阶段直接修改系统。

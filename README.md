@@ -2,6 +2,18 @@
 
 GPU 服务器监控工具。只有一台服务器时部署主控端即可；多台服务器可通过 Tailscale 组成“一个主控端 + 多个分控端”，只登录主控 WebUI 就能统一管理没有公网 IP 的 GPU 服务器。支持 [Server Chan](https://sct.ftqq.com/) / [Bark](https://github.com/finb/bark) / Webhook（飞书、钉钉、企业微信、Slack、Discord、自定义 JSON）通知、任务队列、日志和可选的 LLM Agent。
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
+  <img alt="服务器详情：CPU、内存、磁盘和每张显卡的利用率、显存、温度、当前进程与任务队列" src="docs/images/dashboard-light.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/mobile-dark.png">
+  <img alt="手机端：服务器总览、显卡历史曲线、任务队列、任务实时日志" src="docs/images/mobile-light.png">
+</picture>
+
+<sub>界面截图（演示数据）：服务器总览 · 显卡历史曲线 · 任务队列 · 任务实时日志。WebUI 有亮色 / 暗色两套主题（拉一下右上角吊灯的灯绳切换），手机上可添加到主屏幕当作 App 使用。</sub>
+
 ## 一键脚本
 
 推荐直接使用项目根目录下的 `manage.sh`。支持部署最新开发版本或指定的 GitHub Release：
@@ -54,7 +66,7 @@ bash ./manage.sh
 - **WebUI**：查看 GPU 实时状态 / CPU 内存磁盘 / 管理监控 PID / 调整参数 / 浏览事件日志
 - **多服务器主控**：统一显示各节点在线状态和最新快照，按服务器转发 PID、设置、日志和任务队列操作
 - **节点 Agent API**：分控端只运行本机监控与受令牌保护的 HTTP API，无需开放 WebUI
-- **LLM Agent**：自然语言查询 GPU、进程、systemd 服务、端口、磁盘和系统信息；添加/移除 PID 监控前需要用户确认
+- **LLM Agent**：自然语言查询 GPU、进程、systemd 服务、端口、磁盘和系统信息；添加/移除 PID 监控前需要用户确认；可选开启 tmux 终端操作（默认关闭）
 - **事件日志**：事件和各通知渠道发送结果统一保存在 SQLite
 
 ## 目录结构
@@ -253,7 +265,9 @@ GPU 概览由 monitor 每 5 秒采样，页面会显示采样时间，并在数�
 - 初始密码：首次启动时自动生成并打印到终端
 - 修改密码：WebUI → 右上角菜单 → 修改密码
 - Agent：WebUI → 设置 → Agent 中开启并填写 OpenAI 兼容 API Base URL、API Key 和模型名；电脑端点击右下角 AI 按钮，手机端进入 Agent 标签页
-- Vue、marked 和 DOMPurify 随项目保存在 `vendor/`，登录和主界面不依赖浏览器访问外网 CDN
+- Vue、marked 和 DOMPurify 随项目保存在 `vendor/`，登录和主界面不依赖浏览器访问外网 CDN；页面和脚本在浏览器支持时以 gzip 压缩传输
+- 危险操作（删除/终止任务、清空队列、删除服务器、导入备份、清空日志等）需点两次确认：第一下按钮变红询问，3 秒内再点才执行，超时或点别处自动取消
+- CPU / 内存详情页的进程排行中，CPU 一列是最近一次刷新间隔内的实际占用（所有核合计为 100%）
 
 设置页的显存告警默认阈值为 5120 MiB、检测间隔为 120 秒、确认次数为 3。
 
@@ -302,6 +316,8 @@ WebUI → 概览 → GPU 详情 → 任务队列 会把新增任务自动绑定�
 ## LLM Agent
 
 这里的 LLM Agent 与用于多服务器通信的“节点 Agent API”是两个不同功能。LLM Agent 默认关闭，只有在主控 WebUI 的设置中启用后才显示入口：电脑端显示右下角 AI 图标并打开浮窗，手机端显示独立的 Agent 标签页。对话固定绑定当前选中的服务器，查询、暂存操作和确认执行都会路由到该节点；切换服务器会切换会话，不会跨节点执行。涉及写操作时仍会先进入待确认状态，需要在对话界面中确认后才会真正执行。
+
+Agent 还可以通过 tmux 在服务器终端里执行命令，默认关闭，需在 WebUI → 设置 → Agent 中开启“允许 AI 通过 tmux 操作终端”；“允许 sudo 提权命令审批”是另一个独立开关，同样默认关闭。开启后按风险分级：白名单里的只读命令（如 `nvidia-smi`、`ls`、`df`、`git status`）直接执行；其他命令和带管道、重定向的命令需点一下确认；`sudo`、`rm`、`kill`、`systemctl restart` 等高危命令需点两次确认。
 
 ## 测试
 

@@ -46,6 +46,8 @@ SQLite 是唯一权威数据源，不生成可编辑的 JSON 配置镜像。命�
 | `llm_request_timeout` | int | `30` | 是 | 否 | LLM 请求超时（秒，5-120） |
 | `llm_temperature` | float | `0.2` | 是 | 否 | 采样温度（0-2） |
 | `agent_stream_enabled` | bool | `true` | 是 | 否 | Agent 是否使用流式输出（SSE），关闭则等待完整回复后一次性显示 |
+| `agent_tmux_enabled` | bool | `false` | 是 | 否 | 是否允许 Agent 通过 tmux 在服务器终端执行命令；只读命令自动执行，其余命令需在对话中确认 |
+| `agent_tmux_allow_sudo` | bool | `false` | 是 | 否 | 是否允许 Agent 执行含 sudo 的命令（仍需点两次确认）；关闭时直接拒绝 |
 
 ## 节点角色
 
