@@ -39,27 +39,74 @@ MANIFEST = {
 
 GITHUB_URL = 'https://github.com/ecouus/vioran'
 
-BANNER = f'''<div class="demo-banner" role="note">
-  <span class="demo-banner-tag">演示模式</span>
-  <span class="demo-banner-text">数据是模拟的，你的操作只保存在这个浏览器里，不会影响任何服务器</span>
-  <span class="demo-banner-links"><button type="button" onclick="vioranDemoReset()">重置演示数据</button><a href="{GITHUB_URL}" target="_blank" rel="noopener">GitHub</a></span>
+# The popover a click on the "演示" badge opens; it lives outside the Vue app.
+POPOVER = f'''<div id="demo-pop" class="demo-pop" role="dialog" aria-label="演示模式说明" hidden>
+  <div class="demo-pop-title">演示模式</div>
+  <p class="demo-pop-text">数据是模拟的。你在这里做的改动只保存在当前浏览器，不会影响任何服务器；清除网站数据后恢复初始状态。</p>
+  <div class="demo-pop-actions">
+    <button type="button" class="demo-pop-reset" id="demo-pop-reset">重置演示数据</button>
+    <a href="{GITHUB_URL}" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
 </div>
+<script>
+(() => {{
+  const pop = document.getElementById('demo-pop');
+  const reset = document.getElementById('demo-pop-reset');
+  let anchor = null, armTimer = null;
+  const disarm = () => {{ clearTimeout(armTimer); reset.classList.remove('is-armed'); reset.textContent = '重置演示数据'; }};
+  const close = () => {{ pop.hidden = true; anchor = null; disarm(); }};
+  const place = () => {{
+    if (!anchor) return;
+    const r = anchor.getBoundingClientRect();
+    const w = pop.offsetWidth;
+    pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+    pop.style.top = (r.bottom + 8) + 'px';
+  }};
+  window.vioranDemoInfo = event => {{
+    const target = event && event.currentTarget;
+    if (!pop.hidden && anchor === target) {{ close(); return; }}
+    anchor = target;
+    pop.hidden = false;
+    place();
+  }};
+  // the same two-tap confirm as the console's own dangerous buttons
+  reset.addEventListener('click', () => {{
+    if (reset.classList.contains('is-armed')) {{ window.vioranDemoReset(); return; }}
+    reset.classList.add('is-armed');
+    reset.textContent = '再点一次确认重置';
+    armTimer = setTimeout(disarm, 3000);
+  }});
+  document.addEventListener('pointerdown', e => {{
+    if (!pop.hidden && !pop.contains(e.target) && !(anchor && anchor.contains(e.target))) close();
+  }}, true);
+  document.addEventListener('keydown', e => {{ if (e.key === 'Escape') close(); }});
+  addEventListener('resize', close);
+  addEventListener('scroll', place, {{passive: true}});
+}})();
+</script>
 '''
 
+BADGE = '<button type="button" class="demo-badge" title="演示模式说明" @click.stop="$demoInfo($event)">演示</button>'
+
 STYLE = '''<style>
-.demo-banner { position: relative; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px;
-  padding: 7px 64px 7px 16px; font-size: 12.5px; line-height: 1.5; color: var(--fg-2, #475569);
-  background: color-mix(in oklch, var(--accent, #2563eb) 9%, var(--bg-1, #fff)); border-bottom: 1px solid var(--border, rgba(0,0,0,.08)); }
-.demo-banner-tag { font-weight: 600; color: var(--accent, #2563eb); padding: 1px 8px; border-radius: 999px;
-  background: color-mix(in oklch, var(--accent, #2563eb) 14%, transparent); }
-.demo-banner-links { display: inline-flex; gap: 12px; }
-.demo-banner-links a, .demo-banner-links button { font: inherit; color: var(--accent, #2563eb); background: none; border: 0; padding: 0;
-  cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.demo-badge { align-self: center; font: 600 11px/1 var(--font-sans, system-ui, sans-serif); letter-spacing: .02em; padding: 3px 7px;
+  border-radius: var(--radius-pill, 999px); border: 1px solid color-mix(in oklch, var(--accent, #2563eb) 30%, transparent);
+  color: var(--accent, #2563eb); background: color-mix(in oklch, var(--accent, #2563eb) 8%, transparent); cursor: pointer; }
+.demo-badge:hover { background: color-mix(in oklch, var(--accent, #2563eb) 14%, transparent); }
+.demo-pop { position: fixed; z-index: 1000; width: min(300px, calc(100vw - 16px)); padding: 14px 16px; border-radius: var(--radius-lg, 10px);
+  background: var(--bg-1, #fff); color: var(--fg-1, #0f172a); border: 1px solid var(--border-default, #e2e8f0); box-shadow: var(--shadow-lg, 0 12px 40px rgba(0,0,0,.18)); }
+.demo-pop[hidden] { display: none; }
+.demo-pop-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+.demo-pop-text { font-size: 13px; line-height: 1.6; color: var(--fg-2, #475569); margin: 0 0 12px; }
+.demo-pop-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+.demo-pop-actions a { color: var(--accent, #2563eb); text-decoration: none; }
+.demo-pop-reset { font: inherit; padding: 6px 12px; border-radius: var(--radius-md, 8px); cursor: pointer;
+  border: 1px solid var(--border-default, #e2e8f0); background: var(--bg-2, #f1f5f9); color: var(--fg-1, #0f172a); }
+.demo-pop-reset.is-armed { background: var(--danger-fg, #dc2626); border-color: transparent; color: #fff; }
 .demo-login-hint { font-size: 13px; color: var(--fg-3, #64748b); margin-top: -6px; }
 .demo-login-hint code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12.5px; padding: 1px 6px; border-radius: 6px;
   background: var(--bg-2, #f1f5f9); color: var(--fg-1, #0f172a); user-select: all; }
 .demo-note { font-size: 13px; color: var(--fg-3, #64748b); margin: -4px 0 12px; }
-@media (max-width: 640px) { .demo-banner { padding-right: 56px; justify-content: flex-start; } .demo-banner-text { flex-basis: 100%; order: 3; } }
 </style>
 '''
 
@@ -70,6 +117,7 @@ VUE_HOOK = '''<script>
   Vue.createApp = (...args) => {
     const app = createApp(...args);
     app.config.globalProperties.$demoReset = () => window.vioranDemoReset();
+    app.config.globalProperties.$demoInfo = event => window.vioranDemoInfo(event);
     return app;
   };
 })();
@@ -87,7 +135,9 @@ PATCHES = [
     ("if ('serviceWorker' in navigator) {", 'if (false) {', 1),
     ('<title>', '<meta name="description" content="Vioran 在线演示：GPU 服务器监控与任务排队">\n<title>', 1),
     ('</head>', STYLE + '</head>', 1),
-    ('<body>\n', '<body>\n' + BANNER, 1),
+    ('</body>', POPOVER + '</body>', 1),
+    # a small "演示" badge next to every Vioran wordmark (loading skeleton, login card, header)
+    ('<span class="brand-name-main">Vioran</span>', '<span class="brand-name-main">Vioran</span>' + BADGE, 3),
     # the login page tells the visitor the password
     ('    <button type="submit" class="login-btn"',
      '    <div class="demo-login-hint">演示密码：<code>vioran</code></div>\n    <button type="submit" class="login-btn"', 1),
