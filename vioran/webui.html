@@ -1611,18 +1611,31 @@ html[data-theme] .setting-row-save .save-btn { width: auto; margin: 0; padding: 
 .roll-strip { display: flex; flex-direction: column; transition: transform .7s cubic-bezier(.2, .9, .25, 1); }
 .roll-strip > span { display: block; height: 1em; text-align: center; }
 
-/* hold to confirm: the button fills while held */
-.hold-able { position: relative; overflow: hidden; isolation: isolate; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.hold-able::after {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: color-mix(in oklab, var(--danger-fg) 26%, transparent);
-  transform: scaleX(0); transform-origin: left; transition: transform .22s ease-out;
+/* tap twice to confirm: the first tap turns the button red and asks; a thin
+   bar along the bottom runs out over the 3 s the question stays open */
+[data-confirmable] {
+  position: relative; touch-action: manipulation;
+  transition: min-width .32s cubic-bezier(.34, 1.4, .64, 1), background-color .15s ease-out, border-color .15s ease-out, color .15s ease-out;
 }
-.hold-able.holding::after { transform: scaleX(1); transition: transform var(--hold-ms, .9s) linear; }
-.hold-able.hold-done { animation: hold-pop .36s ease-out; }
-.hold-able.hold-nudge { animation: hold-nudge .42s ease-in-out; }
-@keyframes hold-pop { 40% { transform: scale(.95); } }
-@keyframes hold-nudge { 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(1px); } }
+[data-confirmable][data-armed] {
+  background: var(--danger-fg) !important; border-color: var(--danger-fg) !important;
+  color: transparent !important; overflow: hidden;
+}
+[data-confirmable][data-armed]::after {
+  content: attr(data-confirm-text); position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  color: #fff; font-weight: 600; pointer-events: none;
+  animation: confirm-in .18s ease-out;
+}
+[data-confirmable][data-armed]::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: rgba(255, 255, 255, .75); transform-origin: left; pointer-events: none;
+  animation: confirm-drain var(--confirm-ms, 3s) linear forwards;
+}
+[data-confirmable][data-confirm-done] { animation: confirm-pop .3s ease-out; }
+@keyframes confirm-in { from { opacity: 0; transform: translateY(3px); } }
+@keyframes confirm-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes confirm-pop { 40% { transform: scale(.95); } }
 
 /* save / copy: spinner, then a check in place of the label */
 .btn-state { position: relative; }
@@ -1729,10 +1742,10 @@ html[data-theme] .pending-action-item { border-bottom-color: color-mix(in oklab,
 html.can-pull, html.can-pull body { overscroll-behavior-y: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .roll-strip, .pill-track::before, .hold-able::after, .ptr { transition: none !important; }
+  .roll-strip, .pill-track::before, [data-confirmable], .ptr { transition: none !important; }
   .liquid { transition: none !important; }
   .liquid .liq-fill { animation: none !important; }
-  .hold-able, .btn-state::after, .dropdown-menu.open, .server-switcher-menu, .agent-messages > *,
+  [data-confirmable], [data-confirmable]::after, [data-confirmable]::before, .btn-state::after, .dropdown-menu.open, .server-switcher-menu, .agent-messages > *,
   .streaming-cursor, .pending-card, .tool-step, .ptr svg { animation: none !important; }
 }
 
@@ -2676,7 +2689,7 @@ html[data-theme] .agent-bottom {
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button v-if="releaseCommands.some(c => c.status === 'success' || c.status === 'failed')"
-                        class="back-btn" :disabled="isReleaseCommandBusy('clear:finished')" v-hold="() => clearReleaseCommands('finished')">清理已完成</button>
+                        class="back-btn" :disabled="isReleaseCommandBusy('clear:finished')" v-confirm="() => clearReleaseCommands('finished')">清理已完成</button>
                 <button class="back-btn" :disabled="isReleaseCommandBusy('refresh')" @click="refreshReleaseCommands()">刷新任务</button>
               </div>
             </div>
@@ -2690,10 +2703,10 @@ html[data-theme] .agent-bottom {
               <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
                 <button class="add-btn" :disabled="isReleaseCommandBusy('add')" @click="addReleaseCommand()">{{ isReleaseCommandBusy('add') ? '添加中…' : '添加任务' }}</button>
                 <button v-if="releaseCommands.some(c => c.status === 'pending')"
-                        class="back-btn" :disabled="isReleaseCommandBusy('clear:pending')" v-hold="() => clearReleaseCommands('pending')">清空待执行</button>
+                        class="back-btn" :disabled="isReleaseCommandBusy('clear:pending')" v-confirm="() => clearReleaseCommands('pending')">清空待执行</button>
                 <button v-if="releaseCommands.length"
                         class="back-btn" :disabled="isReleaseCommandBusy('clear:all')" style="color:#ef4444;border-color:#fecaca"
-                        v-hold="() => clearReleaseCommands('all')">清空队列</button>
+                        v-confirm="() => clearReleaseCommands('all')">清空队列</button>
               </div>
               <div v-if="releaseCommandMsg.text" class="notice-msg" :class="releaseCommandMsg.kind" style="text-align:left">
                 {{ releaseCommandMsg.text }}
@@ -2802,10 +2815,10 @@ html[data-theme] .agent-bottom {
                       <button v-if="row.cmd.status === 'success' || row.cmd.status === 'failed'"
                               class="back-btn" :disabled="isReleaseCommandBusy(row.cmd.id)" @click="requeueReleaseCommand(row.cmd.id)">重新排队</button>
                       <button v-if="row.cmd.status === 'running'" class="back-btn"
-                              :disabled="isReleaseCommandBusy(row.cmd.id)" v-hold="() => cancelReleaseCommand(row.cmd.id)">终止</button>
+                              :disabled="isReleaseCommandBusy(row.cmd.id)" v-confirm="() => cancelReleaseCommand(row.cmd.id)">终止</button>
                       <button v-if="row.cmd.status !== 'running'" class="back-btn"
                               :disabled="isReleaseCommandBusy(row.cmd.id)"
-                              v-hold="() => removeReleaseCommand(row.cmd.id)">删除</button>
+                              v-confirm="() => removeReleaseCommand(row.cmd.id)">删除</button>
                     </div>
                   </div>
                 </template>
@@ -3076,7 +3089,7 @@ html[data-theme] .agent-bottom {
           <span style="font-size:13px;color:var(--fg-3);font-weight:400">{{ pidData.length }} 个</span>
           <button v-if="deadPidCount > 0" class="back-btn"
                   style="color:#ef4444;border-color:#fecaca"
-                  v-hold="() => clearDeadPids()">清除已死 ({{ deadPidCount }})</button>
+                  v-confirm="() => clearDeadPids()">清除已死 ({{ deadPidCount }})</button>
         </div>
       </div>
       <div v-if="!pidData.length" style="padding:16px;color:var(--fg-3);font-size:14px">暂无监控 PID</div>
@@ -3268,7 +3281,7 @@ html[data-theme] .agent-bottom {
             <button v-if="!server.local" class="back-btn" @click="toggleServerEnabled(server)" :disabled="serverActionBusy[server.server_id]">
               {{ server.enabled ? '禁用' : '启用' }}
             </button>
-            <button v-if="!server.local" class="back-btn button-danger" v-hold="() => deleteServer(server)" :disabled="serverActionBusy[server.server_id]">删除</button>
+            <button v-if="!server.local" class="back-btn button-danger" v-confirm="() => deleteServer(server)" :disabled="serverActionBusy[server.server_id]">删除</button>
           </div>
         </article>
       </div>
@@ -3444,7 +3457,7 @@ html[data-theme] .agent-bottom {
       <div class="setting-row setting-row-toggle">
         <div>
           <div class="setting-label">允许 AI 通过 tmux 操作终端</div>
-          <div class="setting-help">只读白名单命令自动执行；普通命令需点确认；高危 / sudo 操作需长按确认</div>
+          <div class="setting-help">只读白名单命令自动执行；普通命令需点确认；高危 / sudo 操作需点两次确认</div>
         </div>
         <label class="toggle-switch">
           <input type="checkbox" v-model="cfgAgentTmuxEnabled">
@@ -3454,7 +3467,7 @@ html[data-theme] .agent-bottom {
       <div v-if="cfgAgentTmuxEnabled" class="setting-row setting-row-toggle">
         <div>
           <div class="setting-label">允许 sudo 提权命令审批</div>
-          <div class="setting-help">关闭后将直接拒绝包含 sudo 的命令；开启后仍需在聊天框长按确认才会执行</div>
+          <div class="setting-help">关闭后将直接拒绝包含 sudo 的命令；开启后仍需在聊天框点两次确认才会执行</div>
         </div>
         <label class="toggle-switch">
           <input type="checkbox" v-model="cfgAgentTmuxAllowSudo">
@@ -3538,7 +3551,7 @@ html[data-theme] .agent-bottom {
             <li v-for="change in backupPreview.changes" :key="change.key"><b>{{ change.label }}</b><span>{{ change.before }} → {{ change.after }}</span></li>
           </ul>
           <div class="backup-actions" style="margin-top:10px">
-            <button v-if="backupPreview.changes.length" type="button" class="add-btn" :disabled="backupBusy" v-hold="() => applyBackupImport()">{{ backupBusy ? '导入中…' : '按住导入' }}</button>
+            <button v-if="backupPreview.changes.length" type="button" class="add-btn" :disabled="backupBusy" v-confirm="() => applyBackupImport()">{{ backupBusy ? '导入中…' : '导入' }}</button>
             <button type="button" class="back-btn" :disabled="backupBusy" @click="cancelBackupImport()">取消</button>
           </div>
         </div>
@@ -3568,7 +3581,7 @@ html[data-theme] .agent-bottom {
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
             <span style="font-size:13px;color:var(--fg-3);font-weight:400">最近 200 条</span>
             <button v-if="logEntries.length" class="back-btn log-clear-btn"
-                    v-hold="() => clearEventLog()">清空日志</button>
+                    v-confirm="() => clearEventLog()">清空日志</button>
           </div>
         </div>
         <div v-if="!logEntries.length" style="padding:16px;color:var(--fg-3);font-size:14px">暂无日志</div>
@@ -3601,7 +3614,7 @@ html[data-theme] .agent-bottom {
             <a :href="archiveDownloadUrl(a.filename)" download>
               <button class="dl-btn">下载</button>
             </a>
-            <button class="archive-del-btn" v-hold="() => deleteArchive(a.filename)">删除</button>
+            <button class="archive-del-btn" v-confirm="() => deleteArchive(a.filename)">删除</button>
           </div>
         </div>
       </div>
@@ -3742,7 +3755,7 @@ html[data-theme] .agent-bottom {
               <div v-else-if="!msg.streaming && msg.pendingActions && msg.pendingActions.length" class="pending-card"
                    :class="{'is-high-risk': msg.pendingActions.some(a => a.risk === 'high')}">
                 <div class="pending-card-title">
-                  {{ msg.pendingActions.some(a => a.risk === 'high') ? '⚠ 高危 / sudo 待确认操作（需长按确认）' : `⏳ 待确认操作（${msg.pendingActions.length} 项）` }}
+                  {{ msg.pendingActions.some(a => a.risk === 'high') ? '⚠ 高危 / sudo 待确认操作（需点两次确认）' : `⏳ 待确认操作（${msg.pendingActions.length} 项）` }}
                 </div>
                 <div v-for="a in msg.pendingActions" :key="a.id" class="pending-action-item">
                   <span class="pending-action-label" v-html="pendingLabel(a)"></span>
@@ -3751,7 +3764,8 @@ html[data-theme] .agent-bottom {
                 <div class="pending-actions-bar">
                   <button v-if="msg.pendingActions.some(a => a.risk === 'high')"
                           class="confirm-btn is-danger"
-                          v-hold="() => agentConfirm(msg.pendingActions.map(a => a.id), [], i)">长按确认执行</button>
+                          data-confirm="确认执行高危命令？"
+                          v-confirm="() => agentConfirm(msg.pendingActions.map(a => a.id), [], i)">确认执行</button>
                   <button v-else class="confirm-btn"
                           @click="agentConfirm(msg.pendingActions.map(a => a.id), [], i)">全部确认执行</button>
                   <button class="reject-btn"
@@ -3925,53 +3939,84 @@ const FlapText = {
   template: `<span class="flap" :class="{'is-changed': !!was}" :aria-label="now"><span class="flap-now" aria-hidden="true"><span v-for="ch in chars" :key="ch.pos" class="flap-ch"><i :key="ch.key" :class="{roll: ch.roll}" :style="ch.roll ? {'--i': ch.order} : null">{{ ch.c }}</i></span></span><transition name="flap-was"><s v-if="was" class="flap-was" aria-hidden="true">{{ was }}</s></transition></span>`,
 };
 
-// v-hold="() => doSomething()" : the button fills while held and runs the action
-// once full. A quick tap only says how to use it. The action's own confirm()
-// is skipped for that one call (see askConfirm), so keyboard and other callers
-// still get asked.
-const HOLD_MS = 900;
-const holdDirective = {
+// v-confirm="() => doSomething()" : the first tap turns the button red and asks
+// "确认…？"; a second tap within CONFIRM_MS runs the action.  Waiting, or a tap
+// anywhere else, puts it back.  Taps closer than CONFIRM_GUARD_MS count as one,
+// so a quick double-tap can't confirm by accident.  State lives in data-*
+// attributes because Vue rewrites `class` on re-render.  Optional
+// data-confirm="…" sets the question; otherwise it is "确认<label>？".
+// The action's own confirm() is skipped for that one call (see askConfirm),
+// so keyboard shortcuts and other callers still get asked.
+const CONFIRM_MS = 3000;
+const CONFIRM_GUARD_MS = 350;
+let armedConfirmEl = null;
+let confirmMeasureCtx = null;
+function confirmQuestion(el) {
+  if (el.dataset.confirm) return el.dataset.confirm;
+  const label = el.textContent.trim().replace(/\s*[(（][^()（）]*[)）]$/, '');
+  return (label.startsWith('确认') ? label : '确认' + label) + '？';
+}
+function confirmTextWidth(el, text) {
+  const cs = getComputedStyle(el);
+  confirmMeasureCtx ||= document.createElement('canvas').getContext('2d');
+  confirmMeasureCtx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const chrome = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
+    + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+  return Math.ceil(confirmMeasureCtx.measureText(text).width + chrome + 2);
+}
+const confirmDirective = {
   mounted(el, binding) {
-    el._holdRun = binding.value;
-    el.classList.add('hold-able');
-    if (!el.title) el.title = '按住确认';
-    el.style.setProperty('--hold-ms', HOLD_MS + 'ms');
-    let timer = null, startedAt = 0;
-    const cancel = () => {
-      if (!timer) return;
-      clearTimeout(timer); timer = null;
-      el.classList.remove('holding');
-      if (performance.now() - startedAt < 250) {
-        el.classList.remove('hold-nudge'); void el.offsetWidth; el.classList.add('hold-nudge');
-        binding.instance.showToast('按住按钮约 1 秒来确认', true);
+    el._confirmRun = binding.value;
+    el.dataset.confirmable = '';
+    const disarm = () => {
+      clearTimeout(el._confirmTimer); el._confirmTimer = null;
+      document.removeEventListener('pointerdown', el._confirmOutside, true);
+      if (armedConfirmEl === el) armedConfirmEl = null;
+      if (!('armed' in el.dataset)) return;
+      delete el.dataset.armed;
+      el.style.minWidth = el._confirmMinWidth || '';
+      if (el._confirmAria == null) el.removeAttribute('aria-label');
+      else el.setAttribute('aria-label', el._confirmAria);
+    };
+    el._confirmDisarm = disarm;
+    el._confirmOutside = e => { if (!el.contains(e.target)) disarm(); };
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      if (el.disabled) return;
+      const now = performance.now();
+      if (!('armed' in el.dataset)) {
+        armedConfirmEl?._confirmDisarm();
+        armedConfirmEl = el;
+        const question = confirmQuestion(el);
+        el.dataset.confirmText = question;
+        el._confirmArmedAt = now;
+        el._confirmMinWidth = el.style.minWidth;
+        el._confirmAria = el.getAttribute('aria-label');
+        el.setAttribute('aria-label', question);
+        const need = confirmTextWidth(el, question);
+        if (need > el.offsetWidth) {
+          el.style.minWidth = el.offsetWidth + 'px';
+          void el.offsetWidth;
+          el.style.minWidth = need + 'px';
+        }
+        el.style.setProperty('--confirm-ms', CONFIRM_MS + 'ms');
+        el.dataset.armed = '';
+        el._confirmTimer = setTimeout(disarm, CONFIRM_MS);
+        document.addEventListener('pointerdown', el._confirmOutside, true);
+        return;
       }
-    };
-    const start = () => {
-      if (el.disabled || timer) return;
-      startedAt = performance.now();
-      el.classList.add('holding');
-      timer = setTimeout(() => {
-        timer = null;
-        el.classList.remove('holding');
-        el.classList.remove('hold-done'); void el.offsetWidth; el.classList.add('hold-done');
-        binding.instance._heldConfirm = true;
-        try { el._holdRun?.(); } finally { setTimeout(() => { binding.instance._heldConfirm = false; }, 0); }
-      }, calmMotion.matches ? 600 : HOLD_MS);
-    };
-    el._holdCleanup = () => {
-      if (timer) { clearTimeout(timer); timer = null; }
-      el.classList.remove('holding');
-    };
-    el.addEventListener('pointerdown', e => { if (e.button === 0) { el.setPointerCapture?.(e.pointerId); start(); } });
-    el.addEventListener('pointerup', cancel);
-    el.addEventListener('pointercancel', cancel);
-    el.addEventListener('lostpointercapture', cancel);
-    el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); start(); } });
-    el.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') cancel(); });
-    el.addEventListener('contextmenu', e => e.preventDefault());
+      if (now - el._confirmArmedAt < CONFIRM_GUARD_MS) return;
+      disarm();
+      delete el.dataset.confirmDone; void el.offsetWidth; el.dataset.confirmDone = '';
+      binding.instance._inlineConfirmed = true;
+      try { el._confirmRun?.(); } finally { setTimeout(() => { binding.instance._inlineConfirmed = false; }, 0); }
+    });
   },
-  updated(el, binding) { el._holdRun = binding.value; },
-  unmounted(el) { el._holdCleanup?.(); },
+  updated(el, binding) {
+    el._confirmRun = binding.value;
+    if (el.disabled) el._confirmDisarm?.();
+  },
+  unmounted(el) { el._confirmDisarm?.(); },
 };
 
 // v-pill on a row of buttons: one highlight slides to whichever child is .active.
@@ -5900,9 +5945,9 @@ const vioranVm = createApp({
     // ── Toast ─────────────────────────────────────────
     // A held button already asked; anything else still gets the browser dialog.
     askConfirm(message, mustAsk = false) {
-      const held = this._heldConfirm;
-      this._heldConfirm = false;
-      return (held && !mustAsk) || confirm(message);
+      const confirmed = this._inlineConfirmed;
+      this._inlineConfirmed = false;
+      return (confirmed && !mustAsk) || confirm(message);
     },
 
     // Save/copy buttons: spinner while working, then a check in place of the label.
@@ -8466,7 +8511,7 @@ const vioranVm = createApp({
     window.removeEventListener('beforeunload', this.handleSettingsBeforeUnload);
     window.removeEventListener('popstate', this.handlePopState);
   },
-}).component('roll-num', RollNum).component('flap-text', FlapText).component('decode-text', DecodeText).component('type-line', TypeLine).directive('hold', holdDirective).directive('pill', pillDirective).directive('notch', notchDirective).mount('#app');
+}).component('roll-num', RollNum).component('flap-text', FlapText).component('decode-text', DecodeText).component('type-line', TypeLine).directive('confirm', confirmDirective).directive('pill', pillDirective).directive('notch', notchDirective).mount('#app');
 
 // ── pull to refresh: in the installed phone app, pull the page down from the top ──
 (() => {

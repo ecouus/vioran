@@ -350,7 +350,7 @@ TOOL_SCHEMAS = [
         'type': 'function',
         'function': {
             'name': 'tmux_run_command',
-            'description': '通过目标服务器上的 tmux 运行 shell 命令并返回输出。安全只读白名单命令（如 nvidia-smi、ls、ps、df、tail、git status 等）会立即自动执行；普通命令需用户在 WebUI 点击确认；含 sudo 或高危操作（rm/kill/systemctl stop 等）会标红并要求用户长按确认。',
+            'description': '通过目标服务器上的 tmux 运行 shell 命令并返回输出。安全只读白名单命令（如 nvidia-smi、ls、ps、df、tail、git status 等）会立即自动执行；普通命令需用户在 WebUI 点击确认；含 sudo 或高危操作（rm/kill/systemctl stop 等）会标红并要求用户在 WebUI 点两次确认。',
             'parameters': {
                 'type': 'object',
                 'properties': {
@@ -366,7 +366,7 @@ TOOL_SCHEMAS = [
         'type': 'function',
         'function': {
             'name': 'tmux_send_keys',
-            'description': '向指定 tmux pane 发送按键或控制键（如 C-c、q、Enter）。需要用户在 WebUI 确认后才执行，其中 C-c / C-d / C-z 等中断按键会触发高危长按确认。',
+            'description': '向指定 tmux pane 发送按键或控制键（如 C-c、q、Enter）。需要用户在 WebUI 确认后才执行，其中 C-c / C-d / C-z 等中断按键会触发高危确认（需点两次）。',
             'parameters': {
                 'type': 'object',
                 'properties': {
@@ -385,7 +385,7 @@ SYSTEM_PROMPT = """\
 
 规则：
 1. 闲聊或与工具无关的问题直接用自然语言回答，不要强行调用工具。
-2. 调用 add_watch_pid / remove_watch_pid / set_monitor_settings / add_release_command / remove_release_command / clear_release_commands / requeue_release_command / test_notification / send_notification_message / tmux_send_keys，或调用 tmux_run_command 执行非只读命令后，如果返回 staged=true，动作不会立即生效，需要用户在 WebUI 点击确认（高危或 sudo 操作需长按确认）。请在回复中清楚告知用户确认。
+2. 调用 add_watch_pid / remove_watch_pid / set_monitor_settings / add_release_command / remove_release_command / clear_release_commands / requeue_release_command / test_notification / send_notification_message / tmux_send_keys，或调用 tmux_run_command 执行非只读命令后，如果返回 staged=true，动作不会立即生效，需要用户在 WebUI 点击确认（高危或 sudo 操作需点两次确认）。请在回复中清楚告知用户确认。
 3. 当 search_processes 命中多个进程时，列出所有候选，请用户说明选哪个，不要自行决定。
 4. 不要编造工具未返回的信息，如果工具返回错误直接如实告知。
 5. 回复尽量简洁，技术细节列表呈现。

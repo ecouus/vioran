@@ -129,12 +129,27 @@ def test_dashboard_rack_faceplate():
     assert 'seedMockHistory' not in HTML
 
 
-def test_motion_hold_to_confirm_save_feedback_and_reduced_motion():
-    # Destructive buttons must be held; a held press skips the browser dialog once.
+def test_motion_tap_twice_to_confirm_save_feedback_and_reduced_motion():
+    # Destructive buttons ask on the first tap and act on the second; a confirmed
+    # tap skips the browser dialog once.
     for action in ("clearEventLog()", "deleteServer(server)", "clearDeadPids()", "deleteArchive(a.filename)",
-                   "clearReleaseCommands('all')", "cancelReleaseCommand(row.cmd.id)", "applyBackupImport()"):
-        assert f'v-hold="() => {action}"' in HTML
+                   "clearReleaseCommands('all')", "clearReleaseCommands('pending')", "clearReleaseCommands('finished')",
+                   "cancelReleaseCommand(row.cmd.id)", "removeReleaseCommand(row.cmd.id)", "applyBackupImport()",
+                   "agentConfirm(msg.pendingActions.map(a => a.id), [], i)"):
+        assert f'v-confirm="() => {action}"' in HTML
+    assert 'v-hold' not in HTML and '长按' not in HTML and '按住' not in HTML
     assert "@click=\"clearEventLog()\"" not in HTML
+    directive = HTML[HTML.index('// v-confirm='):HTML.index('// v-pill on a row')]
+    # second tap within 3 s; taps closer than the guard count as one
+    assert 'const CONFIRM_MS = 3000;' in directive and 'const CONFIRM_GUARD_MS = 350;' in directive
+    assert 'now - el._confirmArmedAt < CONFIRM_GUARD_MS' in directive
+    # a tap anywhere else, or another armed button, puts it back
+    assert "addEventListener('pointerdown', el._confirmOutside, true)" in directive
+    assert 'armedConfirmEl?._confirmDisarm()' in directive
+    # state in data-* so Vue's class patching can't wipe it
+    assert 'el.dataset.armed' in directive and 'classList' not in directive
+    assert "_inlineConfirmed = true" in directive and 'const confirmed = this._inlineConfirmed;' in HTML
+    assert ".directive('confirm', confirmDirective)" in HTML
     assert HTML.count('!this.askConfirm(') >= 8
     # Save buttons show a spinner, then a check.
     assert "runButton('release', () => saveReleaseSettings()" in HTML
@@ -192,7 +207,7 @@ def test_server_card_board_uses_split_flap_values():
     for field in ('.running', '.pending'):
         assert f'<flap-text class="server-board-value bp-inline-flap" :value="serverBoard(server){field}"></flap-text>' in board
     assert ".component('flap-text', FlapText)" in HTML
-    flap = HTML[HTML.index('const FlapText = {'):HTML.index('// v-hold=')]
+    flap = HTML[HTML.index('const FlapText = {'):HTML.index('// v-confirm=')]
     assert 'FLAP_HOLD_MS' in flap and 'this.was = prev' in flap
     assert "blank(prev) || blank(next) || calmMotion.matches" in flap
     assert '.flap.is-changed .flap-ch' in HTML

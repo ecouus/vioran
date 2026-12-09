@@ -348,7 +348,7 @@ def tmux_run_command(command: str, target: str = '', timeout: int = 20) -> dict:
         return res
 
     target_label = target.strip() or f'{_DEFAULT_SESSION}:0.0（默认会话）'
-    prefix = '⚠ 高危操作，需长按确认' if info['tier'] == 'high' else '已暂存，等待用户在 WebUI 确认'
+    prefix = '⚠ 高危操作，需在 WebUI 点两次确认' if info['tier'] == 'high' else '已暂存，等待用户在 WebUI 确认'
     return {
         'ok': True,
         'staged': True,
@@ -378,7 +378,7 @@ def tmux_send_keys(target: str, keys: str, enter: bool = False) -> dict:
     high = keys in ('C-c', 'C-d', 'C-\\', 'C-z')
     risk = 'high' if high else 'normal'
     reason = '会中断或挂起当前终端进程' if high else '向交互式终端发送按键'
-    prefix = '⚠ 高危操作，需长按确认' if high else '已暂存，等待用户在 WebUI 确认'
+    prefix = '⚠ 高危操作，需在 WebUI 点两次确认' if high else '已暂存，等待用户在 WebUI 确认'
     return {
         'ok': True,
         'staged': True,
