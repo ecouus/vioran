@@ -1090,6 +1090,16 @@ html[data-theme="dark"] .split-login {
   .sl-pane { padding: 34px 24px calc(22px + env(safe-area-inset-bottom)); }
   .sl-box { margin: 0 0 auto; }
   .sl-wordmark-row { margin-bottom: 24px; }
+  .split-login { transition: grid-template-rows .32s cubic-bezier(.22, 1, .36, 1); }
+  .sl-hero, .sl-pane, .sl-sub, .sl-wordmark-row { transition: width .32s cubic-bezier(.22, 1, .36, 1), padding .32s cubic-bezier(.22, 1, .36, 1),
+    height .28s ease, margin .28s ease, opacity .2s ease; }
+  /* keyboard up: a short rack wall and a smaller orb stay on screen above the field */
+  .split-login.kb-open { grid-template-rows: 140px 1fr; }
+  .split-login.kb-open .sl-wordmark-row { margin-bottom: 14px; }
+  .split-login.kb-open .sl-stage { padding: 10px 16px; }
+  .split-login.kb-open .sl-hero { width: 118px; }
+  .split-login.kb-open .sl-pane { padding-top: 20px; }
+  .split-login.kb-open .sl-sub { height: 0; margin-bottom: 12px; opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sl-led.blink, .sl-aura, .sl-mote, .sl-scan-ring, .split-login.is-leaving { animation: none; }
@@ -2273,10 +2283,10 @@ html[data-theme] .agent-bottom {
 <!-- ── Login ─────────────────────────────────────── -->
 <template v-if="!isLoggedIn">
 <!-- ── Login, split (default) ───────────────────────── -->
-<div class="split-login" v-if="loginStyle !== 'classic'" :class="{'is-leaving': loginLeaving}">
+<div class="split-login" v-if="loginStyle !== 'classic'" :class="{'is-leaving': loginLeaving, 'kb-open': loginKeyboard}">
   <login-orb :mood="loginOrbMood" :racks="loginRacks"></login-orb>
   <section class="sl-pane">
-    <form class="sl-box sl-form" @submit.prevent="doLogin">
+    <div class="sl-box">
       <div class="sl-wordmark-row">
         <svg class="sl-wordmark" viewBox="0 0 218 24" fill="none" role="img" aria-label="Vioran">
           <path d="M2 3 L12.5 21 L23 3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2291,6 +2301,7 @@ html[data-theme] .agent-bottom {
       </div>
       <h1 class="sl-heading">登录控制台</h1>
       <p class="sl-sub"><fade-line :lines="loginLines" :paused="loginBusy || loginPwdFocused"></fade-line></p>
+      <form class="sl-form" @submit.prevent="doLogin">
       <!-- lets password managers file the password under one fixed account -->
       <input class="login-user-hint" type="text" name="username" autocomplete="username" value="vioran" tabindex="-1" aria-hidden="true" readonly>
       <div class="sl-field">
@@ -2303,7 +2314,8 @@ html[data-theme] .agent-bottom {
       </div>
       <morph-button :mode="loginBtnMode"></morph-button>
       <div id="loginError" class="sl-error" role="alert">{{ loginError }}</div>
-    </form>
+      </form>
+    </div>
     <footer class="sl-footer">
       <a class="sl-gh" href="https://github.com/ecouus/vioran" target="_blank" rel="noopener noreferrer" aria-label="前往 GitHub 仓库">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.86.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.36 9.36 0 0 1 12 6.94c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2z"/></svg>
@@ -4044,6 +4056,8 @@ const { createApp } = Vue;
 
 // ── Motion helpers ──────────────────────────────────────────────────────
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+// a phone or tablet: focusing a text field brings up the on-screen keyboard
+const touchPhone = matchMedia('(max-width: 860px) and (pointer: coarse)');
 
 // <roll-num :value="..."> : digits roll like an odometer when the value changes.
 // Columns are keyed from the right, so the ones digit keeps its column as the
@@ -4692,6 +4706,7 @@ const vioranVm = createApp({
       loginLines: Object.freeze(LOGIN_PHRASES.map(phrase => phrase.map(([, text]) => text).join(''))),
       loginStyle: readLoginStyle(),
       loginPwdFocused: false,
+      loginKeyboard: false,
       // App
       tabs: [
         {id:'home', label:'主页'},
@@ -5510,10 +5525,20 @@ const vioranVm = createApp({
 
     setLoginPwdFocus(focused) {
       clearTimeout(this._loginBlurTimer);
-      if (focused) { this.loginPwdFocused = true; return; }
+      if (focused) {
+        this.loginPwdFocused = true;
+        // On a phone the keyboard comes up now and would push the orb off the
+        // screen: shrink the rack wall so the field sits above the keyboard.
+        if (touchPhone.matches && !this.loginKeyboard) {
+          this.loginKeyboard = true;
+          setTimeout(() => { if (this.loginKeyboard) window.scrollTo({top: 0, behavior: calmMotion.matches ? 'auto' : 'smooth'}); }, 320);
+        }
+        return;
+      }
       // the show/hide button takes focus for a moment: do not open the eyes for that
       this._loginBlurTimer = setTimeout(() => {
         this.loginPwdFocused = document.activeElement === this.$refs.loginPwd;
+        if (!this.loginPwdFocused) this.loginKeyboard = false;
       }, 120);
     },
 

@@ -184,7 +184,12 @@ def test_index_defaults_to_split_login_with_classic_fallback(client):
     text = client.get('/').get_data(as_text=True)
     # the split page is the default; the classic card stays one setting away, per browser
     assert '<template v-if="!isLoggedIn">' in text
-    assert '<div class="split-login" v-if="loginStyle !== \'classic\'" :class="{\'is-leaving\': loginLeaving}">' in text
+    assert ('<div class="split-login" v-if="loginStyle !== \'classic\'" '
+            ':class="{\'is-leaving\': loginLeaving, \'kb-open\': loginKeyboard}">') in text
+    # on a phone the keyboard would push the orb off the screen: the rack wall shrinks instead
+    assert "const touchPhone = matchMedia('(max-width: 860px) and (pointer: coarse)');" in text
+    assert '.split-login.kb-open { grid-template-rows: 140px 1fr; }' in text
+    assert 'if (!this.loginPwdFocused) this.loginKeyboard = false;' in text
     assert "const LOGIN_STYLE_KEY = 'vioran.loginStyle';" in text
     assert "localStorage.getItem(LOGIN_STYLE_KEY) === 'classic' ? 'classic' : 'split'" in text
     assert "@click=\"setLoginStyle('split')\">新版</button>" in text
