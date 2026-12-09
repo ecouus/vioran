@@ -1,5 +1,5 @@
 [Unit]
-Description=vioran controller services
+Description=Vioran controller services
 Wants=vioran-webui.service vioran-monitor.service
 After=vioran-webui.service vioran-monitor.service
 

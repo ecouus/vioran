@@ -1,5 +1,5 @@
 [Unit]
-Description=vioran node Agent services
+Description=Vioran node Agent services
 Wants=vioran-monitor.service vioran-agent-api.service
 After=vioran-monitor.service vioran-agent-api.service
 

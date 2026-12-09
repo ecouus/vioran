@@ -1,4 +1,4 @@
-# vioran 项目架构与修改定位
+# Vioran 项目架构与修改定位
 
 这份文档用于后续改代码时快速定位功能板块。给 AI 或维护者上下文时，优先贴本文件中相关小节，不需要每次全仓库扫描。
 
@@ -24,12 +24,12 @@
 ## 目录地图
 
 ```text
-vioran/                         # 项目目录（数据库、runtime/ 也在这里）
+vioran/                            # 项目目录（数据库、runtime/ 也在这里）
 ├── manage.sh                      # 一键初始化、启停、改密码、更新脚本
 ├── monitor.py / webui.py / agent_api.py
 │                                  # 启动入口：systemd 和 manage.sh 按这三个路径启动并识别进程，
 │                                  # 文件里只调用 vioran/ 中同名模块的 main()
-├── vioran/                     # 程序代码（Python 包；PROJECT_DIR 指向上一层的项目目录）
+├── vioran/                        # 程序代码（Python 包；PROJECT_DIR 指向上一层的项目目录）
 │   ├── monitor.py                 # 监控主循环、PID 监控、释放队列执行、状态写入
 │   ├── agent_api.py               # 节点 Agent API 和版本化路径映射
 │   ├── controller.py              # 主控注册表、轮询缓存、Agent HTTP 客户端

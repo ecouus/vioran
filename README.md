@@ -1,4 +1,4 @@
-# vioran
+# Vioran
 
 GPU 服务器监控工具。只有一台服务器时部署主控端即可；多台服务器可通过 Tailscale 组成“一个主控端 + 多个分控端”，只登录主控 WebUI 就能统一管理没有公网 IP 的 GPU 服务器。支持 [Server Chan](https://sct.ftqq.com/) / [Bark](https://github.com/finb/bark) / Webhook（飞书、钉钉、企业微信、Slack、Discord、自定义 JSON）通知、任务队列、日志和可选的 LLM Agent。
 
@@ -60,12 +60,12 @@ bash ./manage.sh
 ## 目录结构
 
 ```
-vioran/                    # 项目目录
+vioran/                       # 项目目录
 ├── manage.sh                 # 一键初始化 / 启动 / 停止 / 更新 / 改密码
 ├── monitor.py                # 启动入口：监控服务
 ├── webui.py                  # 启动入口：Web 控制台
 ├── agent_api.py              # 启动入口：节点 Agent API
-├── vioran/                # 程序代码
+├── vioran/                   # 程序代码
 │   ├── monitor.py            # 监控主循环、PID 监控、任务队列执行
 │   ├── webui.py              # Web 后端（Flask）
 │   ├── webui.html            # 前端页面（单文件）
@@ -129,7 +129,7 @@ Webhook 只需填地址，消息格式按地址自动识别：
 | `hooks.slack.com` / `discord.com` | Slack / Discord | Discord 单条超过 2000 字会截断 |
 | 其他地址 | 通用 JSON | 请求体为 `{"title", "content", "event_type", "time"}` |
 
-飞书、钉钉、企业微信出错时也会返回 HTTP 200，vioran 会检查返回内容里的错误码来判断是否真正发送成功。Webhook 只能在 WebUI 中配置，不支持 `.env`。
+飞书、钉钉、企业微信出错时也会返回 HTTP 200，Vioran 会检查返回内容里的错误码来判断是否真正发送成功。Webhook 只能在 WebUI 中配置，不支持 `.env`。
 
 ### 方式二：通过 `.env` 文件配置
 
@@ -176,7 +176,7 @@ bash ./manage.sh
 
 ### 2. 在 A 生成一键接入命令
 
-登录 A 的 WebUI，在「服务器」页点「添加服务器」，弹窗里会自动生成一次性接入命令，复制即可。不管 B 之前有没有装过 vioran，都用这一条命令：脚本会先按 systemd 服务和正在运行的进程找到 B 上已有的安装目录，在原目录覆盖安装（代码换新，配置、任务和通知记录保留），没找到才装到默认目录；需要指定目录时可先 `export VIORAN_DIR=/绝对路径`。`CONTROLLER_URL` 必须是 B 能访问的 A 的 Tailscale 地址，例如 `http://100.64.0.10:6777` 或 MagicDNS 地址。
+登录 A 的 WebUI，在「服务器」页点「添加服务器」，弹窗里会自动生成一次性接入命令，复制即可。不管 B 之前有没有装过 Vioran，都用这一条命令：脚本会先按 systemd 服务和正在运行的进程找到 B 上已有的安装目录，在原目录覆盖安装（代码换新，配置、任务和通知记录保留），没找到才装到默认目录；需要指定目录时可先 `export VIORAN_DIR=/绝对路径`。`CONTROLLER_URL` 必须是 B 能访问的 A 的 Tailscale 地址，例如 `http://100.64.0.10:6777` 或 MagicDNS 地址。
 
 令牌默认 30 分钟过期，成功注册后即被消费。生成命令仍会因首次粘贴而进入 shell history，因此不要把它发送到聊天记录、终端录屏或公共日志；脚本内部已改用权限受限的临时文件，不会再把令牌传给后续 `curl`、`bash` 或 Python 进程参数。
 

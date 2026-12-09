@@ -172,7 +172,7 @@ install_systemd_units() {
   # Pass 1 while staging a `join`: install/reload unit definitions but do not
   # change the target enabled at login until the controller accepts the node.
   local preserve_enabled_target="${1:-0}"
-  local python_exec target_unit legacy_target_enabled=0
+  local python_exec target_unit
   systemd_user_available || return 1
   find_python_bin
   python_exec="$(command -v "${PYTHON_BIN}")"
@@ -191,16 +191,8 @@ install_systemd_units() {
       > "${SYSTEMD_UNIT_DIR}/vioran-agent-api.service"
   install -m 0644 "${SCRIPT_DIR}/systemd/vioran-controller.target" "${SYSTEMD_UNIT_DIR}/vioran-controller.target"
   install -m 0644 "${SCRIPT_DIR}/systemd/vioran-agent.target" "${SYSTEMD_UNIT_DIR}/vioran-agent.target"
-  if systemctl --user is-enabled --quiet vioran.target 2>/dev/null; then
-    legacy_target_enabled=1
-  fi
-  systemctl --user disable vioran.target >/dev/null 2>&1 || true
-  rm -f "${SYSTEMD_UNIT_DIR}/vioran.target"
   systemctl --user daemon-reload
   if [ "${preserve_enabled_target}" = "1" ]; then
-    if [ "${legacy_target_enabled}" = "1" ]; then
-      systemctl --user enable vioran-controller.target >/dev/null
-    fi
     return 0
   fi
   target_unit="$(role_target_unit)"
@@ -1072,7 +1064,6 @@ stop_all_services() {
       vioran-monitor.service \
       vioran-webui.service \
       vioran-agent-api.service \
-      vioran.target \
       vioran-controller.target \
       vioran-agent.target || true
     echo "monitor.py、Agent API 和 WebUI 已停止。"
@@ -1634,15 +1625,8 @@ snapshot_join_systemd_targets() {
   systemd_user_available || return 0
 
   JOIN_SYSTEMD_AVAILABLE=1
-  if systemctl --user is-enabled --quiet vioran.target 2>/dev/null; then
-    JOIN_ENABLED_TARGETS+=("vioran-controller.target")
-  fi
   for target in vioran-controller.target vioran-agent.target; do
     if systemctl --user is-enabled --quiet "${target}" 2>/dev/null; then
-      if [ "${target}" = "vioran-controller.target" ] \
-        && [[ " ${JOIN_ENABLED_TARGETS[*]} " == *" ${target} "* ]]; then
-        continue
-      fi
       JOIN_ENABLED_TARGETS+=("${target}")
     fi
   done
@@ -1650,7 +1634,6 @@ snapshot_join_systemd_targets() {
 
 restore_join_systemd_targets() {
   local target
-  local legacy_target_enabled=0
   local -a current_targets=()
 
   [ "${JOIN_SYSTEMD_AVAILABLE}" = "1" ] || return 0
@@ -1659,26 +1642,16 @@ restore_join_systemd_targets() {
     return 1
   fi
 
-  if systemctl --user is-enabled --quiet vioran.target 2>/dev/null; then
-    legacy_target_enabled=1
-    current_targets+=("vioran-controller.target")
-  fi
   for target in vioran-controller.target vioran-agent.target; do
     if systemctl --user is-enabled --quiet "${target}" 2>/dev/null; then
-      if [ "${target}" = "vioran-controller.target" ] \
-        && [[ " ${current_targets[*]} " == *" ${target} "* ]]; then
-        continue
-      fi
       current_targets+=("${target}")
     fi
   done
-  if [ "${legacy_target_enabled}" = "0" ] \
-    && [ "${current_targets[*]}" = "${JOIN_ENABLED_TARGETS[*]}" ]; then
+  if [ "${current_targets[*]}" = "${JOIN_ENABLED_TARGETS[*]}" ]; then
     return 0
   fi
 
   systemctl --user disable \
-    vioran.target \
     vioran-controller.target \
     vioran-agent.target >/dev/null 2>&1 || true
   for target in "${JOIN_ENABLED_TARGETS[@]}"; do

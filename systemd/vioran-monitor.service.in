@@ -1,5 +1,5 @@
 [Unit]
-Description=vioran GPU monitor
+Description=Vioran GPU monitor
 PartOf=vioran-controller.target vioran-agent.target
 After=network-online.target
 Wants=network-online.target

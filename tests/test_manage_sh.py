@@ -184,7 +184,6 @@ def test_systemd_targets_keep_controller_and_agent_services_separate():
     assert 'vioran-controller.target' not in agent_api_unit
     assert 'SuccessExitStatus=130' in monitor_unit
     assert 'vioran-agent.target' not in webui_unit
-    assert not (ROOT / 'systemd/vioran.target').exists()
 
 
 def test_stopping_the_monitor_leaves_its_tasks_running():
@@ -216,7 +215,6 @@ def test_installing_controller_units_stops_legacy_agent_api():
         install_systemd_units
         [[ "$calls" == *'disable --now vioran-agent-api.service'* ]]
         [[ "$calls" != *'disable --now vioran-webui.service'* ]]
-        [ ! -e "$SYSTEMD_UNIT_DIR/vioran.target" ]
         [ -e "$SYSTEMD_UNIT_DIR/vioran-controller.target" ]
         [ -e "$SYSTEMD_UNIT_DIR/vioran-agent.target" ]
     ''')

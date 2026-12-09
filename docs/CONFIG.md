@@ -1,4 +1,4 @@
-# vioran 配置说明
+# Vioran 配置说明
 
 配置保存在 `vioran.db`。首次运行 `python webui.py` 或通过 `manage.sh` 启动时会自动创建数据库和初始配置；启动后可在 WebUI → 设置页修改大部分参数。
 
