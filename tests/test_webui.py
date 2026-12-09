@@ -153,7 +153,8 @@ def test_index_uses_single_panel_login(client):
     text = r.get_data(as_text=True)
     assert r.status_code == 200
     # One centred panel: no fake status console, Chinese copy throughout.
-    assert '<div class="login-wrap" v-if="!isLoggedIn" :class="{\'is-leaving\': loginLeaving}">' in text
+    # the classic card is the alternative to the split page (设置 → 账户 → 登录页样式)
+    assert '<div class="login-wrap" v-else :class="{\'is-leaving\': loginLeaving}">' in text
     for gone in ('login-console', '$ vioran status', 'Secure Shell', 'access token', '>Login<'):
         assert gone not in text
     assert '<form class="login-card"' in text and '@submit.prevent="doLogin"' in text
@@ -177,6 +178,30 @@ def test_index_uses_single_panel_login(client):
     # the lamp stays in its top-right corner and lights the room from there
     assert 'html:has(.login-wrap) .lamp' not in text
     assert 'at calc(100% - 54px) 24px, rgba(255, 214, 130, calc(.3 * var(--glow-on)))' in text
+
+
+def test_index_defaults_to_split_login_with_classic_fallback(client):
+    text = client.get('/').get_data(as_text=True)
+    # the split page is the default; the classic card stays one setting away, per browser
+    assert '<template v-if="!isLoggedIn">' in text
+    assert '<div class="split-login" v-if="loginStyle !== \'classic\'" :class="{\'is-leaving\': loginLeaving}">' in text
+    assert "const LOGIN_STYLE_KEY = 'vioran.loginStyle';" in text
+    assert "localStorage.getItem(LOGIN_STYLE_KEY) === 'classic' ? 'classic' : 'split'" in text
+    assert "@click=\"setLoginStyle('split')\">新版</button>" in text
+    assert "@click=\"setLoginStyle('classic')\">经典</button>" in text
+    # both pages share the same login flow
+    assert text.count('@submit.prevent="doLogin"') == 2
+    assert text.count('id="loginPwd" ref="loginPwd"') == 2
+    # the orb: shuts its eyes while the password is typed, peeks when it is shown, reacts to the answer
+    assert '<login-orb :mood="loginOrbMood" :racks="loginRacks"></login-orb>' in text
+    assert "if (this.loginPwdFocused) return this.loginShowPwd ? 'peek' : 'cover';" in text
+    assert '<morph-button :mode="loginBtnMode"></morph-button>' in text
+    assert "return {scan: 'load', ok: 'done'}[this.loginStage] || 'idle';" in text
+    assert ".component('login-orb', LoginOrb).component('morph-button', MorphButton).component('fade-line', FadeLine)" in text
+    # no autofocus on the split page: the orb should be seen looking around before it shuts its eyes
+    assert "if (this.loginStyle === 'classic') this.$nextTick(() => this.$refs.loginPwd?.focus());" in text
+    split = text[text.index('<div class="split-login"'):text.index('<div class="login-wrap" v-else')]
+    assert 'autofocus' not in split
 
 
 def test_index_uses_local_vendor_assets(client):

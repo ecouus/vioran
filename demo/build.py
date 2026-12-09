@@ -103,6 +103,7 @@ STYLE = '''<style>
 .demo-pop-reset { font: inherit; padding: 6px 12px; border-radius: var(--radius-md, 8px); cursor: pointer;
   border: 1px solid var(--border-default, #e2e8f0); background: var(--bg-2, #f1f5f9); color: var(--fg-1, #0f172a); }
 .demo-pop-reset.is-armed { background: var(--danger-fg, #dc2626); border-color: transparent; color: #fff; }
+.sl-form .demo-login-hint { margin: 0 0 2px; }
 .demo-login-hint { font-size: 13px; color: var(--fg-3, #64748b); margin-top: -6px; }
 .demo-login-hint code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12.5px; padding: 1px 6px; border-radius: 6px;
   background: var(--bg-2, #f1f5f9); color: var(--fg-1, #0f172a); user-select: all; }
@@ -141,6 +142,10 @@ PATCHES = [
     # the login page tells the visitor the password
     ('    <button type="submit" class="login-btn"',
      '    <div class="demo-login-hint">演示密码：<code>vioran</code></div>\n    <button type="submit" class="login-btn"', 1),
+    ('      <morph-button :mode="loginBtnMode"></morph-button>',
+     '      <div class="demo-login-hint">演示密码：<code>vioran</code></div>\n      <morph-button :mode="loginBtnMode"></morph-button>', 1),
+    ('        </svg>\n      </div>\n      <h1 class="sl-heading">登录控制台</h1>',
+     '        </svg>\n        ' + BADGE + '\n      </div>\n      <h1 class="sl-heading">登录控制台</h1>', 1),
     # the password cannot be changed
     ('<div class="modal-title">修改密码</div>',
      '<div class="modal-title">修改密码</div>\n    <div class="demo-note">演示模式下不能修改密码</div>', 1),

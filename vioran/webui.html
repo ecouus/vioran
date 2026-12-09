@@ -296,6 +296,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .launcher-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; max-width: 420px; }
 .launcher-option { border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #64748b; font-size: 13px; padding: 8px 10px; cursor: pointer; }
 .launcher-option.active { background: #dbeafe; border-color: #93c5fd; color: #2563eb; font-weight: 700; }
+.login-style-options { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 260px; }
 .terminal-status-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
 .cmd-attach-chip { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 7px; padding: 4px 8px; background: #f1f5f9; color: #64748b; font: 11px/1.4 monospace; text-align: left; word-break: break-all; cursor: pointer; }
 .cmd-attach-chip:hover { background: #e2e8f0; color: #475569; }
@@ -982,6 +983,118 @@ html[data-theme="dark"] { --rack-rail: rgba(255, 255, 255, .028); --rack-unit: r
   .room-rack { width: 104px; } .room-racks { gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .room-led.blink { animation: none; } }
+
+/* split login (the default login page; 设置 → 账户 switches back to the card
+   above): a dark rack wall with a small black orb on the left, the form on
+   the right. The orb follows the pointer, shuts its eyes while the password is
+   typed, peeks when it is shown, and reacts to the answer. */
+.split-login {
+  --sl-stage: #14161e; --sl-stage-deep: #0b0c12; --sl-stage-glow: rgba(226, 232, 240, .09);
+  --rack-unit: rgba(255, 255, 255, .028); --rack-rail: rgba(255, 255, 255, .038); --rack-blank: rgba(255, 255, 255, .012);
+  --led-o: .48; --led-glow: 4px;
+  --sl-pane: #ffffff; --sl-fg1: #16181d; --sl-fg3: #838b96; --sl-fg4: #a5adb8;
+  --sl-input: #eff0f2; --sl-input-hover: #e8eaee; --sl-input-focus: #ffffff; --sl-input-edge: #14161e; --sl-ring: rgba(20, 22, 30, .10);
+  --sl-btn: #1c1d22; --sl-btn-hover: #0c0d10; --sl-btn-fg: #ffffff;
+  --sl-accent: #3b4252; --sl-danger: #dc2626; --sl-danger-bg: rgba(220, 38, 38, .08);
+  min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  background: var(--sl-pane); color: var(--sl-fg1);
+}
+html[data-theme="dark"] .split-login {
+  --sl-stage: #0f1117; --sl-stage-deep: #08090e; --sl-stage-glow: rgba(226, 232, 240, .08);
+  --rack-unit: rgba(255, 255, 255, .024); --rack-rail: rgba(255, 255, 255, .032); --led-o: .75; --led-glow: 6px;
+  --sl-pane: #16191c; --sl-fg1: #eef1f4; --sl-fg3: #7f8892; --sl-fg4: #5a636d;
+  --sl-input: #21262b; --sl-input-hover: #262c32; --sl-input-focus: #1c2024; --sl-input-edge: #8fc3de; --sl-ring: rgba(143, 195, 222, .22);
+  --sl-btn: #eef1f4; --sl-btn-hover: #ffffff; --sl-btn-fg: #14181c;
+  --sl-accent: #8fc3de; --sl-danger: #ff645a; --sl-danger-bg: rgba(255, 100, 90, .12);
+}
+.split-login.is-leaving { animation: sl-leave .22s cubic-bezier(.4, 0, .2, 1) forwards; }
+@keyframes sl-leave { to { opacity: 0; transform: scale(.985); filter: blur(6px); } }
+
+.sl-stage { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 40px 28px; user-select: none;
+  background: radial-gradient(ellipse 52% 48% at 50% 48%, var(--sl-stage-glow), transparent 72%),
+              radial-gradient(ellipse 100% 100% at 50% 100%, var(--sl-stage-deep), var(--sl-stage) 68%); }
+.sl-racks { position: absolute; inset: -10px 0 0; display: flex; justify-content: center; gap: 16px; pointer-events: none;
+  -webkit-mask: radial-gradient(ellipse 76% 72% at 50% 48%, #000 18%, transparent 88%); mask: radial-gradient(ellipse 76% 72% at 50% 48%, #000 18%, transparent 88%); }
+.sl-rack { flex: none; width: 118px; display: flex; flex-direction: column; gap: 3px; padding: 6px 10px;
+  background: linear-gradient(90deg, var(--rack-rail) 0 8px, transparent 8px calc(100% - 8px), var(--rack-rail) calc(100% - 8px)); }
+.sl-unit { position: relative; flex: none; height: 20px; border-radius: 2px; background: var(--rack-unit); }
+.sl-unit.u2 { height: 43px; }
+.sl-unit.blank { opacity: .45; }
+.sl-led { position: absolute; top: 8px; width: 3.5px; height: 3.5px; border-radius: 50%; opacity: var(--led-o); }
+.sl-led:nth-child(1) { left: 7px; } .sl-led:nth-child(2) { left: 14px; } .sl-led:nth-child(3) { left: 21px; }
+.sl-led.blink { animation: room-blink var(--d) steps(2, jump-none) var(--o) infinite; }
+.sl-hero { position: relative; z-index: 2; width: min(250px, 58%); aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; }
+.sl-hero svg { width: 100%; height: 100%; overflow: visible; }
+.sl-aura { transform-origin: 130px 128px; animation: sl-aura 3.6s ease-in-out infinite; }
+@keyframes sl-aura { 0%, 100% { transform: scale(1); opacity: .72; } 50% { transform: scale(1.06); opacity: 1; } }
+.sl-mote { animation: sl-mote var(--md, 5.5s) ease-in-out infinite alternate; animation-delay: var(--mo, 0s); }
+@keyframes sl-mote { from { transform: translateY(0); opacity: .26; } to { transform: translateY(-6px); opacity: .52; } }
+.sl-scan-ring { transform-origin: 130px 128px; stroke-dasharray: 76 300; opacity: 0; transition: opacity .22s ease; }
+.sl-stage[data-state="scan"] .sl-scan-ring { opacity: 1; animation: sl-spin .95s linear infinite; }
+@keyframes sl-spin { to { transform: rotate(360deg); } }
+.sl-sparkle { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.sl-stage[data-state="ok"] .sl-sparkle { animation: sl-sparkle .75s cubic-bezier(.2, 1.4, .4, 1) forwards; animation-delay: var(--sd, 0ms); }
+@keyframes sl-sparkle { 0% { opacity: 0; transform: scale(0) translateY(8px); } 45% { opacity: 1; transform: scale(1.15) translateY(-6px); } 100% { opacity: 0; transform: scale(.7) translateY(-18px); } }
+
+.sl-pane { position: relative; background: var(--sl-pane); display: flex; flex-direction: column; align-items: center;
+  padding: 48px 32px calc(24px + env(safe-area-inset-bottom)); transition: background .25s ease, color .25s ease; }
+.sl-box { width: 100%; max-width: 344px; margin: auto 0; display: flex; flex-direction: column; }
+.sl-wordmark-row { display: flex; align-items: center; gap: 10px; margin-bottom: 42px; }
+.sl-wordmark { height: 24px; width: auto; color: var(--sl-fg1); display: block; }
+.sl-heading { font-size: 21px; font-weight: 700; letter-spacing: -.015em; color: var(--sl-fg1); margin: 0 0 6px; }
+.sl-sub { position: relative; height: 22px; font-size: 13.5px; line-height: 22px; color: var(--sl-fg3); margin: 0 0 26px; overflow: hidden; }
+.sl-sub-line { display: block; will-change: transform, opacity, filter; transition: transform .42s cubic-bezier(.22, 1, .36, 1), opacity .36s ease, filter .36s ease; }
+.sl-sub-line.is-out { opacity: 0; transform: translateY(-7px); filter: blur(2px); }
+.sl-sub-line.is-enter { opacity: 0; transform: translateY(8px); filter: blur(2px); transition: none; }
+.sl-form { display: flex; flex-direction: column; gap: 10px; }
+.sl-field { position: relative; }
+.sl-input { width: 100%; height: 48px; margin: 0; border: 1.5px solid transparent; border-radius: 9px; background: var(--sl-input); color: var(--sl-fg1);
+  font-family: var(--font-sans); font-size: 15px; padding: 0 64px 0 15px; outline: none; transition: background .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.sl-input::placeholder { color: var(--sl-fg3); }
+.sl-input:hover:not(:focus) { background: var(--sl-input-hover); }
+.sl-input:focus { background: var(--sl-input-focus); border-color: var(--sl-input-edge); box-shadow: 0 0 0 3px var(--sl-ring); }
+.sl-input[aria-invalid="true"] { border-color: var(--sl-danger); box-shadow: 0 0 0 3px var(--sl-danger-bg); }
+.sl-show { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); border: 0; background: transparent; color: var(--sl-fg3);
+  font-family: var(--font-sans); font-size: 13px; font-weight: 500; padding: 6px 10px; border-radius: 6px; cursor: pointer; transition: color .15s, background .15s; }
+.sl-show:hover { color: var(--sl-fg1); background: rgba(128, 128, 128, .09); }
+.sl-show:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 1px; }
+.sl-submit-row { margin-top: 2px; height: 48px; display: flex; align-items: center; justify-content: center; }
+.sl-submit { position: relative; width: 100%; height: 48px; border: 0; border-radius: 9px; background: var(--sl-btn); color: var(--sl-btn-fg);
+  font-family: var(--font-sans); font-size: 15px; font-weight: 600; letter-spacing: .08em; cursor: pointer; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; transition: background-color .18s ease, transform .14s ease; }
+/* a slow diagonal sheen crosses the button on hover */
+.sl-submit::before { content: ""; position: absolute; inset: -40% -20%; pointer-events: none; transform: translateX(-120%); transition: none;
+  background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--sl-btn-fg) 13%, transparent) 47%, color-mix(in srgb, var(--sl-btn-fg) 20%, transparent) 51%, transparent 64%); }
+.sl-submit:hover:not(:disabled)::before { transform: translateX(120%); transition: transform 1.25s cubic-bezier(.25, .46, .45, .94); }
+.sl-submit:hover:not(:disabled) { background: var(--sl-btn-hover); }
+.sl-submit:active:not(:disabled) { transform: scale(.985); }
+.sl-submit:disabled { cursor: wait; }
+.sl-submit:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; }
+.sl-btn-txt, .sl-btn-done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; will-change: transform, opacity; }
+.sl-btn-done { color: #fff; opacity: 0; }
+.sl-btn-done svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.sl-btn-spin { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; opacity: 0; will-change: transform, opacity;
+  background: conic-gradient(from 0deg, transparent 0 12%, var(--sl-btn-fg) 86%, transparent 86%);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 67%, #000 72%); mask: radial-gradient(circle closest-side, transparent 67%, #000 72%); }
+.sl-error { min-height: 22px; margin-top: 8px; font-size: 13px; color: var(--sl-danger); display: flex; align-items: center; }
+.sl-error:empty { visibility: hidden; }
+.sl-footer { margin-top: 28px; display: flex; align-items: center; justify-content: center; }
+.sl-gh { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: 12px; color: var(--sl-fg4);
+  text-decoration: none; transition: color .18s ease, background .18s ease; }
+.sl-gh:hover, .sl-gh:focus-visible { color: var(--sl-fg1); background: color-mix(in oklab, var(--sl-fg1) 6%, transparent); outline: none; }
+.sl-gh svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+@media (max-width: 860px) {
+  .split-login { grid-template-columns: 1fr; grid-template-rows: minmax(220px, 34vh) 1fr; }
+  .sl-stage { padding: 24px 16px; }
+  .sl-hero { width: min(168px, 44vw); }
+  .sl-pane { padding: 34px 24px calc(22px + env(safe-area-inset-bottom)); }
+  .sl-box { margin: 0 0 auto; }
+  .sl-wordmark-row { margin-bottom: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-led.blink, .sl-aura, .sl-mote, .sl-scan-ring, .split-login.is-leaving { animation: none; }
+  .sl-sub-line, .sl-submit::before { transition: none; }
+}
 
 /* roll word: every character is a two-high drum; on hover or focus the drums
    turn one after another, left to right, and turn back the same way */
@@ -2158,7 +2271,50 @@ html[data-theme] .agent-bottom {
 
 <template v-else>
 <!-- ── Login ─────────────────────────────────────── -->
-<div class="login-wrap" v-if="!isLoggedIn" :class="{'is-leaving': loginLeaving}">
+<template v-if="!isLoggedIn">
+<!-- ── Login, split (default) ───────────────────────── -->
+<div class="split-login" v-if="loginStyle !== 'classic'" :class="{'is-leaving': loginLeaving}">
+  <login-orb :mood="loginOrbMood" :racks="loginRacks"></login-orb>
+  <section class="sl-pane">
+    <form class="sl-box sl-form" @submit.prevent="doLogin">
+      <div class="sl-wordmark-row">
+        <svg class="sl-wordmark" viewBox="0 0 218 24" fill="none" role="img" aria-label="Vioran">
+          <path d="M2 3 L12.5 21 L23 3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M46 3 V21" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          <circle cx="80" cy="12" r="9" stroke="currentColor" stroke-width="2.1"/>
+          <path d="M113 3 H122 C126.5 3 129 5.3 129 8.6 C129 11.8 126.5 14 122 14 H113" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M121.5 14 L129.5 21" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M153 21 L163 3 L173 21" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M157 15 H169" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M196 21 V3 L214 21 V3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 class="sl-heading">登录控制台</h1>
+      <p class="sl-sub"><fade-line :lines="loginLines" :paused="loginBusy || loginPwdFocused"></fade-line></p>
+      <!-- lets password managers file the password under one fixed account -->
+      <input class="login-user-hint" type="text" name="username" autocomplete="username" value="vioran" tabindex="-1" aria-hidden="true" readonly>
+      <div class="sl-field">
+        <input id="loginPwd" ref="loginPwd" class="sl-input" :type="loginShowPwd ? 'text' : 'password'" v-model="loginPwd"
+               name="password" autocomplete="current-password" placeholder="输入访问密码" aria-label="访问密码"
+               :aria-invalid="loginError ? 'true' : 'false'" aria-describedby="loginError"
+               @input="loginError = ''" @focus="setLoginPwdFocus(true)" @blur="setLoginPwdFocus(false)">
+        <button type="button" class="sl-show" :aria-pressed="loginShowPwd ? 'true' : 'false'"
+                @click="loginShowPwd = !loginShowPwd; $refs.loginPwd.focus()">{{ loginShowPwd ? '隐藏' : '显示' }}</button>
+      </div>
+      <morph-button :mode="loginBtnMode"></morph-button>
+      <div id="loginError" class="sl-error" role="alert">{{ loginError }}</div>
+    </form>
+    <footer class="sl-footer">
+      <a class="sl-gh" href="https://github.com/ecouus/vioran" target="_blank" rel="noopener noreferrer" aria-label="前往 GitHub 仓库">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.86.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.36 9.36 0 0 1 12 6.94c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </footer>
+  </section>
+</div>
+
+<!-- ── Login, classic card ──────────────────────────── -->
+<div class="login-wrap" v-else :class="{'is-leaving': loginLeaving}">
   <div class="login-room" aria-hidden="true">
     <div class="room-racks">
       <div v-for="(rack, ri) in loginRacks" :key="ri" class="room-rack">
@@ -2221,6 +2377,7 @@ html[data-theme] .agent-bottom {
     <div id="loginError" class="login-error" role="alert" v-if="loginError" v-cloak>{{ loginError }}</div>
   </form>
 </div>
+</template>
 
 <!-- ── App ───────────────────────────────────────── -->
 <template v-else>
@@ -3513,6 +3670,14 @@ html[data-theme] .agent-bottom {
         </div>
         <button type="button" class="back-btn" @click="pwdModalOpen = true">修改密码</button>
       </div>
+      <div class="setting-row">
+        <div class="setting-label">登录页样式</div>
+        <div class="setting-help">只对当前浏览器生效，下次打开登录页时就是新的样式</div>
+        <div class="launcher-options login-style-options" v-pill>
+          <button type="button" class="launcher-option" :class="{active: loginStyle !== 'classic'}" @click="setLoginStyle('split')">新版</button>
+          <button type="button" class="launcher-option" :class="{active: loginStyle === 'classic'}" @click="setLoginStyle('classic')">经典</button>
+        </div>
+      </div>
       <div class="setting-row setting-row-toggle">
         <div>
           <div class="setting-label">退出登录</div>
@@ -4183,6 +4348,317 @@ const notchDirective = {
   unmounted(el) { el._notchRO?.disconnect(); },
 };
 
+// ── Split login: orb, morphing button, fading subtitle ─────────────────
+// A damped spring: each frame pulls x toward target; impulse() kicks it.
+class LoginSpring {
+  constructor(val, stiffness = 175, damping = 16) { this.x = val; this.target = val; this.v = 0; this.k = stiffness; this.d = damping; }
+  step(dt) { this.v += ((this.target - this.x) * this.k - this.v * this.d) * dt; this.x += this.v * dt; return this.x; }
+  impulse(dv) { this.v += dv; }
+}
+// which eye shapes each mood shows: open / closed / happy / error, left and right
+const ORB_EYES = {
+  idle: ['lo', 'ro'], scan: ['lo', 'ro'], peek: ['lc', 'ro'], cover: ['lc', 'rc'], ok: ['lh', 'rh'], err: ['le', 're'],
+};
+const ORB_TINT = {ok: '#4ade80', err: '#ff5a6e', scan: '#38bdf8'};
+
+// <login-orb :mood :racks> : the left half of the split login. mood is
+// idle | cover (typing a hidden password) | peek (password shown) | scan | ok | err.
+// Poking the orb makes it hop away; it drifts home after a few quiet seconds.
+const LoginOrb = {
+  props: { mood: { type: String, default: 'idle' }, racks: { type: Array, default: () => [] } },
+  data() { return { state: 'idle', eyes: 'idle' }; },
+  computed: {
+    shown() { return ORB_EYES[this.eyes] || ORB_EYES.idle; },
+    tint() { return ORB_TINT[this.state] || ''; },
+    haloOpacity() { return {ok: .9, err: .9, scan: .65}[this.state] || 0; },
+  },
+  watch: { mood(next) { this.setState(next); } },
+  template: `
+    <section class="sl-stage" ref="stage" :data-state="state">
+      <div class="sl-racks" aria-hidden="true">
+        <div v-for="(rack, ri) in racks" :key="ri" class="sl-rack">
+          <div v-for="(u, ui) in rack" :key="ui" class="sl-unit" :class="{u2: u.h === 2, blank: u.blank}">
+            <i v-for="(l, li) in u.leds" :key="li" :class="['sl-led', 'led-' + l.c, {blink: l.d}]" :style="l.d ? {'--d': l.d + 's', '--o': l.o + 's'} : null"></i>
+          </div>
+        </div>
+      </div>
+      <div class="sl-hero">
+        <svg ref="svg" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="slOrbFill" cx="35%" cy="28%" r="74%">
+              <stop offset="0%" stop-color="#2c303e"/><stop offset="52%" stop-color="#161822"/><stop offset="88%" stop-color="#0d0e15"/><stop offset="100%" stop-color="#090a0f"/>
+            </radialGradient>
+            <radialGradient id="slAura" cx="50%" cy="50%" r="50%">
+              <stop offset="58%" stop-color="#e2e8f0" stop-opacity=".30"/><stop offset="76%" stop-color="#94a3b8" stop-opacity=".11"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="slHalo" cx="50%" cy="50%" r="50%">
+              <stop offset="52%" :stop-color="tint || '#38bdf8'" stop-opacity=".38"/><stop offset="100%" :stop-color="tint || '#38bdf8'" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="slFloor" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#05060a" stop-opacity=".78"/><stop offset="68%" stop-color="#05060a" stop-opacity=".28"/><stop offset="100%" stop-color="#05060a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="slRim" x1="78" y1="74" x2="182" y2="182" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/><stop offset="40%" stop-color="#cbd5e1" stop-opacity=".45"/><stop offset="100%" stop-color="#64748b" stop-opacity=".18"/>
+            </linearGradient>
+            <filter id="slGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <ellipse ref="shadow" cx="130" cy="216" rx="52" ry="8" fill="url(#slFloor)"/>
+          <g stroke="#e2e8f0" stroke-width="2" stroke-linecap="round">
+            <path class="sl-sparkle" style="--sd:0ms" d="M46 66v10M41 71h10"/>
+            <path class="sl-sparkle" style="--sd:90ms" d="M214 60v10M209 65h10" stroke="#4ade80"/>
+            <circle class="sl-sparkle" style="--sd:60ms" cx="204" cy="180" r="2.6" fill="#4ade80" stroke="none"/>
+          </g>
+          <g ref="root">
+            <circle cx="130" cy="128" r="88" fill="url(#slHalo)" :opacity="haloOpacity" style="transition:opacity .3s ease"/>
+            <circle class="sl-aura" cx="130" cy="128" r="88" fill="url(#slAura)"/>
+            <circle class="sl-mote" style="--md:5.2s;--mo:0s" cx="56" cy="96" r="1.8" fill="#e2e8f0"/>
+            <circle class="sl-mote" style="--md:6.4s;--mo:-2.1s" cx="206" cy="108" r="1.5" fill="#e2e8f0"/>
+            <circle class="sl-mote" style="--md:5.8s;--mo:-3.4s" cx="192" cy="182" r="2.0" fill="#94a3b8"/>
+            <g ref="body">
+              <circle cx="130" cy="128" r="57" fill="url(#slOrbFill)"/>
+              <circle cx="130" cy="128" r="57" :stroke="tint && state !== 'scan' ? tint : 'url(#slRim)'" stroke-width="1.8"/>
+              <path d="M90 95 C101 82 116 76 133 77" stroke="rgba(255,255,255,.26)" stroke-width="2.2" stroke-linecap="round"/>
+              <circle class="sl-scan-ring" cx="130" cy="128" r="58.5" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" filter="url(#slGlow)"/>
+              <g ref="face" filter="url(#slGlow)">
+                <g ref="eyeL" :opacity="shown.includes('lo') ? 1 : 0"><rect x="109" y="117" width="9.5" height="16" rx="4.75" fill="#ffffff"/></g>
+                <path d="M106 126 Q113.5 132 121 126" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" :opacity="shown.includes('lc') ? 1 : 0"/>
+                <path d="M106 128 Q113.5 118 121 128" stroke="#4ade80" stroke-width="3.4" stroke-linecap="round" :opacity="shown.includes('lh') ? 1 : 0"/>
+                <path d="M107 119 L119 125.5 L107 132" stroke="#ff5a6e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" :opacity="shown.includes('le') ? 1 : 0"/>
+                <g ref="eyeR" :opacity="shown.includes('ro') ? 1 : 0"><rect x="141.5" y="117" width="9.5" height="16" rx="4.75" fill="#ffffff"/></g>
+                <path d="M139 126 Q146.5 132 154 126" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" :opacity="shown.includes('rc') ? 1 : 0"/>
+                <path d="M139 128 Q146.5 118 154 128" stroke="#4ade80" stroke-width="3.4" stroke-linecap="round" :opacity="shown.includes('rh') ? 1 : 0"/>
+                <path d="M153 119 L141 125.5 L153 132" stroke="#ff5a6e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" :opacity="shown.includes('re') ? 1 : 0"/>
+              </g>
+              <circle cx="130" cy="128" r="60" fill="transparent" style="cursor:pointer;pointer-events:all" @pointerdown="dodge"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </section>`,
+  created() {
+    this.sp = {
+      fx: new LoginSpring(0, 155, 16), fy: new LoginSpring(0, 155, 16),
+      sx: new LoginSpring(1, 210, 13), sy: new LoginSpring(1, 210, 13),
+      jy: new LoginSpring(0, 180, 14), shk: new LoginSpring(0, 420, 15), lean: new LoginSpring(0, 115, 15),
+      blink: new LoginSpring(1, 340, 22), dx: new LoginSpring(0, 125, 13), dy: new LoginSpring(0, 125, 13),
+      eyeScale: new LoginSpring(1, 280, 18),
+    };
+    this.pointer = null;
+    this.dodges = 0;
+    this.startled = false;
+    this.timers = new Set();
+  },
+  mounted() {
+    this.onPointer = e => { this.pointer = [e.clientX, e.clientY]; };
+    addEventListener('pointermove', this.onPointer, {passive: true});
+    this.setState(this.mood);
+    this.scheduleBlink();
+    this.last = performance.now();
+    const frame = now => { this.frame(now); this.raf = requestAnimationFrame(frame); };
+    this.raf = requestAnimationFrame(frame);
+  },
+  beforeUnmount() {
+    cancelAnimationFrame(this.raf);
+    removeEventListener('pointermove', this.onPointer);
+    this.timers.forEach(clearTimeout);
+  },
+  methods: {
+    later(fn, ms) { const t = setTimeout(() => { this.timers.delete(t); fn(); }, ms); this.timers.add(t); return t; },
+    cancel(t) { if (t) { clearTimeout(t); this.timers.delete(t); } },
+    goHome() { this.cancel(this.homeTimer); this.sp.dx.target = 0; this.sp.dy.target = 0; this.dodges = 0; },
+    setState(next) {
+      const sp = this.sp;
+      this.state = next;
+      this.eyes = next;
+      if (next !== 'idle') this.goHome();
+      if (next === 'ok') { sp.jy.impulse(-250); sp.sx.impulse(-1.8); sp.sy.impulse(2.1); }
+      else if (next === 'err') { sp.shk.impulse(260); sp.sx.impulse(1.9); sp.sy.impulse(-1.8); }
+      else if (next === 'cover') { sp.sx.impulse(1.3); sp.sy.impulse(-1.3); }
+      else if (next === 'peek') { sp.sx.impulse(-.9); sp.sy.impulse(.9); }
+    },
+    dodge(event) {
+      if (calmMotion.matches || this.state === 'scan' || this.state === 'ok') return;
+      event.stopPropagation();
+      const sp = this.sp;
+      const pane = this.$refs.stage.getBoundingClientRect();
+      const scale = this.$refs.svg.getBoundingClientRect().width / 260 || 1;
+      // stay well inside the dark half
+      const maxX = Math.max(48, Math.min(185, (pane.width * 0.5 - 78) / scale));
+      const maxY = Math.max(36, Math.min(150, (pane.height * 0.5 - 88) / scale));
+      const curX = sp.dx.target, curY = sp.dy.target;
+      let bestX = 0, bestY = 0, best = -1;
+      for (let i = 0; i < 14; i++) {
+        const cx = (Math.random() * 2 - 1) * maxX, cy = (Math.random() * 2 - 1) * maxY;
+        const dist = Math.hypot(cx - curX, cy - curY);
+        if (dist > best) { best = dist; bestX = cx; bestY = cy; }
+        if (dist >= Math.min(130, maxX * 1.15)) break;
+      }
+      const dir = Math.sign(bestX - curX) || (Math.random() < 0.5 ? 1 : -1);
+      sp.dx.target = bestX; sp.dy.target = bestY;
+      sp.jy.impulse(-240); sp.sx.impulse(-2.0); sp.sy.impulse(2.3); sp.lean.impulse(dir * 165);
+      this.dodges++;
+      this.startled = true;
+      this.cancel(this.startleTimer);
+      if (this.dodges >= 4 && this.state === 'idle') {
+        // poked once too often: a flustered look
+        this.eyes = 'err';
+        this.startleTimer = this.later(() => { this.startled = false; if (this.state === 'idle') this.eyes = 'idle'; }, 340);
+      } else {
+        sp.eyeScale.impulse(2.6);
+        this.startleTimer = this.later(() => { this.startled = false; }, 280);
+      }
+      this.cancel(this.homeTimer);
+      this.homeTimer = this.later(() => this.goHome(), 3600);
+    },
+    scheduleBlink() {
+      this.later(() => {
+        if ((this.state === 'idle' || this.state === 'peek') && !this.startled) {
+          this.sp.blink.target = 0.06;
+          this.later(() => { this.sp.blink.target = 1; }, 110);
+        }
+        this.scheduleBlink();
+      }, 2600 + Math.random() * 2800);
+    },
+    frame(now) {
+      const sp = this.sp, r = this.$refs;
+      if (!r.root) return;
+      const dt = Math.min(0.032, (now - this.last) / 1000);
+      this.last = now;
+      const t = now / 1000;
+      const calm = calmMotion.matches;
+      const breathe = calm ? 0 : Math.sin(t * 2.1) * 0.015;
+      const floatY = calm ? 0 : Math.sin(t * 1.95) * 5;
+      const dx = sp.dx.step(dt), dy = sp.dy.step(dt);
+      // look at the pointer from wherever the orb is now
+      let px = 0, py = 0;
+      if (this.pointer) {
+        const box = r.svg.getBoundingClientRect();
+        const scale = box.width / 260 || 1;
+        px = clampNum((this.pointer[0] - (box.left + (130 + dx) * scale)) / Math.max(240, innerWidth * 0.35), -1, 1);
+        py = clampNum((this.pointer[1] - (box.top + (128 + dy) * scale)) / Math.max(200, innerHeight * 0.35), -1, 1);
+      }
+      const pose = {
+        cover: [-12, 2.5, 1.035, 0.965, -4], peek: [12, 1, 0.985, 1.02, 5], err: [0, 2, 1.05, 0.94, -3], ok: [0, -3, 0.97, 1.04, 0],
+        scan: [Math.sin(t * 5) * 8, -2, 1, 1, 0],
+      }[this.state] || [px * 13, py * 8, 1 + breathe, 1 - breathe, px * 4.2];
+      [sp.fx.target, sp.fy.target, sp.sx.target, sp.sy.target, sp.lean.target] = pose;
+      const fx = sp.fx.step(dt), fy = sp.fy.step(dt), sx = sp.sx.step(dt), sy = sp.sy.step(dt);
+      const jy = sp.jy.step(dt), shk = sp.shk.step(dt), lean = sp.lean.step(dt), blk = sp.blink.step(dt), es = sp.eyeScale.step(dt);
+      r.root.setAttribute('transform', `translate(${(dx + shk).toFixed(2)}, ${(dy + floatY + jy).toFixed(2)})`);
+      r.body.setAttribute('transform', `translate(130 128) rotate(${lean.toFixed(2)}) scale(${sx.toFixed(4)}, ${sy.toFixed(4)}) translate(-130 -128)`);
+      r.face.setAttribute('transform', `translate(${fx.toFixed(2)}, ${fy.toFixed(2)})`);
+      r.eyeL.setAttribute('transform', `translate(113.75 125) scale(${es.toFixed(3)}, ${(blk * es).toFixed(3)}) translate(-113.75 -125)`);
+      r.eyeR.setAttribute('transform', `translate(146.25 125) scale(${es.toFixed(3)}, ${(blk * es).toFixed(3)}) translate(-146.25 -125)`);
+      const shadowScale = Math.max(0.45, 1 - (-(floatY + jy) - dy * 0.25) * 0.007);
+      r.shadow.setAttribute('transform', `translate(${(130 + dx).toFixed(2)} 216) scale(${shadowScale.toFixed(3)}, 1) translate(-130 -216)`);
+      r.shadow.setAttribute('opacity', Math.max(0.28, 1 - Math.max(0, -dy) * 0.003).toFixed(3));
+    },
+  },
+};
+const clampNum = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+// <morph-button :mode> : the split login's submit button. idle is the full
+// "登录" bar; load shrinks it to a spinning circle; done widens it again,
+// turns it green and draws a tick next to "已解锁".
+const MorphButton = {
+  props: { mode: { type: String, default: 'idle' } },
+  template: `
+    <div class="sl-submit-row" ref="row">
+      <button ref="btn" class="sl-submit" type="submit" :disabled="mode !== 'idle'"
+              :aria-label="mode === 'load' ? '验证中' : mode === 'done' ? '已解锁' : null">
+        <span ref="txt" class="sl-btn-txt">登录</span>
+        <span ref="spin" class="sl-btn-spin" aria-hidden="true"></span>
+        <span ref="done" class="sl-btn-done" aria-hidden="true"><svg viewBox="0 0 24 24"><path ref="tick" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>已解锁</span></span>
+      </button>
+    </div>`,
+  watch: { mode(next) { this.setMode(next); } },
+  mounted() {
+    const w = this.fullWidth();
+    this.s = {
+      w: new LoginSpring(w, 280, 23), r: new LoginSpring(9, 280, 23), t: new LoginSpring(1, 380, 28), p: new LoginSpring(0, 290, 26),
+      d: new LoginSpring(0, 220, 20), g: new LoginSpring(0, 200, 28), k: new LoginSpring(0, 140, 20),
+    };
+    this.rot = 0;
+    this.$refs.tick.style.strokeDasharray = 22;
+    this.$refs.tick.style.strokeDashoffset = 22;
+    this.onResize = () => { if (this.mode === 'idle') { this.s.w.x = this.s.w.target = this.fullWidth(); } };
+    addEventListener('resize', this.onResize);
+    this.last = performance.now();
+    const frame = now => { this.frame(now); this.raf = requestAnimationFrame(frame); };
+    this.raf = requestAnimationFrame(frame);
+  },
+  beforeUnmount() { cancelAnimationFrame(this.raf); removeEventListener('resize', this.onResize); clearTimeout(this.tickTimer); clearTimeout(this.textTimer); },
+  methods: {
+    fullWidth() { return this.$refs.row?.getBoundingClientRect().width || 344; },
+    setMode(mode) {
+      const s = this.s, full = this.fullWidth();
+      clearTimeout(this.tickTimer); clearTimeout(this.textTimer);
+      if (mode === 'load') {
+        s.w.x = full; s.w.v = 0; s.w.target = 48; s.r.target = 24;
+        s.t.target = 0; s.p.target = 1; s.d.target = 0; s.g.target = 0; s.k.target = 0;
+      } else if (mode === 'done') {
+        s.w.target = Math.min(176, full); s.r.target = 24; s.t.target = 0; s.p.target = 0; s.d.target = 1; s.g.target = 1;
+        this.tickTimer = setTimeout(() => { s.k.target = 1; }, 130);
+      } else {
+        s.w.target = full; s.r.target = 9; s.p.target = 0; s.d.target = 0; s.g.target = 0; s.k.target = 0;
+        this.textTimer = setTimeout(() => { s.t.target = 1; }, 90);
+      }
+    },
+    frame(now) {
+      const s = this.s, r = this.$refs;
+      if (!r.btn) return;
+      const dt = Math.min(0.032, (now - this.last) / 1000);
+      this.last = now;
+      const unit = v => clampNum(v, 0, 1);
+      this.rot = (this.rot + dt * 522) % 360;
+      const w = s.w.step(dt), rad = s.r.step(dt);
+      const tv = unit(s.t.step(dt)), pv = unit(s.p.step(dt)), dv = unit(s.d.step(dt)), gv = unit(s.g.step(dt)), kv = unit(s.k.step(dt));
+      if (this.mode === 'idle' && Math.abs(s.w.target - w) < 0.6 && Math.abs(s.w.v) < 1) {
+        r.btn.style.width = ''; r.btn.style.borderRadius = '';
+      } else {
+        r.btn.style.width = Math.max(48, w).toFixed(2) + 'px';
+        r.btn.style.borderRadius = Math.max(9, rad).toFixed(2) + 'px';
+      }
+      r.btn.style.background = gv > 0.01 ? `color-mix(in srgb, #16a34a ${(gv * 100).toFixed(1)}%, var(--sl-btn))` : '';
+      r.txt.style.opacity = tv.toFixed(3);
+      r.txt.style.transform = `translateY(${((1 - tv) * 12).toFixed(2)}px)`;
+      r.spin.style.opacity = pv.toFixed(3);
+      r.spin.style.transform = `rotate(${this.rot.toFixed(1)}deg) scale(${(.65 + .35 * pv).toFixed(3)})`;
+      r.done.style.opacity = dv.toFixed(3);
+      r.done.style.transform = `translateY(${((1 - dv) * 10).toFixed(2)}px)`;
+      r.tick.style.strokeDashoffset = (22 * (1 - kv)).toFixed(2);
+    },
+  },
+};
+
+// <fade-line :lines :paused> : shows one line at a time; every few seconds the
+// line blurs upward out and the next one rises in. Holds still while paused.
+const FadeLine = {
+  props: { lines: { type: Array, required: true }, paused: { type: Boolean, default: false } },
+  data() { return { i: 0, phase: '' }; },
+  template: `<span class="sl-sub-line" :class="phase">{{ lines[i] }}</span>`,
+  mounted() {
+    if (calmMotion.matches || this.lines.length < 2) return;
+    this.timer = setInterval(() => {
+      if (document.hidden || this.paused) return;
+      this.phase = 'is-out';
+      this.swap = setTimeout(() => {
+        this.i = (this.i + 1) % this.lines.length;
+        this.phase = 'is-enter';
+        requestAnimationFrame(() => requestAnimationFrame(() => { this.phase = ''; }));
+      }, 340);
+    }, 3800);
+  },
+  beforeUnmount() { clearInterval(this.timer); clearTimeout(this.swap); },
+};
+
+const LOGIN_STYLE_KEY = 'vioran.loginStyle';
+function readLoginStyle() {
+  try { return localStorage.getItem(LOGIN_STYLE_KEY) === 'classic' ? 'classic' : 'split'; } catch (e) { return 'split'; }
+}
+
 const vioranVm = createApp({
   data() {
     return {
@@ -4213,6 +4689,9 @@ const vioranVm = createApp({
       loginStage: 'idle',
       loginLeaving: false,
       loginPhrases: Object.freeze(LOGIN_PHRASES),
+      loginLines: Object.freeze(LOGIN_PHRASES.map(phrase => phrase.map(([, text]) => text).join(''))),
+      loginStyle: readLoginStyle(),
+      loginPwdFocused: false,
       // App
       tabs: [
         {id:'home', label:'主页'},
@@ -4439,6 +4918,15 @@ const vioranVm = createApp({
     },
     loginBtnText() {
       return {scan: '验证中', ok: '已解锁'}[this.loginStage] || '登录';
+    },
+    // the split login's orb reacts to the answer first, then to the password field
+    loginOrbMood() {
+      if (['scan', 'ok', 'err'].includes(this.loginStage)) return this.loginStage;
+      if (this.loginPwdFocused) return this.loginShowPwd ? 'peek' : 'cover';
+      return 'idle';
+    },
+    loginBtnMode() {
+      return {scan: 'load', ok: 'done'}[this.loginStage] || 'idle';
     },
     controllerMode() {
       return this.nodeRole === 'controller';
@@ -5020,6 +5508,20 @@ const vioranVm = createApp({
       });
     },
 
+    setLoginPwdFocus(focused) {
+      clearTimeout(this._loginBlurTimer);
+      if (focused) { this.loginPwdFocused = true; return; }
+      // the show/hide button takes focus for a moment: do not open the eyes for that
+      this._loginBlurTimer = setTimeout(() => {
+        this.loginPwdFocused = document.activeElement === this.$refs.loginPwd;
+      }, 120);
+    },
+
+    setLoginStyle(style) {
+      this.loginStyle = style === 'classic' ? 'classic' : 'split';
+      try { localStorage.setItem(LOGIN_STYLE_KEY, this.loginStyle); } catch (e) {}
+    },
+
     async doLogout() {
       await fetch('/api/auth/logout', {method: 'POST'});
       location.reload();
@@ -5042,8 +5544,10 @@ const vioranVm = createApp({
         }
       } catch(e) {}
       this.authChecked = true;
-      // Not signed in: the password field is what this page is for.
-      this.$nextTick(() => this.$refs.loginPwd?.focus());
+      // Not signed in: the password field is what this page is for. The split
+      // page leaves it to the visitor: its orb shuts its eyes once the field
+      // has focus, and should be seen looking around first.
+      if (this.loginStyle === 'classic') this.$nextTick(() => this.$refs.loginPwd?.focus());
     },
 
     // ── Bootstrap ────────────────────────────────────
@@ -8506,7 +9010,7 @@ const vioranVm = createApp({
     window.removeEventListener('beforeunload', this.handleSettingsBeforeUnload);
     window.removeEventListener('popstate', this.handlePopState);
   },
-}).component('roll-num', RollNum).component('flap-text', FlapText).component('decode-text', DecodeText).component('type-line', TypeLine).directive('confirm', confirmDirective).directive('pill', pillDirective).directive('notch', notchDirective).mount('#app');
+}).component('roll-num', RollNum).component('flap-text', FlapText).component('decode-text', DecodeText).component('type-line', TypeLine).component('login-orb', LoginOrb).component('morph-button', MorphButton).component('fade-line', FadeLine).directive('confirm', confirmDirective).directive('pill', pillDirective).directive('notch', notchDirective).mount('#app');
 
 // ── pull to refresh: in the installed phone app, pull the page down from the top ──
 (() => {
