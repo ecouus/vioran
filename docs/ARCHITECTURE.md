@@ -48,10 +48,12 @@ vioran/                            # 项目目录（数据库、runtime/ 也在�
 │       ├── runner.py              # LLM tool-use 循环、SSE 流式、SessionStore
 │       ├── schema.py              # OpenAI 兼容 tool schema 和 system prompt
 │       └── tools/
-│           ├── __init__.py        # READ_ONLY_TOOLS / WRITE_TOOLS / TOOL_REGISTRY
+│           ├── __init__.py        # READ_ONLY_TOOLS / WRITE_TOOLS / TMUX_TOOLS
 │           ├── monitor.py         # GPU、PID、监控设置、释放队列、通知工具
-│           └── system.py          # systemd、端口、磁盘、系统信息、登录记录工具
+│           ├── system.py          # systemd、端口、磁盘、系统信息、登录记录工具
+│           └── tmux.py            # AI 操控终端（默认关闭）
 ├── static/ / vendor/              # 图标与 Service Worker / 前端运行库
+├── demo/                          # 在线演示：mock-api.js 在浏览器里假装后台，build.py 生成 GitHub Pages 站点
 ├── systemd/                       # controller / agent 服务与 target
 ├── docs/                          # 本文件和 CONFIG.md
 ├── README.md                      # 面向用户的安装和使用说明
@@ -61,7 +63,8 @@ vioran/                            # 项目目录（数据库、runtime/ 也在�
     ├── test_agent_api.py          # 节点 Agent API 鉴权和能力白名单
     ├── test_controller.py         # 主控注册、轮询、超时和状态缓存
     ├── test_multi_server_webui.py # 服务器管理和节点作用域转发
-    └── test_agent_tools.py        # LLM Agent 工具层
+    ├── test_agent_tools.py        # LLM Agent 工具层
+    └── test_demo.py               # 在线演示：生成脚本仍能套用、假后台覆盖页面用到的每个接口
 ```
 
 ## 运行时文件
@@ -406,6 +409,7 @@ WebUI 只负责配置和展示，不直接执行命令：
 2. 复用 `storage.py` 的路径和写入函数，避免手写不一致路径。
 3. 前端在 `webui.html methods` 里通过 `api()` 调用。
 4. 增加 `tests/test_webui.py` 认证、成功、失败路径测试。
+5. 在 `demo/mock-api.js` 里给在线演示补上这个接口，并在 `tests/test_demo.py` 的 `SAMPLES` 里加一条样例；漏了的话 `test_demo.py` 会失败。
 
 ### 修改主控或节点 Agent API
 
